@@ -1,0 +1,192 @@
+﻿@model IEnumerable<HacomShop.Web.Models.DanhMuc>
+@{
+    ViewData["Title"] = "Quản lý Danh Mục Sản Phẩm";
+}
+
+<div class="container-fluid mt-4 mb-5">
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show shadow-sm" role="alert">
+            <i class="fas fa-check-circle mr-2"></i> @TempData["SuccessMessage"]
+            <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                <span aria-hidden="true">&times;</span>
+            </button>
+        </div>
+    }
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show shadow-sm" role="alert">
+            <i class="fas fa-exclamation-triangle mr-2"></i> @TempData["ErrorMessage"]
+            <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                <span aria-hidden="true">&times;</span>
+            </button>
+        </div>
+    }
+
+    <div class="card shadow mb-4 border-0">
+        <div class="card-header py-3 d-flex justify-content-between align-items-center bg-white border-bottom border-primary">
+            <h5 class="m-0 font-weight-bold text-primary"><i class="fas fa-tags mr-2"></i> DANH SÁCH CÁC DANH MỤC SẢN PHẨM</h5>
+            <button type="button" class="btn btn-success font-weight-bold shadow-sm" data-toggle="modal" data-target="#modalCreate">
+                <i class="fas fa-plus"></i> Thêm mới
+            </button>
+        </div>
+
+        <div class="card-body p-0">
+            <div class="px-3 py-3 border-bottom bg-light">
+                <form asp-action="Index" method="get" class="m-0 d-flex">
+                    <input type="text" name="searchString" value="@ViewBag.CurrentSearchString" class="form-control border-primary shadow-sm w-25 mr-2" placeholder="Tìm tên danh mục..." />
+                    <button class="btn btn-primary font-weight-bold shadow-sm mr-2" type="submit"><i class="fas fa-search"></i> Tìm</button>
+                    <a asp-action="Index" class="btn btn-outline-secondary shadow-sm" title="Xóa bộ lọc"><i class="fas fa-undo"></i></a>
+                </form>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-hover table-striped align-middle mb-0">
+                    <thead class="bg-light text-center">
+                        <tr>
+                            <th width="15%">Mã Danh mục</th>
+                            <th width="45%" class="text-left">Tên Danh mục</th>
+                            <th width="20%">Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model != null && Model.Any())
+                        {
+                            foreach (var item in Model)
+                            {
+                                <tr>
+                                    <td class="text-center font-weight-bold text-secondary">@item.MaDanhMuc</td>
+                                    <td class="font-weight-bold text-primary text-left">@item.TenDanhMuc</td>
+                                    <td class="text-center">
+                                        <div class="d-flex justify-content-center">
+                                            <button type="button" class="btn btn-warning btn-sm shadow-sm mr-2 font-weight-bold text-dark btn-edit"
+                                                    data-id="@item.MaDanhMuc"
+                                                    data-name="@item.TenDanhMuc"
+                                                    data-toggle="modal" data-target="#modalEdit">
+                                                <i class="fas fa-edit mr-1"></i> Sửa
+                                            </button>
+
+                                            <form asp-action="Delete" asp-route-id="@item.MaDanhMuc" method="post" onsubmit="return confirm('Bạn có chắc chắn muốn xóa danh mục này?');">
+                                                <button type="submit" class="btn btn-danger btn-sm shadow-sm font-weight-bold"><i class="fas fa-trash-alt mr-1"></i> Xóa</button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="3" class="text-center py-4 text-muted">
+                                    <i>Không có dữ liệu Danh mục.</i>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            @* 👉 ĐÃ SỬA: BỔ SUNG 2 NÚT TRƯỚC/SAU CHO PHÂN TRANG *@
+            @if (ViewBag.TotalPages != null && ViewBag.TotalPages > 1)
+            {
+                int currentPage = ViewBag.CurrentPage ?? 1;
+                int totalPages = ViewBag.TotalPages;
+
+                <nav class="mt-4 pb-3 d-flex justify-content-center">
+                    <ul class="pagination shadow-sm">
+                        <li class="page-item @(currentPage == 1 ? "disabled" : "")">
+                            <a class="page-link" asp-action="Index" asp-route-page="@(currentPage - 1)" asp-route-searchString="@ViewBag.CurrentSearchString" tabindex="-1">
+                                <i class="fas fa-angle-left mr-1"></i> Trước
+                            </a>
+                        </li>
+
+                        @for (int i = 1; i <= totalPages; i++)
+                        {
+                            <li class="page-item @(currentPage == i ? "active" : "")">
+                                <a class="page-link" asp-action="Index" asp-route-page="@i" asp-route-searchString="@ViewBag.CurrentSearchString">@i</a>
+                            </li>
+                        }
+
+                        <li class="page-item @(currentPage == totalPages ? "disabled" : "")">
+                            <a class="page-link" asp-action="Index" asp-route-page="@(currentPage + 1)" asp-route-searchString="@ViewBag.CurrentSearchString">
+                                Sau <i class="fas fa-angle-right ml-1"></i>
+                            </a>
+                        </li>
+                    </ul>
+                </nav>
+            }
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="modalCreate" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content shadow-lg border-0">
+            <div class="modal-header bg-success text-white">
+                <h5 class="modal-title font-weight-bold"><i class="fas fa-plus-circle mr-2"></i> THÊM DANH MỤC MỚI</h5>
+                <button type="button" class="close text-white" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <form asp-action="Create" method="post">
+                <div class="modal-body p-4">
+                    <div class="form-group mb-3">
+                        <label class="font-weight-bold mb-1">Tên danh mục <span class="text-danger">*</span></label>
+                        <input name="TenDanhMuc" class="form-control" required placeholder="VD: Laptop, PC, Chuột..."
+                               oninvalid="this.setCustomValidity('Vui lòng nhập tên danh mục!')"
+                               oninput="this.setCustomValidity('')" />
+                    </div>
+                </div>
+                <div class="modal-footer bg-light">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn btn-success font-weight-bold"><i class="fas fa-save mr-1"></i> LƯU</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="modalEdit" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content shadow-lg border-0">
+            <div class="modal-header bg-warning">
+                <h5 class="modal-title font-weight-bold text-dark"><i class="fas fa-edit mr-2"></i> CHỈNH SỬA DANH MỤC</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <form asp-action="Edit" method="post">
+                <input type="hidden" id="edit_Id" name="MaDanhMuc" />
+
+                <div class="modal-body p-4">
+                    <div class="form-group mb-3">
+                        <label class="font-weight-bold mb-1">Tên danh mục <span class="text-danger">*</span></label>
+                        <input type="text" id="edit_Ten" name="TenDanhMuc" class="form-control" required
+                               oninvalid="this.setCustomValidity('Vui lòng nhập tên danh mục!')"
+                               oninput="this.setCustomValidity('')" />
+                    </div>
+                </div>
+                <div class="modal-footer bg-light">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn btn-warning font-weight-bold text-dark"><i class="fas fa-save mr-1"></i> CẬP NHẬT</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        var editButtons = document.querySelectorAll('.btn-edit');
+
+        editButtons.forEach(function (button) {
+            button.addEventListener('click', function () {
+                var id = this.getAttribute('data-id');
+                var name = this.getAttribute('data-name');
+
+                document.getElementById('edit_Id').value = id;
+                document.getElementById('edit_Ten').value = name;
+            });
+        });
+    });
+</script>

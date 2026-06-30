@@ -1,0 +1,117 @@
+﻿@model HacomShop.Web.Models.ViewModels.LoginViewModel
+@{
+    // Trang đăng nhập nội bộ sẽ đứng độc lập, không dùng Layout chung
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Đăng nhập Hệ thống - HACOM Admin</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/4.6.2/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" />
+    <style>
+            body {
+                /* Nền gradient xanh đậm tạo cảm giác công nghệ, bảo mật */
+                background: linear-gradient(135deg, #0052cc 0%, #001a4d 100%);
+                height: 100vh;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            }
+
+            .login-card {
+                border: none;
+                border-radius: 12px;
+                box-shadow: 0 15px 35px rgba(0,0,0,0.4);
+                overflow: hidden;
+            }
+
+            .login-header {
+                background-color: #fff;
+                padding: 35px 30px 15px;
+                text-align: center;
+            }
+
+            .login-body {
+                background-color: #fff;
+                padding: 20px 40px 40px;
+            }
+
+            .hacom-logo {
+                font-weight: 900;
+                color: #ed1b24; /* Màu đỏ đặc trưng của HACOM */
+                font-size: 2.5rem;
+                letter-spacing: 2px;
+                margin-bottom: 0;
+            }
+
+            .btn-login {
+                background-color: #0052cc;
+                border: none;
+                font-weight: bold;
+                padding: 12px;
+                font-size: 1.1rem;
+                border-radius: 6px;
+                transition: all 0.3s;
+            }
+
+                .btn-login:hover {
+                    background-color: #003d99;
+                    transform: translateY(-2px);
+                }
+
+            .form-control-lg {
+                font-size: 1rem;
+                border-radius: 6px;
+            }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-5">
+                <div class="card login-card">
+                    <div class="login-header">
+                        <h1 class="hacom-logo">HACOM</h1>
+                        <p class="text-muted font-weight-bold mt-2 mb-0">HỆ THỐNG QUẢN TRỊ NỘI BỘ</p>
+                    </div>
+                    <div class="login-body">
+
+                        @if (!ViewData.ModelState.IsValid)
+                        {
+                            <div class="alert alert-danger pb-0 border-0 shadow-sm" style="border-radius: 6px;">
+                                <div asp-validation-summary="All"></div>
+                            </div>
+                        }
+
+                        <form asp-area="Admin" asp-controller="Account" asp-action="Login" asp-route-returnUrl="@Model.ReturnUrl" method="post">
+                            <div class="form-group mb-4">
+                                <label class="font-weight-bold text-dark"><i class="fas fa-user text-primary mr-2"></i>Tài khoản nội bộ</label>
+                                <input asp-for="Username" class="form-control form-control-lg bg-light" placeholder="Nhập tên đăng nhập..." autofocus autocomplete="off" />
+                                <span asp-validation-for="Username" class="text-danger small font-weight-bold"></span>
+                            </div>
+
+                            <div class="form-group mb-4">
+                                <label class="font-weight-bold text-dark"><i class="fas fa-lock text-primary mr-2"></i>Mật khẩu</label>
+                                <input asp-for="Password" class="form-control form-control-lg bg-light" placeholder="Nhập mật khẩu..." />
+                                <span asp-validation-for="Password" class="text-danger small font-weight-bold"></span>
+                            </div>
+
+                            <button type="submit" class="btn btn-primary btn-block btn-login text-white mt-4 shadow">
+                                <i class="fas fa-sign-in-alt mr-2"></i> ĐĂNG NHẬP
+                            </button>
+                        </form>
+
+                    </div>
+                </div>
+                <div class="text-center mt-4 text-white-50 small">
+                    &copy; 2026 Phiên bản Quản trị - Hệ thống bán lẻ HACOM.
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

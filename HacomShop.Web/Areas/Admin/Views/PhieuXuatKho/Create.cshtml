@@ -1,0 +1,94 @@
+﻿@model HacomShop.Web.Models.PhieuXuatKho
+@{
+    ViewData["Title"] = "Xác nhận lập Phiếu Xuất Kho";
+}
+
+<div class="container-fluid mt-4 mb-5">
+    <div class="card shadow border-0">
+        <div class="card-header bg-success text-white py-3">
+            <h5 class="m-0 font-weight-bold"><i class="fas fa-file-export mr-2"></i> XÁC NHẬN THÔNG TIN PHIẾU XUẤT (TỪ ĐH #@Model.MaDonHang)</h5>
+        </div>
+
+        <div class="card-body p-4">
+            @if (TempData["ErrorMessage"] != null)
+            {
+                <div class="alert alert-danger">@TempData["ErrorMessage"]</div>
+            }
+
+            <form asp-action="Create" method="post">
+                <input type="hidden" asp-for="MaDonHang" />
+                <input type="hidden" asp-for="MaNhanVien" />
+
+                <div class="row">
+                    <div class="col-md-6 border-right pr-4">
+                        <h6 class="font-weight-bold text-primary border-bottom pb-2 mb-3">THÔNG TIN BÊN XUẤT</h6>
+
+                        <div class="form-group">
+                            <label class="font-weight-bold">Mã Phiếu Xuất</label>
+                            <input asp-for="MaPhieuXuat" class="form-control bg-light" readonly />
+                        </div>
+
+                        <div class="form-group">
+                            <label class="font-weight-bold">Thủ kho xử lý</label>
+                            <input type="text" class="form-control bg-light text-primary font-weight-bold" value="@ViewBag.TenNhanVienHienTai" readonly />
+                        </div>
+
+                        <div class="form-group">
+                            <label asp-for="MaKho" class="font-weight-bold">Kho xuất hàng <span class="text-danger">*</span></label>
+                            <select asp-for="MaKho" class="form-control" asp-items="@ViewBag.KhoList" required></select>
+                        </div>
+
+                        <div class="form-group">
+                            <label asp-for="HinhThucThanhToan" class="font-weight-bold">Hình thức TT</label>
+                            <input asp-for="HinhThucThanhToan" class="form-control bg-light" readonly
+                                   value="@(Model.HinhThucThanhToan ?? Model.DonHang?.PhuongThucThanhToan?.TenPhuongThuc ?? "N/A")" />
+                        </div>
+
+                        <div class="form-group">
+                            <label asp-for="LyDoXuat" class="font-weight-bold">Lý do xuất</label>
+                            <input asp-for="LyDoXuat" class="form-control" />
+                        </div>
+                        <div class="form-group">
+                            <label asp-for="GhiChu" class="font-weight-bold">Ghi chú phiếu xuất</label>
+                            <textarea asp-for="GhiChu" class="form-control" rows="2"></textarea>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6 pl-4">
+                        <h6 class="font-weight-bold text-success border-bottom pb-2 mb-3">THÔNG TIN BÊN NHẬN</h6>
+                        <p class="small text-muted mb-3"><i class="fas fa-info-circle"></i> Thông tin đã được lấy từ Đơn hàng. Bạn có thể sửa lại nếu cần.</p>
+
+                        <div class="form-group">
+                            <label asp-for="TenDoanhNghiep" class="font-weight-bold">Tên doanh nghiệp (Nếu có)</label>
+                            <input asp-for="TenDoanhNghiep" class="form-control" placeholder="VD: Công ty TNHH ABC..." />
+                        </div>
+                        <div class="form-group">
+                            <label asp-for="HoTenNguoiNhan" class="font-weight-bold">Họ tên người nhận <span class="text-danger">*</span></label>
+                            <input asp-for="HoTenNguoiNhan" class="form-control" required />
+                        </div>
+                        <div class="form-group">
+                            <label asp-for="SoDienThoai" class="font-weight-bold">Số điện thoại <span class="text-danger">*</span></label>
+                            <input asp-for="SoDienThoai" class="form-control" required />
+                        </div>
+                        <div class="form-group">
+                            <label asp-for="DiaChiNhan" class="font-weight-bold">Địa chỉ giao hàng <span class="text-danger">*</span></label>
+                            <input asp-for="DiaChiNhan" class="form-control" required />
+                        </div>
+                        <div class="form-group">
+                            <label asp-for="GiaoHang" class="font-weight-bold">Hình thức Giao hàng</label>
+                            <input asp-for="GiaoHang" class="form-control" placeholder="VD: Nhận tại cửa hàng, Giao COD..." value="Nhận tại cửa hàng" />
+                        </div>
+                    </div>
+                </div>
+
+                <hr class="mt-4 mb-4" />
+                <div class="d-flex justify-content-end">
+                    <a asp-action="Index" class="btn btn-secondary mr-2">Hủy bỏ</a>
+                    <button type="submit" class="btn btn-success font-weight-bold btn-lg shadow-sm" onclick="return confirm('Xác nhận lưu phiếu và thực hiện trừ kho?');">
+                        <i class="fas fa-check mr-2"></i> CHỐT PHIẾU XUẤT KHO
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

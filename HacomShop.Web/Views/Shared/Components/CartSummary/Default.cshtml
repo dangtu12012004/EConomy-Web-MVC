@@ -1,0 +1,6 @@
+﻿@model int
+
+<span id="cart-counter" class="badge badge-danger rounded-circle"
+      style="position: absolute; top: -5px; right: -10px; font-size: 11px; padding: 3px 5px; @(Model > 0 ? "" : "display: none;")">
+    @Model
+</span>

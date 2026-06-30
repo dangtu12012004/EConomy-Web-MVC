@@ -1,0 +1,199 @@
+﻿@model HacomShop.Web.Models.DonHang
+@{
+    ViewData["Title"] = "Kết quả tra cứu đơn hàng #" + Model.MaDonHang;
+    int status = Model.TrangThai;
+}
+
+<style>
+    /* CSS Stepper */
+    .stepper-wrapper {
+        display: flex;
+        justify-content: space-between;
+        margin: 40px 0;
+    }
+
+    .stepper-item {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        flex: 1;
+    }
+
+        .stepper-item::before, .stepper-item::after {
+            position: absolute;
+            content: "";
+            border-bottom: 2px solid #ccc;
+            width: 100%;
+            top: 20px;
+            z-index: 1;
+        }
+
+        .stepper-item::before {
+            left: -50%;
+        }
+
+        .stepper-item::after {
+            left: 50%;
+        }
+
+        .stepper-item:first-child::before, .stepper-item:last-child::after {
+            display: none;
+        }
+
+        .stepper-item .step-counter {
+            position: relative;
+            z-index: 5;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #ccc;
+            color: white;
+            margin-bottom: 6px;
+        }
+        /* Màu sắc trạng thái */
+        .stepper-item.active .step-counter {
+            background-color: #ed1c24;
+            box-shadow: 0 0 0 3px #ffcccc;
+        }
+
+        .stepper-item.completed .step-counter {
+            background-color: #28a745;
+        }
+
+        .stepper-item.completed::after, .stepper-item.completed::before {
+            border-bottom-color: #28a745;
+        }
+
+    .step-name {
+        font-size: 13px;
+        color: #666;
+        font-weight: 500;
+    }
+
+    .stepper-item.active .step-name {
+        color: #ed1c24;
+        font-weight: bold;
+    }
+</style>
+
+<div class="container my-5">
+    <div class="card shadow-sm border-0">
+        <div class="card-body p-4">
+            <div class="d-flex justify-content-between align-items-center border-bottom pb-3 mb-4">
+                <h4 class="mb-0 font-weight-bold">TRA CỨU ĐƠN HÀNG <span class="text-danger">#@Model.MaDonHang</span></h4>
+                <a asp-action="TraCuu" class="btn btn-outline-secondary btn-sm"><i class="fa fa-search"></i> Tra cứu đơn khác</a>
+            </div>
+
+            @if (status == 4 || status == -1)
+            {
+                <div class="alert alert-danger py-4 text-center">
+                    <i class="fa fa-ban fa-3x mb-3"></i>
+                    <h5 class="font-weight-bold">ĐƠN HÀNG ĐÃ BỊ HỦY</h5>
+                    <p class="mb-0">Vui lòng liên hệ hotline để được hỗ trợ chi tiết.</p>
+                </div>
+            }
+            else
+            {
+                <div class="stepper-wrapper">
+                    @* Bước 1: Chờ thanh toán (Nếu chọn VNPay) hoặc Chờ duyệt *@
+                    <div class="stepper-item @(status == 5 ? "active" : "completed")">
+                        <div class="step-counter"><i class="fa @(status == 5 ? "fa-credit-card" : "fa-file-invoice")"></i></div>
+                        <div class="step-name">@(status == 5 ? "Chờ thanh toán" : "Đã tiếp nhận")</div>
+                    </div>
+
+                    @* Bước 2: Đã duyệt *@
+                    <div class="stepper-item @(status == 0 ? "active" : (status >= 1 && status <= 3 ? "completed" : ""))">
+                        <div class="step-counter"><i class="fa fa-check"></i></div>
+                        <div class="step-name">Đã duyệt</div>
+                    </div>
+
+                    @* Bước 3: Đang giao *@
+                    <div class="stepper-item @(status == 2 ? "active" : (status == 3 ? "completed" : ""))">
+                        <div class="step-counter"><i class="fa fa-shipping-fast"></i></div>
+                        <div class="step-name">Đang giao</div>
+                    </div>
+
+                    @* Bước 4: Hoàn thành *@
+                    <div class="stepper-item @(status == 3 ? "active" : "")">
+                        <div class="step-counter"><i class="fa fa-box-open"></i></div>
+                        <div class="step-name">Hoàn thành</div>
+                    </div>
+                </div>
+
+                @if (status == 5)
+                {
+                    <div class="alert alert-warning d-flex justify-content-between align-items-center">
+                        <span><i class="fa fa-info-circle"></i> Đơn hàng đang chờ thanh toán qua cổng VNPay.</span>
+                        <a href="/GioHang/RePaymentVnpay?orderId=@Model.MaDonHang" class="btn btn-danger btn-sm">Thanh toán ngay</a>
+                    </div>
+                }
+            }
+
+            <div class="row mt-4">
+                <div class="col-md-6 border-right">
+                    <h5 class="font-weight-bold mb-3 text-primary"><i class="fa fa-user"></i> Thông tin nhận hàng</h5>
+                    <table class="table table-sm table-borderless">
+                        <tr><td width="130">Người nhận:</td> <td class="font-weight-bold">@Model.TenNguoiNhan</td></tr>
+                        <tr><td>Số điện thoại:</td> <td class="font-weight-bold">@Model.SDTNhan</td></tr>
+                        <tr><td>Địa chỉ:</td> <td class="font-weight-bold text-muted" style="font-size: 0.9rem;">@Model.DiaChiNhan</td></tr>
+                        <tr><td>Ngày đặt:</td> <td class="font-weight-bold">@Model.NgayTao.ToString("dd/MM/yyyy HH:mm")</td></tr>
+                        <tr><td>Thanh toán:</td> <td>@(Model.MaPhuongThuc == 2 ? "Tiền mặt (COD)" : "Chuyển khoản VNPay")</td></tr>
+                        @if (!string.IsNullOrEmpty(Model.NhanVienXuLy))
+                        {
+                            <tr>
+                                <td>Nhân viên hỗ trợ:</td>
+                                <td class="font-weight-bold text-success"><i class="fa fa-user-check mr-1"></i> @Model.NhanVienXuLy</td>
+                            </tr>
+                        }
+                    </table>
+                </div>
+
+                <div class="col-md-6">
+                    <h5 class="font-weight-bold mb-3 text-primary"><i class="fa fa-shopping-cart"></i> Sản phẩm đã đặt</h5>
+                    <div class="table-responsive">
+                        <table class="table table-sm">
+                            <thead class="bg-light">
+                                <tr>
+                                    <th>Sản phẩm</th>
+                                    <th class="text-center">SL</th>
+                                    <th class="text-right">Giá</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in Model.ChiTietDonHangs)
+                                {
+                                    <tr>
+                                        <td class="small">@item.SanPham?.TenSanPham</td>
+                                        <td class="text-center">@item.SoLuong</td>
+                                        <td class="text-right">@item.DonGia.ToString("N0")đ</td>
+                                    </tr>
+                                }
+                            </tbody>
+                            <tfoot class="bg-light">
+                                <tr>
+                                    <td colspan="2" class="text-right">Tổng tiền hàng:</td>
+                                    <td class="text-right">@Model.TongTienHang.ToString("N0")đ</td>
+                                </tr>
+                                @if (Model.SoTienGiam > 0)
+                                {
+                                    <tr>
+                                        <td colspan="2" class="text-right">Giảm giá:</td>
+                                        <td class="text-right text-success">-@Model.SoTienGiam.ToString("N0")đ</td>
+                                    </tr>
+                                }
+                                <tr>
+                                    <td colspan="2" class="text-right font-weight-bold">Thành tiền:</td>
+                                    <td class="text-right text-danger font-weight-bold" style="font-size: 1.2rem;">@Model.ThanhTien.ToString("N0")đ</td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

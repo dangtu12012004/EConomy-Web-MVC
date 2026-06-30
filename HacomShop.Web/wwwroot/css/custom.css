@@ -1,0 +1,181 @@
+﻿body {
+    background-color: #f4f6f9;
+    font-family: Arial, sans-serif;
+}
+
+a {
+    text-decoration: none !important;
+}
+
+/* Màu chủ đạo HACOM */
+.text-hacom {
+    color: #ed1b24 !important;
+}
+
+.bg-hacom {
+    background-color: #ed1b24 !important;
+    color: white !important;
+}
+
+.bg-hacom-dark {
+    background-color: #1a1464 !important;
+    color: white !important;
+}
+
+/* Top Bar */
+.top-bar {
+    font-size: 13px;
+    background: #fff;
+    border-bottom: 1px solid #eee;
+}
+
+    .top-bar a {
+        color: #333;
+        margin-left: 15px;
+    }
+
+        .top-bar a:hover {
+            color: #ed1b24;
+        }
+
+.badge-region {
+    font-size: 12px;
+    padding: 5px 12px;
+    border-radius: 15px;
+    margin-right: 5px;
+    font-weight: normal;
+}
+
+/* Ô tìm kiếm */
+.search-box {
+    display: flex;
+    width: 100%;
+    position: relative; /* Giữ khung gợi ý bám theo ô tìm kiếm */
+}
+
+    .search-box input {
+        width: 100%;
+        border: 2px solid #ed1b24;
+        border-radius: 25px 0 0 25px;
+        padding: 8px 20px;
+        outline: none;
+    }
+
+    .search-box button {
+        background: #ed1b24;
+        color: white;
+        border: 2px solid #ed1b24;
+        border-radius: 0 25px 25px 0;
+        padding: 0 20px;
+        outline: none;
+    }
+
+/* Nút Action (Giỏ hàng, Đơn hàng) */
+.action-btn {
+    display: flex;
+    align-items: center;
+    color: #333;
+    margin-left: 15px;
+    cursor: pointer;
+}
+
+    .action-btn:hover {
+        color: #ed1b24;
+    }
+
+.icon-circle {
+    width: 35px;
+    height: 35px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #ed1b24, #1a1464);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    margin-right: 8px;
+}
+
+/* Social */
+.social-circle {
+    width: 25px;
+    height: 25px;
+    border-radius: 50%;
+    color: #fff !important;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    margin: 0;
+    transition: 0.3s;
+}
+
+    .social-circle:hover {
+        opacity: 0.8;
+        transform: scale(1.1);
+    }
+
+/* Dropdown User */
+.dropdown-menu {
+    border-radius: 8px;
+    margin-top: 10px;
+    min-width: 180px;
+    max-width: 220px;
+    border: 1px solid #eee;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+    overflow: hidden;
+    padding: 5px 0;
+}
+
+.dropdown-item {
+    font-size: 14px;
+    padding: 10px 15px;
+    white-space: nowrap;
+}
+
+    .dropdown-item:hover {
+        background-color: white;
+        color: #ed1b24;
+    }
+
+/* CSS CHO KHUNG GỢI Ý TÌM KIẾM */
+.search-suggest {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    width: 100%;
+    background: #fff;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+    border: 1px solid #ed1b24;
+    border-top: none;
+    border-radius: 0 0 8px 8px;
+    z-index: 1050;
+    display: none;
+    max-height: 400px;
+    overflow-y: auto;
+}
+
+.suggest-item {
+    display: flex;
+    align-items: center;
+    padding: 10px 15px;
+    border-bottom: 1px solid #f1f1f1;
+    text-decoration: none !important;
+    transition: 0.2s;
+}
+
+    .suggest-item:last-child {
+        border-bottom: none;
+    }
+
+    .suggest-item:hover {
+        background: #fdfdfd;
+        padding-left: 20px;
+    }
+
+.suggest-img {
+    width: 45px;
+    height: 45px;
+    object-fit: contain;
+    margin-right: 12px;
+}

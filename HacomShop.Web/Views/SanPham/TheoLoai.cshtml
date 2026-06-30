@@ -1,0 +1,242 @@
+﻿@model IEnumerable<HacomShop.Web.Models.SanPham>
+@{
+    ViewData["Title"] = ViewBag.TenLoai;
+}
+
+<style>
+    /* Dùng lại CSS Card sản phẩm */
+    .product-card { border-radius: 10px; border: 1px solid #eee; transition: 0.3s; background: #fff; height: 100%; position: relative;}
+    .product-card:hover { box-shadow: 0 5px 15px rgba(0,0,0,0.1); border-color: #ed1b24; transform: translateY(-3px);}
+    .product-img { height: 180px; object-fit: contain; padding: 15px; width: 100%;}
+    .product-title { font-size: 14px; color: #333; height: 42px; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.4;}
+    .product-title:hover { color: #ed1b24; text-decoration:none; }
+    .btn-add-cart { background: #ed1b24; color: white; border-radius: 50%; width: 35px; height: 35px; display: inline-flex; align-items: center; justify-content: center; border: none; transition: 0.2s;}
+    .btn-add-cart:hover { background: #c8161e; transform: scale(1.1); color: white;}
+    .discount-badge {
+        position: absolute;
+        top: 10px;
+        left: 10px;
+        background: #ed1b24;
+        color: white;
+        padding: 2px 8px;
+        border-radius: 5px;
+        font-weight: bold;
+        font-size: 11px;
+        z-index: 1;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+    }
+    .old-price {
+        text-decoration: line-through;
+        font-size: 13px;
+        color: #999;
+        margin-bottom: -5px;
+    }
+    .product-rating {
+        font-size: 12px;
+        margin-bottom: 5px;
+        display: flex;
+        align-items: center;
+    }
+    .stars-orange {
+        color: #ffbe00; /* Màu vàng cam đặc trưng của HACOM */
+        margin-right: 5px;
+    }
+    .stars-gray {
+        color: #ccc;
+        margin-right: 5px;
+    }
+    .review-count {
+        color: #777;
+        font-size: 11px;
+    }
+</style>
+
+<div class="container my-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb bg-white shadow-sm border">
+            <li class="breadcrumb-item"><a href="/" class="text-hacom"><i class="fa fa-home"></i> Trang chủ</a></li>
+            
+            @if(!string.IsNullOrEmpty(ViewBag.TenDanhMuc))
+            {
+                <li class="breadcrumb-item">
+                    <a asp-controller="SanPham" asp-action="TheoDanhMuc" asp-route-id="@ViewBag.MaDanhMuc" class="text-dark">@ViewBag.TenDanhMuc</a>
+                </li>
+            }
+            
+            <li class="breadcrumb-item active" aria-current="page">@ViewBag.TenLoai</li>
+        </ol>
+    </nav>
+
+    <div class="bg-white p-3 rounded shadow-sm">
+        <h4 class="font-weight-bold text-uppercase border-bottom pb-2 mb-4">SẢN PHẨM @ViewBag.TenLoai</h4>
+        
+        <div class="row">
+            @if(Model != null && Model.Any())
+            {
+                foreach(var sp in Model)
+                {
+                    <div class="col-lg-3 col-md-4 col-sm-6 mb-4">
+                        <div class="product-card d-flex flex-column">
+                            @* Logic kiểm tra thời hạn khuyến mãi thực tế *@
+                            @{
+                                var now = DateTime.Now;
+                                bool isPromotion = sp.GiaSauGiam.HasValue && 
+                                                   sp.NgayBatDauKM <= now && 
+                                                   sp.NgayKetThucKM >= now;
+
+                                double averageRating = 0;
+                                int totalReviews = sp.DanhGias?.Count ?? 0;
+                                if (totalReviews > 0)
+                                {
+                                    averageRating = Math.Round(sp.DanhGias.Average(x => x.Sao), 1);
+                                }
+                            }
+
+                            @* Hiển thị nhãn giảm giá ở góc ảnh nếu đang Sale *@
+                            @if (isPromotion)
+                            {
+                                <div class="discount-badge">
+                                    -@(((sp.GiaNiemYet - sp.GiaSauGiam.Value) / sp.GiaNiemYet * 100).ToString("0"))%
+                                </div>
+                            }
+
+                            <a asp-controller="SanPham" asp-action="Details" asp-route-id="@sp.MaSanPham">
+                                <img src="@(string.IsNullOrEmpty(sp.DuongDanAnh) ? "https://via.placeholder.com/200" : $"/images/sanpham/{sp.DuongDanAnh}")" class="product-img" />
+                            </a>
+        
+                            <div class="p-3 d-flex flex-column flex-grow-1">
+                                <div class="d-flex justify-content-between mb-2">
+                                            <div class="product-rating">
+                                                @if (totalReviews > 0)
+                                                {
+                                                    <span class="stars-orange">
+                                                        @for (int i = 1; i <= 5; i++)
+                                                        {
+                                                            if (i <= averageRating)
+                                                            {
+                                                                <i class="fa fa-star"></i>
+                                                            }
+                                                            else if (i - averageRating < 1)
+                                                            {
+                                                                <i class="fa fa-star-half-alt"></i>
+                                                            }
+                                                            else
+                                                            {
+                                                                <i class="fa fa-star text-muted"></i>
+                                                            }
+                                                        }
+                                                    </span>
+                                                    <span class="review-count">(@totalReviews)</span>
+                                                }
+                                                else
+                                                {
+                                                    @* Nếu chưa có đánh giá thì hiện 5 sao xám (nhạt) *@
+                                                    <span class="stars-gray">
+                                                        <i class="fa fa-star text-muted"></i><i class="fa fa-star text-muted"></i><i class="fa fa-star text-muted"></i><i class="fa fa-star text-muted"></i><i class="fa fa-star text-muted"></i>
+                                                    </span>
+                                                    <span class="review-count">(0)</span>
+                                                }
+                                            </div>
+                                            <small class="text-muted">Mã: @sp.MaSanPham</small>
+                                        </div>
+                                <a asp-controller="SanPham" asp-action="Details" asp-route-id="@sp.MaSanPham" class="product-title font-weight-bold mb-2">
+                                    @(sp.HangSanXuat != null ? $"[{sp.HangSanXuat.TenHang}] " : "")@sp.TenSanPham
+                                </a>
+            
+                                <div class="mt-auto">
+                                    @if (isPromotion)
+                                    {
+                                        @* Hiển thị giá cũ gạch ngang *@
+                                        <div class="old-price">@sp.GiaNiemYet.ToString("N0") đ</div>
+                                        @* Hiển thị giá đỏ mới *@
+                                        <div class="text-hacom font-weight-bold" style="font-size: 18px;">
+                                            @sp.GiaSauGiam.Value.ToString("N0") đ
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        @* Không sale: hiện giá niêm yết bình thường *@
+                                        <div class="text-hacom font-weight-bold" style="font-size: 18px; margin-top: 15px;">
+                                            @sp.GiaNiemYet.ToString("N0") đ
+                                        </div>
+                                    }
+
+                                    <div class="d-flex justify-content-between align-items-end mt-2 border-top pt-2">
+                                        <span class="@(sp.SoLuong > 0 ? "text-success" : "text-danger") small font-weight-bold">
+                                            <i class="fa @(sp.SoLuong > 0 ? "fa-check-circle" : "fa-phone")"></i> 
+                                            @(sp.SoLuong > 0 ? "Sẵn hàng" : "Liên hệ")
+                                        </span>
+                                        <button class="btn-add-cart" title="Thêm vào giỏ hàng"><i class="fa fa-cart-plus"></i></button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            }
+            else
+            {
+                <div class="col-12 text-center py-5"><h5 class="text-muted">Chưa có sản phẩm nào.</h5></div>
+            }
+        </div>
+    </div>
+</div>
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            // Xử lý sự kiện click cho các nút "Thêm vào giỏ hàng" nhanh trên trang chủ
+            // Sử dụng class .btn-add-cart vì có nhiều sản phẩm
+            $('.btn-add-cart').on('click', function (e) {
+                e.preventDefault();
+                
+                var btn = $(this);
+                var productId = btn.data('product_id'); // Lấy ID từ thuộc tính data-product_id
+                var qty = 1; // Mặc định thêm nhanh là 1 sản phẩm
+
+                // Hiệu ứng loading nhẹ
+                btn.prop('disabled', true);
+                btn.find('i').removeClass('fa-cart-plus').addClass('fa-spinner fa-spin');
+
+                $.ajax({
+                    type: 'POST',
+                    url: '/GioHang/ThemVaoGio',
+                    data: { id: productId, soluong: qty },
+                    success: function (res) {
+                        if (res.success) {
+                            Swal.fire({
+                                icon: 'success',
+                                title: 'Thành công!',
+                                text: 'Đã thêm sản phẩm vào giỏ hàng',
+                                timer: 1500,
+                                showConfirmButton: false,
+                                toast: true,
+                                position: 'top-end'
+                            });
+                            // Cập nhật số lượng trên icon giỏ hàng header
+                            $('#cart-count').text(res.totalItems);
+                        } else {
+                            // Hiển thị lỗi từ Server (ví dụ: Hết hàng hoặc vượt quá tồn kho)
+                            Swal.fire({
+                                icon: 'error',
+                                title: 'Thông báo',
+                                text: res.message
+                            });
+                        }
+                    },
+                    error: function () {
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Lỗi',
+                            text: 'Không thể kết nối đến máy chủ!'
+                        });
+                    },
+                    complete: function() {
+                        // Trả lại trạng thái nút ban đầu
+                        btn.prop('disabled', false);
+                        btn.find('i').removeClass('fa-spinner fa-spin').addClass('fa-cart-plus');
+                    }
+                });
+            });
+        });
+    </script>
+}

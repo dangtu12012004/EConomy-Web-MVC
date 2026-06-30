@@ -1,0 +1,121 @@
+﻿@* PHẢI là IEnumerable vì Controller dùng GetAllContactsAsync() *@
+@model IEnumerable<HacomShop.Web.Models.Contact>
+
+@{
+    ViewData["Title"] = "Danh sách liên hệ";
+
+}
+<div class="container-fluid">
+    <div class="card shadow mb-4">
+        <div class="card-header py-3 d-flex justify-content-between align-items-center">
+            <h6 class="m-0 font-weight-bold text-primary text-uppercase">Quản lý liên hệ khách hàng</h6>
+            <a asp-action="EditSetting" class="btn btn-sm btn-info shadow-sm">
+                <i class="fas fa-cog mr-1"></i> Cấu hình trang
+            </a>
+        </div>
+        <div class="card-body">
+            <form asp-area="Admin" asp-action="Index" method="get" class="mb-4">
+                <div class="row">
+                    <div class="col-md-4">
+                        <div class="input-group">
+                            <input type="text" name="phoneNumber" class="form-control" 
+                                   placeholder="Tìm theo số điện thoại..." value="@ViewBag.CurrentPhone">
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <select name="status" class="form-control">
+                            <option value="">-- Tất cả trạng thái --</option>
+                            <option value="false" selected="@(ViewBag.CurrentStatus == "false")">Chưa xử lý</option>
+                            <option value="true" selected="@(ViewBag.CurrentStatus == "true")">Đã xử lý</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <button type="submit" class="btn btn-primary px-4">
+                            <i class="fas fa-search mr-1"></i> Lọc dữ liệu
+                        </button>
+                        <a asp-area="Admin" asp-action="Index" class="btn btn-secondary ml-1">Làm mới</a>
+                    </div>
+                </div>
+            </form>
+
+            <div class="table-responsive">
+                <table class="table table-bordered table-hover">
+                    <thead class="thead-light">
+                        <tr>
+                            <th>Ngày gửi</th>
+                            <th>Khách hàng</th>
+                            <th>Nội dung</th>
+                            <th width="150">Trạng thái</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+                                <td>@item.NgayGui.ToString("dd/MM/yyyy HH:mm")</td>
+                                <td>
+                                    <b>@item.HoTen</b> <br />
+                                    <span class="text-primary"><i class="fas fa-phone-alt mr-1 small"></i>@item.SoDienThoai</span>
+                                </td>
+                                <td>@item.NoiDung</td>
+                                <td>
+                                    <div class="custom-control custom-switch">
+                                        <input type="checkbox" class="custom-control-input chk-status"
+                                               id="st-@item.Id" data-id="@item.Id" @(item.DaXuLy ? "checked" : "")>
+                                        <label class="custom-control-label" for="st-@item.Id">
+                                            @(item.DaXuLy ? "Đã xử lý" : "Chưa xử lý")
+                                        </label>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            // Bắt sự kiện thay đổi của các checkbox có class 'chk-status'
+            $('.chk-status').on('change', function () {
+                var checkbox = $(this);
+                var id = checkbox.data('id'); // Lấy ID từ thuộc tính data-id
+                var isChecked = checkbox.is(':checked'); // Lấy trạng thái true/false
+                var label = checkbox.next('label'); // Tìm nhãn (label) đi kèm
+
+                // Gửi AJAX về Server
+                $.ajax({
+                    url: '/Admin/LienHe/UpdateStatus', // Đảm bảo đường dẫn này khớp với Route trong Controller
+                    type: 'POST',
+                    data: {
+                        id: id,
+                        status: isChecked
+                    },
+                    success: function (res) {
+                        if (res.success) {
+                            // Cập nhật nội dung chữ trên Label
+                            if (isChecked) {
+                                label.text('Đã xử lý');
+                            } else {
+                                label.text('Chưa xử lý');
+                            }
+                            
+                            // Thông báo nhỏ (nếu bạn có dùng Toastr hoặc SweetAlert2)
+                            // Swal.fire({ icon: 'success', title: 'Đã cập nhật!', toast: true, position: 'top-end', timer: 1500, showConfirmButton: false });
+                        } else {
+                            alert('Có lỗi xảy ra: ' + res.message);
+                            // Nếu lỗi, gạt ngược checkbox lại trạng thái cũ
+                            checkbox.prop('checked', !isChecked);
+                        }
+                    },
+                    error: function () {
+                        alert('Không thể kết nối đến máy chủ!');
+                        checkbox.prop('checked', !isChecked);
+                    }
+                });
+            });
+        });
+    </script>
+}

@@ -1,0 +1,203 @@
+﻿@model HacomShop.Web.Models.DonHang
+@{
+    ViewData["Title"] = "Chi tiết đơn hàng #" + Model.MaDonHang;
+}
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show shadow-sm" role="alert">
+        <i class="fas fa-check-circle mr-2"></i> @TempData["SuccessMessage"]
+        <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+            <span aria-hidden="true">&times;</span>
+        </button>
+    </div>
+}
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show shadow-sm" role="alert">
+        <i class="fas fa-exclamation-triangle mr-2"></i> @TempData["ErrorMessage"]
+        <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+            <span aria-hidden="true">&times;</span>
+        </button>
+    </div>
+}
+
+<div class="row mt-3">
+    <div class="col-md-4">
+        <div class="card mb-3 shadow-sm border-0">
+            <div class="card-header bg-info text-white fw-bold py-3"><i class="fas fa-user mr-2"></i> Thông tin Khách hàng</div>
+            <div class="card-body">
+                <p class="mb-2"><strong>Người nhận:</strong> @Model.TenNguoiNhan</p>
+                <p class="mb-2"><strong>Điện thoại:</strong> @Model.SDTNhan</p>
+                <p class="mb-2"><strong>Địa chỉ:</strong> @Model.DiaChiNhan</p>
+                <p class="mb-2"><strong>Ngày đặt:</strong> @Model.NgayTao.ToString("dd/MM/yyyy HH:mm")</p>
+                @if (Model.NgayHoanThanh.HasValue)
+                {
+                    <p class="mb-2 text-success">
+                        <strong>Ngày nhận:</strong> @Model.NgayHoanThanh.Value.ToString("dd/MM/yyyy HH:mm")
+                    </p>
+                }
+                <p class="mb-0"><strong>Phương thức TT:</strong> @Model.PhuongThucThanhToan?.TenPhuongThuc</p>
+            </div>
+        </div>
+
+        <div class="card mb-3 shadow-sm border-0">
+            <div class="card-header bg-warning text-dark fw-bold py-3"><i class="fas fa-calculator mr-2"></i> Bảng tính tiền</div>
+            <div class="card-body">
+                <p class="mb-2">Tổng tiền hàng: <span class="float-right fw-bold">@Model.TongTienHang.ToString("N0") đ</span></p>
+                <p class="mb-2">Phí giao hàng: <span class="float-right fw-bold">@Model.PhiShip.ToString("N0") đ</span></p>
+                <p class="mb-2">Giảm giá (Mã: @Model.MaKhuyenMai): <span class="text-danger float-right fw-bold">- @Model.SoTienGiam.ToString("N0") đ</span></p>
+                <hr />
+                <h4 class="text-success fw-bold mt-2 d-flex justify-content-between align-middle">
+                    <span>Cần thu (COD):</span>
+                    @if (Model.MaPhuongThuc == 2)
+                    {
+                        <span class="text-danger">@Model.ThanhTien.ToString("N0") đ</span>
+                    }
+                    else
+                    {
+                        <span class="text-muted">0 đ <small class="fs-6 d-block text-right text-success">(Đã thanh toán)</small></span>
+                    }
+                </h4>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-8">
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-secondary text-white py-3">
+                <div class="d-flex justify-content-between align-items-center">
+                    <span class="fw-bold"><i class="fas fa-box-open mr-2"></i> Danh sách Sản phẩm</span>
+                    <span class="fw-bold">
+                        Trạng thái:
+                        @switch (Model.TrangThai)
+                        {
+                            case 0:
+                                <span class="badge bg-warning text-dark px-3 py-2">Chờ xử lý</span>
+                                break;
+                            case 1:
+                                <span class="badge bg-info text-dark px-3 py-2">Đã duyệt</span>
+                                break;
+                            case 2:
+                                <span class="badge bg-primary px-3 py-2 text-white">Đang giao</span>
+                                break;
+                            case 3:
+                                <span class="badge bg-success px-3 py-2 text-white">Hoàn thành</span>
+                                break;
+                            case 4:
+                                <span class="badge bg-danger px-3 py-2 text-white">Đã hủy</span>
+                                break;
+                            case 6:
+                                <span class="badge px-3 py-2 text-white" style="background-color: #6f42c1 !important;"><i class="fas fa-user-slash mr-1"></i> Đã bom hàng</span>
+                                break;
+                        }
+                    </span>
+                </div>
+
+                @if (!string.IsNullOrEmpty(Model.NhanVienXuLy))
+                {
+                    <div class="text-right mt-2">
+                        <small class="text-light" style="font-size: 0.85em;">
+                            <i class="fas fa-user-check"></i> Xử lý lần cuối bởi: <strong class="text-warning">@Model.NhanVienXuLy</strong> lúc @Model.NgayXuLy?.ToString("dd/MM/yyyy HH:mm")
+                        </small>
+                    </div>
+                }
+            </div>
+
+            <div class="card-body">
+                <table class="table table-bordered align-middle">
+                    <thead class="table-light text-center">
+                        <tr>
+                            <th width="50%" class="text-left">Sản phẩm</th>
+                            <th>Đơn giá</th>
+                            <th width="10%">SL</th>
+                            <th>Thành tiền</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model.ChiTietDonHangs)
+                        {
+                            <tr>
+                                <td class="font-weight-bold">@item.SanPham?.TenSanPham</td>
+                                <td class="text-center">@item.DonGia.ToString("N0") đ</td>
+                                <td class="text-center">@item.SoLuong</td>
+                                <td class="text-right text-primary font-weight-bold">@((item.DonGia * item.SoLuong).ToString("N0")) đ</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+
+                <div class="mt-4 border-top pt-3 d-flex align-items-center flex-wrap">
+
+                    @if (Model.TrangThai == 1)
+                    {
+                        <a asp-controller="HoaDon" asp-action="CreateFromOrder" asp-route-id="@Model.MaDonHang" class="btn btn-success shadow-sm mr-2 mb-2" onclick="return confirm('Tự động lập hóa đơn cho đơn hàng này?');">
+                            <i class="fas fa-file-invoice-dollar"></i> Lập hóa đơn
+                        </a>
+                    }
+
+                    @if (Model.TrangThai == 2 || Model.TrangThai == 3 || Model.TrangThai == 4 || Model.TrangThai == 6)
+                    {
+                        <a asp-area="Admin" asp-controller="PhieuGiaoHang" asp-action="Details" asp-route-orderId="@Model.MaDonHang" class="btn btn-outline-primary shadow-sm mr-2 mb-2">
+                            <i class="fas fa-eye"></i> Xem phiếu giao hàng
+                        </a>
+                    }
+
+                    <div class="d-inline m-0 p-0 mb-2">
+                        @if (Model.TrangThai == 0) // Đang chờ xử lý
+                        {
+                            <form method="post" asp-action="UpdateStatus" class="d-inline mr-1">
+                                <input type="hidden" name="maDonHang" value="@Model.MaDonHang" />
+                                <button type="submit" name="trangThaiMoi" value="1" class="btn btn-info text-white shadow-sm"><i class="fas fa-check"></i> Duyệt đơn này</button>
+                            </form>
+
+                            <form method="post" asp-action="UpdateStatus" class="d-inline" onsubmit="return confirm('Bạn có chắc chắn muốn hủy đơn hàng này?');">
+                                <input type="hidden" name="maDonHang" value="@Model.MaDonHang" />
+                                <button type="submit" name="trangThaiMoi" value="4" class="btn btn-danger shadow-sm"><i class="fas fa-times"></i> Hủy đơn</button>
+                            </form>
+                        }
+                        else if (Model.TrangThai == 1) // Đã duyệt
+                        {
+                            @if (ViewBag.DaXuatKho != null && ViewBag.DaXuatKho == true)
+                            {
+                                <a asp-area="Admin" asp-controller="PhieuGiaoHang" asp-action="Create" asp-route-orderId="@Model.MaDonHang" class="btn btn-primary shadow-sm mr-1">
+                                    <i class="fas fa-truck"></i> Chuyển sang Đang giao
+                                </a>
+                            }
+                            else
+                            {
+                                <button type="button" class="btn btn-secondary shadow-sm mr-1" onclick="alert('Lỗi quy trình: Không thể lập phiếu giao hàng! Nhân viên kho chưa xuất kho cho đơn hàng này.');">
+                                    <i class="fas fa-lock"></i> Chuyển sang Đang giao (Chờ xuất kho)
+                                </button>
+                            }
+
+                            <form method="post" asp-action="UpdateStatus" class="d-inline" onsubmit="return confirm('Xác nhận hủy đơn hàng đã duyệt?');">
+                                <input type="hidden" name="maDonHang" value="@Model.MaDonHang" />
+                                <button type="submit" name="trangThaiMoi" value="4" class="btn btn-danger shadow-sm"><i class="fas fa-times"></i> Hủy đơn</button>
+                            </form>
+                        }
+                        else if (Model.TrangThai == 2) // Đang giao
+                        {
+                            <form method="post" asp-action="UpdateStatus" class="d-inline mr-1">
+                                <input type="hidden" name="maDonHang" value="@Model.MaDonHang" />
+                                <button type="submit" name="trangThaiMoi" value="3" class="btn btn-success shadow-sm"><i class="fas fa-check-circle"></i> Hoàn thành</button>
+                            </form>
+
+                            <form method="post" asp-action="UpdateStatus" class="d-inline mr-1" onsubmit="return confirm('Hàng đang đi giao nhưng khách/hệ thống yêu cầu hủy trả hàng ngay?');">
+                                <input type="hidden" name="maDonHang" value="@Model.MaDonHang" />
+                                <button type="submit" name="trangThaiMoi" value="4" class="btn btn-danger shadow-sm"><i class="fas fa-times"></i> Hủy đơn</button>
+                            </form>
+
+                            <form method="post" asp-action="UpdateStatus" class="d-inline" onsubmit="return confirm('Xác nhận lỗi do khách cố tình không nhận hàng (Boom hàng)?');">
+                                <input type="hidden" name="maDonHang" value="@Model.MaDonHang" />
+                                <button type="submit" name="trangThaiMoi" value="6" class="btn btn-dark shadow-sm" style="background-color: #6f42c1; border-color: #6f42c1;"><i class="fas fa-user-slash"></i> Khách hoàn trả</button>
+                            </form>
+                        }
+                    </div>
+
+                    <a asp-action="Index" class="btn btn-secondary shadow-sm ml-auto mb-2">Quay lại</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

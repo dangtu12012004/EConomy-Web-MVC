@@ -1,0 +1,248 @@
+﻿@using System.Globalization
+@model IEnumerable<DonHang>
+
+<style>
+    .order-history-container {
+        background-color: #f8f9fa;
+        padding: 30px 0;
+        min-height: 80vh;
+    }
+
+    .card-order {
+        border: none;
+        border-radius: 12px;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+    }
+
+    .table thead th {
+        background-color: #f1f3f5;
+        border-bottom: 2px solid #dee2e6;
+        color: #495057;
+        font-weight: 600;
+        text-transform: uppercase;
+        font-size: 0.85rem;
+        letter-spacing: 0.5px;
+    }
+
+    .table tbody td {
+        vertical-align: middle;
+        padding: 1rem 0.75rem;
+        color: #333;
+    }
+
+    .badge-custom {
+        padding: 6px 12px;
+        border-radius: 50px;
+        font-weight: 500;
+        font-size: 12px;
+    }
+    /* Màu sắc trạng thái mới */
+    .bg-pending {
+        background-color: #ffeeb2;
+        color: #856404;
+    }
+    /* Chờ xử lý */
+    .bg-approved {
+        background-color: #cce5ff;
+        color: #004085;
+    }
+    /* Đã duyệt */
+    .bg-shipping {
+        background-color: #e2e3e5;
+        color: #383d41;
+    }
+    /* Đang giao */
+    .bg-completed {
+        background-color: #d4edda;
+        color: #155724;
+    }
+    /* Hoàn thành */
+    .bg-canceled {
+        background-color: #f8d7da;
+        color: #721c24;
+    }
+    /* Đã hủy */
+
+    .btn-action {
+        border-radius: 8px;
+        transition: all 0.3s;
+        font-weight: 500;
+    }
+
+        .btn-action:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+</style>
+
+<div class="order-history-container">
+    <div class="container">
+        <div class="d-flex align-items-center mb-4">
+            <h3 class="font-weight-bold mb-0" style="color: #1a1464;">
+                <i class="fa fa-history mr-2"></i> LỊCH SỬ MUA HÀNG
+            </h3>
+        </div>
+
+        <div class="card card-order">
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0" id="myTable">
+                        <thead>
+                            <tr>
+                                <th class="pl-4">Mã đơn hàng</th>
+                                <th>Người nhận</th>
+                                <th>Thành tiền</th>
+                                <th>Thanh toán</th>
+                                <th>Trạng thái</th>
+                                <th>Ngày đặt</th>
+                                <th class="text-center pr-4">Thao tác</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (Model != null && Model.Any())
+                            {
+                                @foreach (var item in Model)
+                                {
+                                    var isExpired = (DateTime.Now - item.NgayTao).TotalHours > 3;
+                                    bool isDisabled = false;
+
+                                    if (item.TrangThai == 0)
+                                    {
+                                        // Nếu là Chờ xử lý: Quá 3 tiếng thì khóa
+                                        isDisabled = isExpired;
+                                    }
+                                    else if (item.TrangThai == 5)
+                                    {
+                                        // Nếu là Chờ thanh toán: Cho phép hủy
+                                        isDisabled = false;
+                                    }
+                                    else
+                                    {
+                                        // Các trạng thái khác (Đã duyệt, Đang giao, Hoàn thành, Đã hủy): Luôn khóa
+                                        isDisabled = true;
+                                    }
+
+                                    <tr>
+                                        <td class="pl-4">
+                                            <span class="text-primary font-weight-bold">#@item.MaDonHang</span>
+                                        </td>
+                                        <td>
+                                            <div class="font-weight-500">@item.TenNguoiNhan</div>
+                                        </td>
+                                        <td>
+                                            <span class="text-danger font-weight-bold">@item.ThanhTien.ToString("N0")đ</span>
+                                        </td>
+                                        <td>
+                                            @if (item.MaPhuongThuc == 2)
+                                            {
+                                                <span class="small text-muted"><i class="fa fa-money mr-1"></i> Tiền mặt</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="small text-muted"><i class="fa fa-credit-card mr-1"></i> Chuyển khoản</span>
+                                            }
+                                        </td>
+                                        <td>
+                                            @switch (item.TrangThai)
+                                            {
+                                                case 0:
+                                                    <span class="badge-custom bg-pending">Chờ xử lý</span>
+                                                    break;
+                                                case 1:
+
+                                                    <span class="badge-custom bg-approved">Đã duyệt</span>
+                                                    break;
+                                                case 2:
+
+                                                    <span class="badge-custom bg-shipping">Đang giao hàng</span>
+                                                    break;
+                                                case 3:
+
+                                                    <span class="badge-custom bg-completed">Hoàn thành</span>
+                                                    break;
+                                                case 4:
+
+                                                    <span class="badge-custom bg-canceled">Đã hủy</span>
+                                                    break;
+                                                case 5:
+
+                                                    <span class="badge-custom bg-warning" style="color:#856404">Chờ thanh toán</span>
+                                                    break;
+                                                case 6:
+
+                                                    <span class="badge-custom bg-pending">Đã hoàn hàng</span>
+                                                    break;
+                                            }
+                                        </td>
+                                        <td>
+                                            <div class="small text-muted">@item.NgayTao.ToString("dd/MM/yyyy")</div>
+                                            <div class="small text-muted" style="font-size: 10px;">@item.NgayTao.ToString("HH:mm")</div>
+                                        </td>
+                                        <td class="text-center pr-4">
+                                            <a asp-action="ViewOrder" asp-controller="Account" asp-route-ordercode="@item.MaDonHang"
+                                               class="btn btn-outline-warning btn-sm btn-action mr-2">
+                                                Chi tiết
+                                            </a>
+                                            <button type="button" class="btn btn-outline-danger btn-sm btn-action cancelBtn @(isDisabled ? "disabled" : "")"
+                                                    data-code="@item.MaDonHang"
+                                                    style="pointer-events:@(isDisabled ? "none" : "auto"); opacity:@(isDisabled ? "0.5" : "1");">
+                                                <i class="fa fa-times"></i> Hủy
+                                            </button>
+
+                                            @if (item.TrangThai == 5)
+                                            {
+                                                <a href="/GioHang/RePaymentVnpay?orderId=@item.MaDonHang" class="btn btn-sm btn-danger">
+                                                    Thanh toán ngay
+                                                </a>
+                                            }
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                            else
+                            {
+                                <tr>
+                                    <td colspan="7" class="text-center py-5 text-muted">
+                                        <i class="fa fa-box-open fa-3x mb-3 d-block"></i>
+                                        Bạn chưa có đơn hàng nào.
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@* Form ẩn để xử lý hủy *@
+<form id="cancelForm" method="post" asp-controller="Account" asp-action="CancelOrder" style="display:none;">
+    <input type="hidden" name="ordercode" id="cancelOrder" />
+</form>
+
+@section Scripts {
+    <script>
+        $(function () {
+
+            $(".cancelBtn").click(function (e) {
+                e.preventDefault();
+
+                var code = $(this).data("code");
+
+                Swal.fire({
+                    title: "Bạn có chắc chắn hủy đơn hàng?",
+                    icon: "warning",
+                    showCancelButton: true,
+                    confirmButtonText: "Hủy đơn hàng",
+                    cancelButtonText: "Hủy"
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        $("#cancelOrder").val(code);
+                        $("#cancelForm").submit();
+                    }
+                });
+            });
+        });
+    </script>
+}

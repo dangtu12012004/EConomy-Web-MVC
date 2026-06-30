@@ -1,0 +1,120 @@
+﻿@model HacomShop.Web.Models.SanPham
+<form asp-action="Edit" method="post" enctype="multipart/form-data">
+    <input type="hidden" asp-for="MaSanPham" />
+
+    <div class="modal-body p-4">
+        <div class="row">
+            <div class="col-md-6 border-right pr-4">
+                <div class="form-group mb-3">
+                    <label class="font-weight-bold mb-1">Mã sản phẩm</label>
+                    <input asp-for="MaSanPham" class="form-control bg-light" readonly />
+                </div>
+
+                <div class="form-group mb-3">
+                    <label asp-for="TenSanPham" class="font-weight-bold mb-1">Tên sản phẩm <span class="text-danger">*</span></label>
+                    <input asp-for="TenSanPham" class="form-control" placeholder="Nhập tên sản phẩm..." />
+                    <span asp-validation-for="TenSanPham" class="text-danger small font-weight-bold"></span>
+                </div>
+
+                <div class="form-group mb-3">
+                    <label asp-for="GiaNiemYet" class="font-weight-bold mb-1">Giá bán (VNĐ)</label>
+                    <input asp-for="GiaNiemYet" class="form-control text-danger font-weight-bold" type="number" min="0"
+                           oninvalid="this.setCustomValidity('Giá bán không được để trống và không được là số âm!')"
+                           oninput="this.setCustomValidity(''); if(this.value < 0) this.value = 0;" />
+                    <span asp-validation-for="GiaNiemYet" class="text-danger small font-weight-bold"></span>
+                </div>
+
+                <div class="p-3 bg-light border rounded mt-4 mb-4" style="border-left: 4px solid #e74a3b !important;">
+                    <h6 class="font-weight-bold text-danger mb-3">
+                        <i class="fas fa-bolt"></i> CHƯƠNG TRÌNH ƯU ĐÃI
+                    </h6>
+
+                    <div class="form-group mb-3">
+                        <label asp-for="GiaSauGiam" class="font-weight-bold mb-1 text-dark">Giá sau khi giảm (VNĐ)</label>
+                        <input asp-for="GiaSauGiam" class="form-control text-danger font-weight-bold" type="number" min="0" placeholder="Để trống nếu không giảm giá"
+                               oninvalid="this.setCustomValidity('Giá sau giảm không được là số âm!')"
+                               oninput="this.setCustomValidity(''); if(this.value < 0) this.value = 0;" />
+                        <span asp-validation-for="GiaSauGiam" class="text-danger small font-weight-bold"></span>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 form-group">
+                            <label asp-for="NgayBatDauKM" class="small font-weight-bold">Bắt đầu từ:</label>
+                            <input asp-for="NgayBatDauKM" class="form-control form-control-sm" type="datetime-local" />
+                            <span asp-validation-for="NgayBatDauKM" class="text-danger small font-weight-bold"></span>
+                        </div>
+                        <div class="col-md-6 form-group">
+                            <label asp-for="NgayKetThucKM" class="small font-weight-bold">Kết thúc lúc:</label>
+                            <input asp-for="NgayKetThucKM" class="form-control form-control-sm" type="datetime-local" />
+                            <span asp-validation-for="NgayKetThucKM" class="text-danger small font-weight-bold"></span>
+                        </div>
+                    </div>
+
+                    @if (Model.GiaSauGiam.HasValue && Model.NgayKetThucKM < DateTime.Now)
+                    {
+                        <div class="mt-2 small text-muted font-italic text-center">
+                            <i class="fas fa-exclamation-circle"></i> Chương trình này đã hết hạn.
+                        </div>
+                    }
+                </div>
+
+                <div class="form-group mb-3">
+                    <label class="font-weight-bold mb-1">Hình ảnh hiện tại</label>
+                    <div class="mb-2">
+                        @if (!string.IsNullOrEmpty(Model.DuongDanAnh))
+                        {
+                            <img src="~/images/sanpham/@Model.DuongDanAnh" alt="Ảnh SP" class="img-thumbnail shadow-sm" style="height: 80px; object-fit: cover;" />
+                        }
+                        else
+                        {
+                            <span class="text-muted font-italic small">Chưa có ảnh</span>
+                        }
+                    </div>
+                    <label asp-for="ImageUpload" class="font-weight-bold mb-1">Cập nhật ảnh mới</label>
+                    <input asp-for="ImageUpload" class="form-control-file small" type="file" accept="image/*" />
+                </div>
+            </div>
+
+            <div class="col-md-6 pl-4">
+                <div class="form-group mb-3">
+                    <label class="font-weight-bold mb-1">Hãng sản xuất <span class="text-danger">*</span></label>
+                    <select asp-for="MaHang" class="form-control" asp-items="@ViewBag.HangList">
+                        <option value="">-- Chọn hãng --</option>
+                    </select>
+                    <span asp-validation-for="MaHang" class="text-danger small font-weight-bold"></span>
+                </div>
+
+                <div class="form-group mb-3">
+                    <label asp-for="MaLoaiSanPham" class="font-weight-bold mb-1">Loại sản phẩm <span class="text-danger">*</span></label>
+                    <select asp-for="MaLoaiSanPham" class="form-control" asp-items="@ViewBag.ModalLoaiSanPham">
+                        <option value="">-- Chọn Loại SP --</option>
+                    </select>
+                    <span asp-validation-for="MaLoaiSanPham" class="text-danger small font-weight-bold"></span>
+                </div>
+
+                <div class="form-group mb-3">
+                    <label asp-for="MaDonViTinh" class="font-weight-bold mb-1">Đơn vị tính <span class="text-danger">*</span></label>
+                    <select asp-for="MaDonViTinh" class="form-control" asp-items="@ViewBag.ModalDonViTinh">
+                        <option value="">-- Chọn ĐVT --</option>
+                    </select>
+                    <span asp-validation-for="MaDonViTinh" class="text-danger small font-weight-bold"></span>
+                </div>
+
+                <div class="form-group mb-3">
+                    <label asp-for="ThoiGianBaoHanh" class="font-weight-bold mb-1">Bảo hành (tháng) <span class="text-danger">*</span></label>
+                    <input asp-for="ThoiGianBaoHanh" class="form-control" type="number" min="0" max="120"
+                           oninvalid="this.setCustomValidity('Thời gian bảo hành phải từ 0 đến 120 tháng!')"
+                           oninput="this.setCustomValidity(''); if(this.value < 0) this.value = 0; if(this.value > 120) this.value = 120;" />
+                    <span asp-validation-for="ThoiGianBaoHanh" class="text-danger small font-weight-bold"></span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-footer bg-light">
+        <button type="button" class="btn btn-secondary" data-dismiss="modal">Hủy</button>
+        <button type="submit" class="btn btn-warning font-weight-bold text-dark shadow-sm">
+            <i class="fas fa-save mr-1"></i> LƯU THAY ĐỔI
+        </button>
+    </div>
+</form>

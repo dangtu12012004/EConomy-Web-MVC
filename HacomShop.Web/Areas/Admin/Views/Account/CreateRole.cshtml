@@ -1,0 +1,175 @@
+﻿@model Microsoft.AspNetCore.Identity.IdentityRole
+@{
+    Layout = "_Layout";
+    ViewData["Title"] = "Quản lý Phân Quyền Hệ Thống";
+    
+    // Nhận danh sách Roles hiện tại từ Controller truyền qua túi dữ liệu
+    var danhSachRoles = ViewBag.Roles as IEnumerable<Microsoft.AspNetCore.Identity.IdentityRole>;
+}
+
+<div class="container-fluid mt-4 mb-5">
+    @* --- HỆ THỐNG HIỂN THỊ THÔNG BÁO --- *@
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show shadow-sm" role="alert">
+            <i class="fas fa-check-circle me-2"></i> @TempData["SuccessMessage"]
+            <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                <span aria-hidden="true">&times;</span>
+            </button>
+        </div>
+    }
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show shadow-sm" role="alert">
+            <i class="fas fa-exclamation-triangle me-2"></i> @TempData["ErrorMessage"]
+            <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                <span aria-hidden="true">&times;</span>
+            </button>
+        </div>
+    }
+
+    @* --- BẢNG HIỂN THỊ DANH SÁCH GIỐNG Y CHANG INDEX CHUCVU --- *@
+    <div class="card shadow mb-4 border-0">
+        <div class="card-header py-3 d-flex justify-content-between align-items-center bg-white border-bottom border-primary">
+            <h5 class="m-0 fw-bold text-primary"><i class="fas fa-user-shield me-2"></i> DANH SÁCH CHỨC VỤ HỆ THỐNG (ROLE)</h5>
+            @* ĐÃ KIỂM TRA: Nút kích hoạt mở đúng Modal Create *@
+            <button type="button" class="btn btn-success font-weight-bold shadow-sm" data-toggle="modal" data-target="#modalCreateRole">
+                <i class="fas fa-plus"></i> Thêm mới Role
+            </button>
+        </div>
+        
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover table-striped align-middle mb-0">
+                    <thead class="bg-light text-center">
+                        <tr>
+                            <th width="45%" class="text-left">Tên Chức Vụ Hệ Thống</th>
+                            <th width="20%">Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (danhSachRoles != null && danhSachRoles.Any())
+                        {
+                            foreach (var role in danhSachRoles)
+                            {
+                                <tr>
+                                    <td class="font-weight-bold text-primary" style="vertical-align: middle;">@role.Name</td>
+                                    <td class="text-center" style="vertical-align: middle;">
+                                        <div class="d-flex justify-content-center align-items-center">
+                                            @* Nút Sửa: Đẩy dữ liệu vào Modal sửa *@
+                                            <button type="button" class="btn btn-warning btn-sm shadow-sm mr-2 font-weight-bold text-dark btn-edit-role"
+                                                    data-id="@role.Id"
+                                                    data-name="@role.Name"
+                                                    data-toggle="modal" data-target="#modalEditRole">
+                                                <i class="fas fa-edit mr-1"></i> Sửa
+                                            </button>
+                                            
+                                            @* ĐÃ BỔ SUNG: Form Xóa trực tiếp bằng phương thức POST gửi thẳng mã ID ẩn *@
+                                            <form asp-action="DeleteRole" method="post" onsubmit="return confirm('Bạn có chắc chắn muốn xóa hẳn Chức vụ hệ thống này không?');" class="m-0">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="id" value="@role.Id" />
+                                                <button type="submit" class="btn btn-danger btn-sm shadow-sm font-weight-bold">
+                                                    <i class="fas fa-trash-alt mr-1"></i> Xóa
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="3" class="text-center py-5 text-muted">
+                                    <i class="fas fa-folder-open fa-2x mb-2 d-block"></i>
+                                    <i>Không có dữ liệu chức vụ hệ thống trong AspNetRoles.</i>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div class="card-footer bg-white border-top p-3">
+            <a href="/Admin/Account/Create" class="btn btn-secondary shadow-sm">
+                <i class="fas fa-arrow-left mr-1"></i> Quay lại trang tạo tài khoản
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="modalCreateRole" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content shadow-lg border-0">
+            <div class="modal-header bg-success text-white">
+                <h5 class="modal-title font-weight-bold"><i class="fas fa-plus-circle mr-2"></i> THÊM CHỨC VỤ HỆ THỐNG</h5>
+                <button type="button" class="close text-white" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <form asp-action="CreateRole" method="post">
+                @Html.AntiForgeryToken()
+                <div class="modal-body p-4">
+                    <div class="form-group mb-3">
+                        <label class="font-weight-bold text-dark mb-2">Tên chức vụ mới (Tiếng Việt có dấu): <span class="text-danger">*</span></label>
+                        <div class="input-group">
+                            <div class="input-group-prepend">
+                                <span class="input-group-text bg-white"><i class="fas fa-tag text-muted"></i></span>
+                            </div>
+                            <input type="text" name="roleName" class="form-control" placeholder="Ví dụ: Nhân viên Kĩ Thuật, Tiếp Tân..." required />
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer bg-light">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn btn-success font-weight-bold"><i class="fas fa-save mr-1"></i> LƯU CHỨC VỤ</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="modalEditRole" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content shadow-lg border-0">
+            <div class="modal-header bg-warning">
+                <h5 class="modal-title font-weight-bold text-dark"><i class="fas fa-edit mr-2"></i> SỬA CHỨC VỤ HỆ THỐNG</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <form asp-action="EditRole" method="post">
+                @Html.AntiForgeryToken()
+                <div class="modal-body p-4">
+                    <div class="form-group mb-3">
+                        <label class="font-weight-bold mb-1">Mã Quyền (Role ID)</label>
+                        <input type="text" id="edit_RoleId" name="id" class="form-control bg-light" readonly />
+                    </div>
+                    
+                    <div class="form-group mb-3">
+                        <label class="font-weight-bold mb-1">Tên chức vụ hệ thống <span class="text-danger">*</span></label>
+                        <input type="text" id="edit_RoleName" name="roleName" class="form-control" required />
+                    </div>
+                </div>
+                <div class="modal-footer bg-light">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn btn-warning font-weight-bold text-dark"><i class="fas fa-save mr-1"></i> CẬP NHẬT</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        var editRoleButtons = document.querySelectorAll('.btn-edit-role');
+        editRoleButtons.forEach(function (button) {
+            button.addEventListener('click', function () {
+                var id = this.getAttribute('data-id');
+                var name = this.getAttribute('data-name');
+                document.getElementById('edit_RoleId').value = id;
+                document.getElementById('edit_RoleName').value = name;
+            });
+        });
+    });
+</script>

@@ -1,0 +1,123 @@
+﻿@model HacomShop.Web.Models.PhieuNhapKho
+@{
+    ViewData["Title"] = "Chi tiết Phiếu Nhập";
+    // Tắt Layout gốc để trang In chỉ có giấy trắng, không dính thanh menu bên trái
+    Layout = null; 
+}
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8">
+    <title>Phiếu Nhập Kho - @Model.MaPhieuNhap</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css">
+    <style>
+        body { font-family: 'Times New Roman', Times, serif; color: #000; background-color: #f4f6f9; }
+        .invoice-box {
+            max-width: 900px; margin: 30px auto; padding: 40px;
+            background-color: #fff; box-shadow: 0 0 15px rgba(0, 0, 0, 0.15);
+        }
+        .table-bordered th, .table-bordered td { border: 1px solid #000 !important; }
+        .table thead th { vertical-align: bottom; border-bottom: 2px solid #000 !important; }
+        
+        /* Cấu hình chuyên dụng khi xuất PDF / Máy in */
+        @@media print {
+            body { background-color: #fff; }
+            .invoice-box { box-shadow: none; margin: 0; padding: 0; max-width: 100%; }
+            .no-print { display: none !important; } /* Giấu nút bấm khi in */
+        }
+    </style>
+</head>
+<body>
+
+    <div class="text-center mt-3 no-print">
+        <button onclick="window.print()" class="btn btn-success btn-lg font-weight-bold shadow mr-2">
+            🖨️ IN PHIẾU / XUẤT PDF
+        </button>
+        <a href="/Admin/PhieuNhapKho/Index" class="btn btn-secondary btn-lg font-weight-bold shadow">
+            ⬅️ QUAY LẠI
+        </a>
+    </div>
+
+    <div class="invoice-box">
+        <div class="row mb-4">
+            <div class="col-8">
+                <h6 class="font-weight-bold mb-0">CÔNG TY CỔ PHẦN ĐẦU TƯ CÔNG NGHỆ HACOM</h6>
+                <small>Số 129 + 131, phố Lê Thanh Nghị, Phường Đồng Tâm, Quận Hai Bà Trưng, Hà Nội</small>
+            </div>
+            <div class="col-4 text-right">
+                <small>Mẫu số: 01 - VT<br>(Ban hành theo thông tư số 200/2014/TT-BTC)</small>
+            </div>
+        </div>
+
+        <div class="text-center mb-4">
+            <h2 class="font-weight-bold m-0">PHIẾU NHẬP KHO</h2>
+            <i>Ngày @Model.NgayNhap.ToString("dd") tháng @Model.NgayNhap.ToString("MM") năm @Model.NgayNhap.ToString("yyyy")</i><br/>
+            <span>Số: <b>@Model.MaPhieuNhap</b></span>
+        </div>
+
+        <div class="mb-4" style="line-height: 1.8;">
+            <div>Nhà cung cấp: <b>@Model.NhaCungCap?.TenNhaCungCap</b></div>
+            <div>Nhập tại kho: <b>@Model.Kho?.TenKho</b></div>
+            <div>Ghi chú: @Model.GhiChu</div>
+        </div>
+
+        <table class="table table-bordered text-center mb-4">
+            <thead>
+                <tr>
+                    <th width="5%">STT</th>
+                    <th width="45%">Tên, nhãn hiệu, quy cách phẩm chất vật tư</th>
+                    <th width="15%">Mã vật tư</th>
+                    <th width="10%">ĐVT</th>
+                    <th width="10%">Số lượng</th>
+                    <th width="15%">Đơn giá</th>
+                    <th width="15%">Thành tiền</th>
+                </tr>
+            </thead>
+            <tbody>
+                @{ int stt = 1; }
+                @foreach (var c in Model.ChiTietPhieuNhaps)
+                {
+                    <tr>
+                        <td>@stt</td>
+                        <td class="text-left">@c.SanPham?.TenSanPham</td>
+                        <td>@c.MaSanPham</td>
+                        <td>@c.SanPham?.DonViTinh?.TenDonViTinh</td>
+                        <td>@c.SoLuong</td>
+                        <td class="text-right">@c.DonGia.ToString("N0")</td>
+                        <td class="text-right font-weight-bold">@c.ThanhTien.ToString("N0")</td>
+                    </tr>
+                    stt++;
+                }
+                <tr>
+                    <td colspan="4" class="text-right font-weight-bold">Tổng cộng:</td>
+                    <td class="font-weight-bold">@Model.ChiTietPhieuNhaps.Sum(x => x.SoLuong)</td>
+                    <td></td>
+                    <td class="text-right font-weight-bold text-danger">@Model.TongTien.ToString("N0")</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <div class="row text-center mt-5">
+            <div class="col-3">
+                <p class="font-weight-bold mb-5">Người lập phiếu</p>
+                <i>(Ký, họ tên)</i><br/><br/><br/>
+                <b>@Model.NhanVien?.TenNhanVien</b>
+            </div>
+            <div class="col-3">
+                <p class="font-weight-bold mb-5">Người giao hàng (Nhà cung cấp)</p>
+                <i>(Ký, họ tên)</i>
+            </div>
+            <div class="col-3">
+                <p class="font-weight-bold mb-5">Thủ kho</p>
+                <i>(Ký, họ tên)</i>
+            </div>
+            <div class="col-3">
+                <p class="font-weight-bold mb-5">Kế toán trưởng</p>
+                <i>(Ký, họ tên)</i>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>

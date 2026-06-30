@@ -1,0 +1,124 @@
+﻿@model HacomShop.Web.ViewModels.NhanVienUserViewModel
+@{
+    Layout = "_Layout";
+    ViewData["Title"] = "Chỉnh sửa hồ sơ nhân sự";
+}
+
+<div class="container pt-4" style="max-width: 800px;">
+    <div class="mb-3">
+        <a href="@Url.Action("Index", "NhanVien")" class="btn btn-outline-secondary font-weight-bold shadow-sm">
+            <i class="fas fa-arrow-left mr-1"></i> Quay lại danh sách
+        </a>
+    </div>
+
+    <div class="card shadow border-0">
+        <div class="card-header bg-warning text-dark p-3">
+            <h5 class="mb-0 font-weight-bold">
+                <i class="fas fa-user-edit mr-2"></i> ĐIỀU CHỈNH CHỨC VỤ & QUYỀN HỆ THỐNG
+            </h5>
+        </div>
+
+        <form asp-action="EditNhanVien" method="post">
+            @Html.AntiForgeryToken()
+
+            <div class="card-body p-4">
+                <input type="hidden" name="userId" value="@Model.Id" />
+
+                <div class="row">
+                    <div class="col-md-6 form-group mb-3">
+                        <label class="font-weight-bold text-muted mb-1">Mã nhân viên / Tên đăng nhập</label>
+                        <input type="text" class="form-control bg-light font-weight-bold text-primary" value="@Model.Username" readonly />
+                    </div>
+
+                    <div class="col-md-6 form-group mb-3">
+                        <label class="font-weight-bold text-muted mb-1">Họ và tên nhân sự</label>
+                        <input type="text" class="form-control bg-light" value="@Model.FullName" readonly />
+                    </div>
+
+                    <div class="col-md-6 form-group mb-3">
+                        <label class="font-weight-bold text-muted mb-1">Số điện thoại liên hệ</label>
+                        <input type="text" class="form-control bg-light" value="@Model.PhoneNumber" readonly />
+                    </div>
+
+                    <div class="col-md-6 form-group mb-3">
+                        <label class="font-weight-bold text-muted mb-1">Địa chỉ Email</label>
+                        <input type="text" class="form-control bg-light" value="@Model.Email" readonly />
+                    </div>
+                </div>
+
+                <hr class="my-3" />
+
+                <div class="row">
+
+                    <div class="col-md-6 form-group mb-3">
+                        <label class="font-weight-bold text-dark mb-1">Chức vụ công tác mới <span class="text-danger">*</span></label>
+                        <div class="input-group">
+                            <div class="input-group-prepend">
+                                <span class="input-group-text bg-white"><i class="fas fa-briefcase text-success"></i></span>
+                            </div>
+                            <select name="newChucVu" class="form-control font-weight-bold text-success" required
+                                    oninvalid="this.setCustomValidity('Vui lòng lựa chọn chức vụ công tác!')"
+                                    onchange="this.setCustomValidity('')">
+                                <option value="">-- Lựa chọn chức vụ mới --</option>
+                                @if (ViewBag.ChucVuList != null)
+                                {
+                                    foreach (var cv in ViewBag.ChucVuList)
+                                    {
+                                        if (string.Equals(cv.TenChucVu, Model.ChucVu, StringComparison.OrdinalIgnoreCase))
+                                        {
+                                            <option value="@cv.TenChucVu" selected="selected">@cv.TenChucVu (Hiện tại)</option>
+                                        }
+                                        else
+                                        {
+                                            <option value="@cv.TenChucVu">@cv.TenChucVu</option>
+                                        }
+                                    }
+                                }
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6 form-group mb-3">
+                        <label class="font-weight-bold text-dark mb-1">Quyền hệ thống mới (Role) <span class="text-danger">*</span></label>
+                        <div class="input-group">
+                            <div class="input-group-prepend">
+                                <span class="input-group-text bg-white"><i class="fas fa-user-shield text-info"></i></span>
+                            </div>
+                            <select name="newRoleName" class="form-control font-weight-bold text-info" required
+                                    oninvalid="this.setCustomValidity('Vui lòng phân quyền hệ thống (Role)!')"
+                                    onchange="this.setCustomValidity('')">
+                                <option value="">-- Lựa chọn nhóm quyền mới --</option>
+                                @if (ViewBag.Roles != null)
+                                {
+                                    var rolesList = ViewBag.Roles as List<string>;
+                                    if (rolesList != null)
+                                    {
+                                        foreach (var roleName in rolesList)
+                                        {
+                                            if (string.Equals(roleName, Model.QuyenHeThong, StringComparison.OrdinalIgnoreCase))
+                                            {
+                                                <option value="@roleName" selected="selected">@roleName (Hiện tại)</option>
+                                            }
+                                            else
+                                            {
+                                                <option value="@roleName">@roleName</option>
+                                            }
+                                        }
+                                    }
+                                }
+                            </select>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <div class="card-footer bg-light p-3 d-flex justify-content-end">
+                <a href="@Url.Action("Index", "NhanVien")" class="btn btn-secondary font-weight-bold mr-2 px-4">Hủy bỏ</a>
+                <button type="submit" class="btn btn-warning font-weight-bold text-dark px-4 shadow-sm">
+                    <i class="fas fa-save mr-1"></i> LƯU THAY ĐỔI
+                </button>
+            </div>
+        </form>
+    </div>
+</div>

@@ -1,0 +1,96 @@
+﻿@model HacomShop.Web.Models.SanPham
+<form asp-action="Create" method="post" enctype="multipart/form-data">
+    <div class="modal-body p-4">
+        <div class="row">
+            <div class="col-md-6 border-right pr-4">
+                <div class="form-group mb-3">
+                    <label asp-for="MaSanPham" class="font-weight-bold mb-1">Mã sản phẩm <span class="text-danger">*</span></label>
+                    <input asp-for="MaSanPham" class="form-control" placeholder="VD: SP001" />
+                    <span asp-validation-for="MaSanPham" class="text-danger small font-weight-bold"></span>
+                </div>
+
+                <div class="form-group mb-3">
+                    <label asp-for="TenSanPham" class="font-weight-bold mb-1">Tên sản phẩm <span class="text-danger">*</span></label>
+                    <input asp-for="TenSanPham" class="form-control" placeholder="Nhập tên sản phẩm..." />
+                    <span asp-validation-for="TenSanPham" class="text-danger small font-weight-bold"></span>
+                </div>
+
+                <div class="form-group mb-3">
+                    <label asp-for="GiaNiemYet" class="font-weight-bold mb-1">Giá bán (VNĐ)</label>
+                    <input asp-for="GiaNiemYet" class="form-control text-danger font-weight-bold" type="number" min="0" value="0"
+                           oninvalid="this.setCustomValidity('Giá bán không được để trống và không được là số âm!')"
+                           oninput="this.setCustomValidity(''); if(this.value < 0) this.value = 0;" />
+                    <span asp-validation-for="GiaNiemYet" class="text-danger small font-weight-bold"></span>
+                </div>
+
+                <div class="form-group mb-3">
+                    <label asp-for="ImageUpload" class="font-weight-bold mb-1">Hình ảnh sản phẩm</label>
+                    <input asp-for="ImageUpload" class="form-control-file" type="file" accept="image/*" />
+                </div>
+
+                <div class="p-3 bg-light border rounded mt-4">
+                    <h6 class="font-weight-bold text-danger border-bottom pb-2 mb-3">
+                        <i class="fas fa-percentage"></i> CẤU HÌNH GIẢM GIÁ (NẾU CÓ)
+                    </h6>
+                    <div class="form-group mb-3">
+                        <label asp-for="GiaSauGiam" class="font-weight-bold mb-1">Giá sau khi giảm (VNĐ)</label>
+                        <input asp-for="GiaSauGiam" class="form-control text-danger font-weight-bold" type="number" min="0" placeholder="Nhập giá bán thực tế..."
+                               oninvalid="this.setCustomValidity('Giá sau giảm không được là số âm!')"
+                               oninput="this.setCustomValidity(''); if(this.value < 0) this.value = 0;" />
+                        <span asp-validation-for="GiaSauGiam" class="text-danger small font-weight-bold"></span>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 form-group mb-2">
+                            <label asp-for="NgayBatDauKM" class="small font-weight-bold">Bắt đầu từ:</label>
+                            <input asp-for="NgayBatDauKM" class="form-control form-control-sm" type="datetime-local" />
+                        </div>
+                        <div class="col-md-6 form-group mb-2">
+                            <label asp-for="NgayKetThucKM" class="small font-weight-bold">Kết thúc lúc:</label>
+                            <input asp-for="NgayKetThucKM" class="form-control form-control-sm" type="datetime-local" />
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6 pl-4">
+                <div class="form-group mb-3">
+                    <label class="font-weight-bold mb-1">Hãng sản xuất <span class="text-danger">*</span></label>
+                    <select name="MaHang" class="form-control" asp-items="@ViewBag.HangList">
+                        <option value="">-- Chọn hãng --</option>
+                    </select>
+                    <span asp-validation-for="MaHang" class="text-danger small font-weight-bold"></span>
+                </div>
+
+                <div class="form-group mb-3">
+                    <label asp-for="MaLoaiSanPham" class="font-weight-bold mb-1">Loại sản phẩm <span class="text-danger">*</span></label>
+                    <select asp-for="MaLoaiSanPham" class="form-control" asp-items="@ViewBag.ModalLoaiSanPham">
+                        <option value="">-- Chọn Loại SP --</option>
+                    </select>
+                    <span asp-validation-for="MaLoaiSanPham" class="text-danger small font-weight-bold"></span>
+                </div>
+
+                <div class="form-group mb-3">
+                    <label asp-for="MaDonViTinh" class="font-weight-bold mb-1">Đơn vị tính <span class="text-danger">*</span></label>
+                    <select asp-for="MaDonViTinh" class="form-control" asp-items="@ViewBag.ModalDonViTinh">
+                        <option value="">-- Chọn ĐVT --</option>
+                    </select>
+                    <span asp-validation-for="MaDonViTinh" class="text-danger small font-weight-bold"></span>
+                </div>
+
+                <div class="form-group mb-3">
+                    <label asp-for="ThoiGianBaoHanh" class="font-weight-bold mb-1">Bảo hành (tháng) <span class="text-danger">*</span></label>
+                    <input asp-for="ThoiGianBaoHanh" class="form-control" type="number" min="0" max="120" value="12"
+                           oninvalid="this.setCustomValidity('Thời gian bảo hành phải từ 0 đến 120 tháng!')"
+                           oninput="this.setCustomValidity(''); if(this.value < 0) this.value = 0; if(this.value > 120) this.value = 120;" />
+                    <span asp-validation-for="ThoiGianBaoHanh" class="text-danger small font-weight-bold"></span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-footer bg-light">
+        <button type="button" class="btn btn-secondary" data-dismiss="modal">Hủy</button>
+        <button type="submit" class="btn btn-success font-weight-bold"><i class="fas fa-save mr-1"></i> LƯU SẢN PHẨM</button>
+    </div>
+</form>

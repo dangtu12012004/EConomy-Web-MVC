@@ -1,0 +1,274 @@
+﻿@model IEnumerable<HacomShop.Web.Models.KhuyenMai>
+@{
+    ViewData["Title"] = "Quản lý Khuyến mãi";
+}
+
+<div class="container-fluid mt-4 mb-5">
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show shadow-sm" role="alert">
+            <i class="fas fa-check-circle me-2"></i> @TempData["SuccessMessage"]
+            <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                <span aria-hidden="true">&times;</span>
+            </button>
+        </div>
+    }
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show shadow-sm" role="alert">
+            <i class="fas fa-exclamation-triangle me-2"></i> @TempData["ErrorMessage"]
+            <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                <span aria-hidden="true">&times;</span>
+            </button>
+        </div>
+    }
+
+    <div class="card shadow mb-4 border-0">
+        <div class="card-header py-3 d-flex justify-content-between align-items-center bg-white border-bottom border-primary">
+            <h5 class="m-0 font-weight-bold text-primary"><i class="fas fa-industry me-2"></i> DANH SÁCH KHUYẾN MÃI</h5>
+            <button type="button" class="btn btn-success font-weight-bold shadow-sm" data-toggle="modal" data-target="#modalCreate">
+                <i class="fas fa-plus"></i> Thêm mới
+            </button>
+        </div>
+        
+        <div class="card-body p-0">
+            <div class="px-3 py-3 border-bottom bg-light">
+                <form asp-action="Index" method="get" class="m-0 d-flex">
+                    <input type="text" name="searchString" value="@ViewBag.CurrentSearchString" class="form-control border-primary shadow-sm w-25 mr-2" placeholder="Tìm theo mã hoặc tên..." />
+                    <button class="btn btn-primary font-weight-bold shadow-sm mr-2" type="submit"><i class="fas fa-search"></i> Tìm</button>
+                    <a asp-action="Index" class="btn btn-outline-secondary shadow-sm" title="Xóa bộ lọc"><i class="fas fa-undo"></i></a>
+                </form>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-hover table-striped align-middle mb-0">
+                    <thead class="bg-light text-center">
+                        <tr>
+                            <th width="15%">Mã Khuyến mãi</th>
+                            <th class="text-left">Tên Chương trình</th>
+                            <th>Số tiền giảm</th>
+                            <th>Số lượng mã</th>
+                            <th>Đã dùng</th>
+                            <th>Ngày bắt đầu</th>
+                            <th>Ngày kết thúc</th>
+                            <th>Trạng thái</th>
+                            <th>Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model != null && Model.Any())
+                        {
+                            foreach (var item in Model)
+                            {
+                                <tr>
+                                    <td class="text-center font-weight-bold text-secondary">@item.MaKhuyenMai</td>
+                                    <td class="font-weight-bold text-primary text-left">@item.TenChuongTrinh</td>
+                                    <td class="font-weight-bold text-primary text-left">@item.SoTienGiam.ToString("N0")đ</td>
+                                    <td class="font-weight-bold text-primary text-left">@item.SoLuongGioiHan</td>
+                                    <td class="font-weight-bold text-primary text-left">@item.SoLuongDaDung</td>
+                                    <td class="font-weight-bold text-primary text-left">@item.NgayBatDau.ToString("dd/MM/yyyy HH:mm")</td>
+                                    <td class="font-weight-bold text-primary text-left">@item.NgayKetThuc.ToString("dd/MM/yyyy HH:mm")</td>
+                                    <td class="text-center">
+                                        @if (item.KichHoat)
+                                        {
+                                            <span class="badge badge-success p-2 shadow-sm w-100">
+                                                <i class="fas fa-play-circle mr-1"></i> Hoạt động
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge badge-secondary p-2 shadow-sm w-100">
+                                                <i class="fas fa-times-circle mr-1"></i> Khóa/Hết hạn
+                                            </span>
+                                        }
+                                    </td>
+                                    <td class="text-center">
+                                        <div class="d-flex justify-content-center">
+                                            <button type="button" class="btn btn-warning btn-sm shadow-sm mr-2 font-weight-bold text-dark btn-edit"
+                                                    data-id="@item.MaKhuyenMai"
+                                                    data-name="@item.TenChuongTrinh"
+                                                    data-discount="@item.SoTienGiam"
+                                                    data-limit="@item.SoLuongGioiHan"
+                                                    data-used="@item.SoLuongDaDung"
+                                                    data-start="@item.NgayBatDau.ToString("yyyy-MM-ddTHH:mm")"
+                                                    data-end="@item.NgayKetThuc.ToString("yyyy-MM-ddTHH:mm")"
+                                                    @* data-active="@item.KichHoat.ToString().ToLower()" *@
+                                                    data-toggle="modal" data-target="#modalEdit">
+                                                <i class="fas fa-edit mr-1"></i> Sửa
+                                            </button>
+                                            
+                                            <form asp-action="Delete" asp-route-id="@item.MaKhuyenMai" method="post" onsubmit="return confirm('Bạn có chắc chắn muốn xóa khuyến mãi này?');">
+                                                <button type="submit" class="btn btn-danger btn-sm shadow-sm font-weight-bold"><i class="fas fa-trash-alt mr-1"></i> Xóa</button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="3" class="text-center py-4 text-muted">
+                                    <i>Không có dữ liệu khuyến mãi.</i>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            @if (ViewBag.TotalPages != null && ViewBag.TotalPages > 1)
+            {
+                <nav class="mt-4 pb-3 d-flex justify-content-center">
+                    <ul class="pagination shadow-sm">
+                        @for (int i = 1; i <= ViewBag.TotalPages; i++)
+                        {
+                            <li class="page-item @(ViewBag.CurrentPage == i ? "active" : "")">
+                                <a class="page-link" asp-action="Index" asp-route-page="@i" asp-route-searchString="@ViewBag.CurrentSearchString">@i</a>
+                            </li>
+                        }
+                    </ul>
+                </nav>
+            }
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="modalCreate" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content shadow-lg border-0">
+            <div class="modal-header bg-success text-white">
+                <h5 class="modal-title font-weight-bold"><i class="fas fa-plus-circle mr-2"></i> THÊM KHUYẾN MÃI MỚI</h5>
+                <button type="button" class="close text-white" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <form asp-action="Create" method="post">
+                <div class="modal-body p-4">
+                    <div class="form-group mb-3">
+                        <label class="font-weight-bold mb-1">Mã Khuyến mãi <span class="text-danger">*</span></label>
+                        <input name="MaKhuyenMai" class="form-control" required />
+                    </div>
+                    
+                    <div class="form-group mb-3">
+                        <label class="font-weight-bold mb-1">Tên Chương trình <span class="text-danger">*</span></label>
+                        <input name="TenChuongTrinh" class="form-control" required />
+                    </div>
+
+                    <div class="form-group mb-3">
+                        <label class="font-weight-bold mb-1">Số tiền giảm <span class="text-danger">*</span></label>
+                        <input name="SoTienGiam" type="number" class="form-control" required />
+                    </div>
+
+                    <div class="form-group mb-3">
+                        <label class="font-weight-bold mb-1">Số lượng mã <span class="text-danger">*</span></label>
+                        <input name="SoLuongGioiHan" type="number" class="form-control" required />
+                    </div>
+
+                    <div class="form-group mb-3">
+                        <label class="font-weight-bold mb-1">Ngày bắt đầu <span class="text-danger">*</span></label>
+                        <input name="NgayBatDau" type="datetime-local" class="form-control" required />
+                    </div>
+
+                    <div class="form-group mb-3">
+                        <label class="font-weight-bold mb-1">Ngày kết thúc <span class="text-danger">*</span></label>
+                        <input name="NgayKetThuc" type="datetime-local" class="form-control" required />
+                    </div>
+
+                    @* <div class="form-group mb-3">
+                        <label class="font-weight-bold mb-1">Trạng thái <span class="text-danger">*</span></label>
+                        <select name="KichHoat" class="form-control" required>
+                            <option value="true"> Đang hoạt động</option>
+                            <option value="false">Không hoạt động</option>
+                        </select>
+                    </div> *@
+                </div>
+                <div class="modal-footer bg-light">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn btn-success font-weight-bold"><i class="fas fa-save mr-1"></i> LƯU</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="modalEdit" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content shadow-lg border-0">
+            <div class="modal-header bg-warning">
+                <h5 class="modal-title font-weight-bold text-dark"><i class="fas fa-edit mr-2"></i> CHỈNH SỬA THÔNG TIN</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <form asp-action="Edit" method="post">
+                <div class="modal-body p-4">
+                    <div class="form-group mb-3">
+                        <label class="font-weight-bold mb-1">Mã Khuyến mãi</label>
+                        <input type="text" id="edit_Id" name="MaKhuyenMai" class="form-control bg-light" readonly title="Không thể sửa mã hãng" />
+                    </div>
+                    
+                    <div class="form-group mb-3">
+                        <label class="font-weight-bold mb-1">Tên Chương trình <span class="text-danger">*</span></label>
+                        <input type="text" id="edit_Ten" name="TenChuongTrinh" class="form-control" required />
+                    </div>
+
+                    <div class="form-group mb-3">
+                        <label class="font-weight-bold mb-1">Số tiền giảm <span class="text-danger">*</span></label>
+                        <input type="number" id="edit_discount" name="SoTienGiam" class="form-control" required />
+                    </div>
+
+                    <div class="form-group mb-3">
+                        <label class="font-weight-bold mb-1">Số lượng mã <span class="text-danger">*</span></label>
+                        <input type="number" id="edit_limit" name="SoLuongGioiHan" class="form-control" required />
+                    </div>
+
+                    <div class="form-group mb-3">
+                        <label class="font-weight-bold mb-1">Ngày bắt đầu <span class="text-danger">*</span></label>
+                        <input type="datetime-local" id="edit_start" name="NgayBatDau" class="form-control" required />
+                    </div>
+
+                    <div class="form-group mb-3">
+                        <label class="font-weight-bold mb-1">Ngày kết thúc <span class="text-danger">*</span></label>
+                        <input type="datetime-local" id="edit_end" name="NgayKetThuc" class="form-control" required />
+                    </div>
+
+                    @* <div class="form-group mb-3">
+                        <label class="font-weight-bold mb-1">Trạng thái <span class="text-danger">*</span></label>
+                        <select id="edit_active" name="KichHoat" class="form-control" required>
+                            <option value="true"> Đang hoạt động</option>
+                            <option value="false">Không hoạt động</option>
+                        </select>
+                    </div> *@
+                </div>
+                <div class="modal-footer bg-light">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn btn-warning font-weight-bold text-dark"><i class="fas fa-save mr-1"></i> CẬP NHẬT</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        var editButtons = document.querySelectorAll('.btn-edit');
+        
+        editButtons.forEach(function (button) {
+            button.addEventListener('click', function () {
+                document.getElementById('edit_Id').value = this.getAttribute('data-id');
+                document.getElementById('edit_Ten').value = this.getAttribute('data-name');
+                document.getElementById('edit_discount').value = this.getAttribute('data-discount');
+                document.getElementById('edit_limit').value = this.getAttribute('data-limit');
+                document.getElementById('edit_start').value = this.getAttribute('data-start');
+                document.getElementById('edit_end').value = this.getAttribute('data-end');
+                // var status = this.getAttribute('data-active');
+                // var selectActive = document.getElementById('edit_active');
+                
+                // if (status !== null) {
+                //     selectActive.value = status.toString().toLowerCase();
+                // }
+            });
+        });
+    });
+</script>

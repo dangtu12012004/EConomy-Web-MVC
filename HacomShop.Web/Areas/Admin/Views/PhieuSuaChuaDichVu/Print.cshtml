@@ -1,0 +1,175 @@
+﻿@model HacomShop.Web.Models.PhieuSuaChuaDichVu
+@{
+    ViewData["Title"] = "In Phiếu Báo Giá";
+    Layout = null; // Cắt đứt hoàn toàn với giao diện Admin
+}
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Phiếu Báo Giá - @Model.MaPhieuSuaChua</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css" />
+
+    <style>
+            /* Mô phỏng phông nền web xám, tờ giấy A4 trắng ở giữa */
+            body {
+                background-color: #e9ecef;
+                font-family: 'Times New Roman', Times, serif; /* Form chuẩn hóa đơn VN */
+                color: #000;
+            }
+
+            .a4-paper {
+                background-color: #fff;
+                width: 210mm; /* Kích thước A4 chuẩn */
+                min-height: 297mm;
+                margin: 20px auto;
+                padding: 40px 50px;
+                box-shadow: 0 0 10px rgba(0,0,0,0.2);
+            }
+
+            .title-red {
+                color: #d32f2f;
+                font-weight: bold;
+                font-size: 26px;
+                text-align: center;
+                margin-top: 30px;
+                margin-bottom: 5px;
+            }
+
+            /* Định dạng bảng có viền đen đậm nét chuẩn in ấn */
+            .table-invoice {
+                margin-top: 20px;
+            }
+
+                .table-invoice th, .table-invoice td {
+                    border: 1px solid #000 !important;
+                    padding: 8px;
+                    vertical-align: middle;
+                }
+
+                .table-invoice thead th {
+                    font-weight: bold;
+                    text-align: center;
+                }
+
+            /* Lệnh CSS tối quan trọng: Giấu nút bấm, bỏ viền bóng khi máy in chạy */
+            @@media print {
+                body {
+                    background-color: #fff;
+                }
+
+                .a4-paper {
+                    box-shadow: none;
+                    margin: 0;
+                    padding: 0;
+                    width: 100%;
+                    min-height: auto;
+                }
+
+                .no-print {
+                    display: none !important;
+                }
+            }
+    </style>
+</head>
+<body>
+    <div class="text-center mt-4 mb-3 no-print">
+        <button onclick="window.print()" class="btn btn-success font-weight-bold px-4 mr-2 shadow-sm">
+            <i class="fas fa-print mr-1"></i> IN PHIẾU BÁO GIÁ
+        </button>
+        <a asp-action="BaoGia" asp-route-id="@Model.MaPhieuSuaChua" class="btn btn-secondary font-weight-bold px-4 shadow-sm">
+            <i class="fas fa-arrow-left mr-1"></i> Quay lại
+        </a>
+    </div>
+
+    <div class="a4-paper">
+        <div class="row align-items-center">
+            <div class="col-4 text-center">
+               <img src="/images/hacom.png" alt="logo hacom" width="200px"; height="auto"/>
+            </div>
+            <div class="col-8 text-center" style="font-size: 15px;">
+                <h6 class="font-weight-bold mb-1">CÔNG TY CỔ PHẦN ĐẦU TƯ CÔNG NGHỆ HACOM</h6>
+                <div>Đ/c: 131 Lê Thanh Nghị, Hai Bà Trưng, Hà Nội</div>
+                <div>Tel: 1900 1903 - Website: hacom.vn</div>
+            </div>
+        </div>
+
+        <div class="title-red">PHIẾU BÁO GIÁ DỊCH VỤ SỬA CHỮA</div>
+        <div class="text-center mb-4" style="font-size: 15px;">
+            <div>Ngày @Model.NgayLapPhieu.ToString("dd") tháng @Model.NgayLapPhieu.ToString("MM") năm @Model.NgayLapPhieu.ToString("yyyy")</div>
+            <div>Số Phiếu: <strong>@Model.MaPhieuSuaChua</strong></div>
+        </div>
+
+        <div class="row mb-3" style="font-size: 15px;">
+            <div class="col-7">
+                <div class="mb-1"><strong>Khách hàng:</strong> @Model.TenKhachHang</div>
+                <div class="mb-1"><strong>Thiết bị sửa chữa:</strong> @Model.TenThietBi <strong>(S/N: @(string.IsNullOrEmpty(Model.Serial) ? "Không có" : Model.Serial))</strong></div>
+                <div class="mb-1" style="white-space: pre-line;"><strong>Tình trạng / Lý do:</strong> @Model.LyDoLapPhieu</div>
+            </div>
+            <div class="col-5">
+                <div class="mb-1"><strong>Số điện thoại:</strong> @Model.SoDienThoai</div>
+                <div class="mb-1"><strong>Người tiếp nhận:</strong> @Model.NhanVien?.TenNhanVien</div>
+            </div>
+        </div>
+
+        <table class="table table-invoice w-100" style="font-size: 15px;">
+            <thead>
+                <tr>
+                    <th width="5%">STT</th>
+                    <th width="45%">Nội dung (Linh kiện / Tiền công)</th>
+                    <th width="10%">Số lượng</th>
+                    <th width="20%">Đơn giá</th>
+                    <th width="20%">Thành tiền</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.ChiTietSuaChuas != null && Model.ChiTietSuaChuas.Any())
+                {
+                    int stt = 1;
+                    foreach (var item in Model.ChiTietSuaChuas)
+                    {
+                        <tr>
+                            <td class="text-center">@(stt++)</td>
+                            <td>@item.TenHangMuc</td>
+                            <td class="text-center">@item.SoLuong</td>
+                            <td class="text-right">@item.DonGia.ToString("N0")</td>
+                            <td class="text-right">@item.ThanhTien.ToString("N0")</td>
+                        </tr>
+                    }
+                    <tr>
+                        <td colspan="4" class="text-right font-weight-bold">TỔNG CỘNG DỰ KIẾN:</td>
+                        <td class="text-right font-weight-bold text-danger">@Model.TongTienDuKien.ToString("N0") VNĐ</td>
+                    </tr>
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="5" class="text-center py-4 text-muted">
+                            <em>Chưa có hạng mục báo giá (Đang chờ kỹ thuật kiểm tra thiết bị)</em>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+
+        <div class="text-center mb-5 mt-3" style="font-size: 14px; font-style: italic;">
+            (Cảm ơn Quý khách đã sử dụng dịch vụ của HACOM. Hẹn gặp lại!)
+        </div>
+
+        <div class="row mt-4" style="font-size: 15px;">
+            <div class="col-6 text-center">
+                <strong>Khách hàng</strong>
+                <div style="font-style: italic; margin-bottom: 90px;">(Ký & ghi rõ họ tên)</div>
+                <div><strong>@Model.TenKhachHang</strong></div>
+            </div>
+            <div class="col-6 text-center">
+                <strong>Người tiếp nhận / Kỹ thuật</strong>
+                <div style="font-style: italic; margin-bottom: 90px;">(Ký & ghi rõ họ tên)</div>
+                <div><strong>@Model.NhanVien?.TenNhanVien</strong></div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,256 @@
+﻿@model HacomShop.Web.Models.ViewModels.PhieuNhapViewModel
+@{
+    ViewData["Title"] = "Lập Phiếu Nhập Kho";
+}
+
+<div class="container-fluid mt-4 mb-5">
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show shadow-sm">
+            <i class="fas fa-exclamation-triangle mr-2"></i> @TempData["ErrorMessage"]
+            <button type="button" class="close" data-dismiss="alert"><span>&times;</span></button>
+        </div>
+    }
+
+    <form asp-action="Create" method="post" id="formNhapKho">
+        <div class="row">
+            <div class="col-xl-3 col-lg-4">
+                <div class="card shadow mb-4 border-bottom-primary">
+                    <div class="card-header py-3 bg-light">
+                        <h6 class="m-0 font-weight-bold text-primary"><i class="fas fa-file-invoice mr-2"></i>THÔNG TIN PHIẾU</h6>
+                    </div>
+                    <div class="card-body">
+                        <div class="form-group mb-3">
+                            <label class="font-weight-bold">Mã Phiếu Nhập</label>
+                            <input type="text" asp-for="MaPhieuNhap" class="form-control bg-light text-primary font-weight-bold" value="@(Model?.MaPhieuNhap ?? ViewBag.MaPhieuTuDong)" readonly />
+                        </div>
+                        <div class="form-group">
+                            <label class="font-weight-bold">Thủ kho lập phiếu:</label>
+                            <input type="text" class="form-control bg-light" value="@ViewBag.TenNhanVienHienTai" readonly />
+                            <input type="hidden" asp-for="MaNhanVien" value="@ViewBag.MaNhanVienHienTai" />
+                        </div>
+                        <div class="form-group mb-3">
+                            <label class="font-weight-bold">Nhà Cung Cấp <span class="text-danger">*</span></label>
+                            <select asp-for="MaNhaCungCap" class="form-control" asp-items="@ViewBag.NhaCungCapList">
+                                <option value="">-- Chọn NCC --</option>
+                            </select>
+                            <span asp-validation-for="MaNhaCungCap" class="text-danger font-italic text-sm"></span>
+                        </div>
+                        <div class="form-group mb-3">
+                            <label class="font-weight-bold">Nhập vào Kho <span class="text-danger">*</span></label>
+                            <select asp-for="MaKho" class="form-control" asp-items="@ViewBag.KhoList">
+                                <option value="">-- Chọn Kho --</option>
+                            </select>
+                            <span asp-validation-for="MaKho" class="text-danger font-italic text-sm"></span>
+                        </div>
+                        <div class="form-group mb-4">
+                            <label class="font-weight-bold">Ghi chú</label>
+                            <textarea asp-for="GhiChu" class="form-control" rows="3" placeholder="Nhập ghi chú..."></textarea>
+                        </div>
+
+                        <div class="bg-light p-3 rounded border text-center">
+                            <h6 class="font-weight-bold text-muted mb-1">TỔNG TIỀN THANH TOÁN</h6>
+                            <h3 class="font-weight-bold text-danger m-0" id="lblTongTienToanPhieu">0 đ</h3>
+                        </div>
+
+                        <button type="button" class="btn btn-success btn-block font-weight-bold mt-4 py-2" onclick="submitForm()">
+                            <i class="fas fa-save mr-2"></i> HOÀN TẤT NHẬP KHO
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-xl-9 col-lg-8">
+                <div class="card shadow mb-4">
+                    <div class="card-header py-3 bg-white d-flex justify-content-between align-items-center">
+                        <h6 class="m-0 font-weight-bold text-primary"><i class="fas fa-boxes mr-2"></i>CHI TIẾT HÀNG HÓA</h6>
+                        <button type="button" class="btn btn-primary btn-sm font-weight-bold shadow-sm" onclick="themDongSP()">
+                            <i class="fas fa-plus mr-1"></i> Thêm Sản Phẩm
+                        </button>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-bordered mb-0" id="tableSanPham">
+                                <thead class="bg-light text-center">
+                                    <tr>
+                                        <th width="35%">Sản phẩm</th>
+                                        <th width="15%">Đơn giá nhập</th>
+                                        <th width="10%">Số lượng</th>
+                                        <th width="15%">Thành tiền</th>
+                                        <th width="20%">Số Serial (Quét mã)</th>
+                                        <th width="5%"></th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tbodySanPham">
+                                    @if (Model != null && Model.ChiTiet != null)
+                                    {
+                                        for (int i = 0; i < Model.ChiTiet.Count; i++)
+                                        {
+                                            <tr id="row_@i">
+                                                <td>
+                                                    <select asp-for="ChiTiet[i].MaSanPham" class="form-control">
+                                                        <option value="">-- Chọn sản phẩm --</option>
+                                                        @foreach (var sp in ViewBag.SanPhamList)
+                                                        {
+                                                            <option value="@sp.MaSanPham">[@sp.MaSanPham] @sp.TenSanPham</option>
+                                                        }
+                                                    </select>
+                                                    <span asp-validation-for="ChiTiet[i].MaSanPham" class="text-danger font-italic text-sm d-block"></span>
+                                                </td>
+                                                <td>
+                                                    <input type="number" asp-for="ChiTiet[i].DonGia" class="form-control text-right dongia" min="0" onkeyup="tinhTien(@i)" onchange="tinhTien(@i)" />
+                                                    <span asp-validation-for="ChiTiet[i].DonGia" class="text-danger font-italic text-sm d-block"></span>
+                                                </td>
+                                                <td>
+                                                    <input type="number" asp-for="ChiTiet[i].SoLuong" class="form-control text-center soluong" min="1" step="1" onkeyup="renderSerial(@i); tinhTien(@i)" onchange="renderSerial(@i); tinhTien(@i)" />
+                                                    <span asp-validation-for="ChiTiet[i].SoLuong" class="text-danger font-italic text-sm d-block"></span>
+                                                </td>
+                                                <td>
+                                                    <input type="text" class="form-control text-right font-weight-bold text-danger thanhtien" value="0" readonly />
+                                                </td>
+                                                <td id="serialContainer_@i" class="bg-light p-2">
+                                                    @if (Model.ChiTiet[i].SerialNumbers != null)
+                                                    {
+                                                        for (int j = 0; j < Model.ChiTiet[i].SerialNumbers.Count; j++)
+                                                        {
+                                                            <input type="text" asp-for="ChiTiet[i].SerialNumbers[j]" class="form-control form-control-sm mb-1 border-primary" placeholder="Tít Serial @(j + 1)..." required />
+                                                        }
+                                                    }
+                                                </td>
+                                                <td class="text-center align-middle">
+                                                    <button type="button" class="btn btn-danger btn-sm" onclick="xoaDong(@i)"><i class="fas fa-trash"></i></button>
+                                                </td>
+                                            </tr>
+                                        }
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+<select id="mauSanPham" style="display:none;">
+    <option value="">-- Chọn sản phẩm --</option>
+    @foreach (var sp in ViewBag.SanPhamList)
+    {
+        <option value="@sp.MaSanPham">[@sp.MaSanPham] @sp.TenSanPham</option>
+    }
+</select>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+        // Lấy lại số thứ tự từ Model cũ để JS không vẽ đè
+        let rowIdx = @(Model?.ChiTiet?.Count ?? 0);
+
+        function themDongSP() {
+            let options = $('#mauSanPham').html();
+
+            let html = `
+                <tr id="row_${rowIdx}">
+                    <td>
+                        <select name="ChiTiet[${rowIdx}].MaSanPham" class="form-control" required data-val="true" data-val-required="Vui lòng chọn sản phẩm cần nhập.">
+                            ${options}
+                        </select>
+                        <span class="text-danger font-italic text-sm field-validation-valid" data-valmsg-for="ChiTiet[${rowIdx}].MaSanPham" data-valmsg-replace="true"></span>
+                    </td>
+                    <td>
+                        <input type="number" name="ChiTiet[${rowIdx}].DonGia" class="form-control text-right dongia"
+                               value="0" min="0" oninput="if(this.value < 0) this.value = 0;"
+                               onkeyup="tinhTien(${rowIdx})" onchange="tinhTien(${rowIdx})" required
+                               data-val="true" data-val-range="Đơn giá nhập không được phép là số âm." data-val-range-max="1.7976931348623157E+308" data-val-range-min="0" />
+                        <span class="text-danger font-italic text-sm field-validation-valid" data-valmsg-for="ChiTiet[${rowIdx}].DonGia" data-valmsg-replace="true"></span>
+                    </td>
+                    <td>
+                        <input type="number" name="ChiTiet[${rowIdx}].SoLuong" class="form-control text-center soluong"
+                               value="1" min="1" step="1"
+                               oninput="this.value = this.value.replace(/[^0-9]/g, ''); if(this.value !== '' && this.value < 1) this.value = 1;"
+                               onkeyup="renderSerial(${rowIdx}); tinhTien(${rowIdx})"
+                               onchange="renderSerial(${rowIdx}); tinhTien(${rowIdx})" required />
+                        <span class="text-danger font-italic text-sm field-validation-valid" data-valmsg-for="ChiTiet[${rowIdx}].SoLuong" data-valmsg-replace="true"></span>
+                    </td>
+                    <td>
+                        <input type="text" class="form-control text-right font-weight-bold text-danger thanhtien" value="0" readonly />
+                    </td>
+                    <td id="serialContainer_${rowIdx}" class="bg-light p-2">
+                        <input type="text" name="ChiTiet[${rowIdx}].SerialNumbers[0]" class="form-control form-control-sm mb-1 border-primary" placeholder="Tít Serial 1..." required />
+                    </td>
+                    <td class="text-center align-middle">
+                        <button type="button" class="btn btn-danger btn-sm" onclick="xoaDong(${rowIdx})"><i class="fas fa-trash"></i></button>
+                    </td>
+                </tr>
+            `;
+            $('#tbodySanPham').append(html);
+
+            // Re-parse validation cho JS hiểu dòng mới thêm
+            var form = $("#formNhapKho");
+            form.removeData("validator").removeData("unobtrusiveValidation");
+            $.validator.unobtrusive.parse(form);
+
+            rowIdx++;
+        }
+
+        function renderSerial(idx) {
+            let slInput = $(`#row_${idx} .soluong`).val();
+            let sl = parseInt(slInput) || 0;
+            let container = $(`#serialContainer_${idx}`);
+
+            if (slInput === '') return;
+
+            container.empty();
+            for (let i = 0; i < sl; i++) {
+                container.append(`
+                    <input type="text" name="ChiTiet[${idx}].SerialNumbers[${i}]" class="form-control form-control-sm mb-1 border-primary" placeholder="Tít Serial ${i + 1}..." required />
+                `);
+            }
+        }
+
+        function tinhTien(idx) {
+            let dg = parseFloat($(`#row_${idx} .dongia`).val()) || 0;
+            let sl = parseInt($(`#row_${idx} .soluong`).val()) || 0;
+            let tt = dg * sl;
+
+            $(`#row_${idx} .thanhtien`).val(tt.toLocaleString('vi-VN'));
+            tinhTongPhieu();
+        }
+
+        function tinhTongPhieu() {
+            let tong = 0;
+            $('.thanhtien').each(function() {
+                let val = $(this).val().replace(/\./g, '');
+                tong += parseFloat(val) || 0;
+            });
+            $('#lblTongTienToanPhieu').text(tong.toLocaleString('vi-VN') + ' đ');
+        }
+
+        function xoaDong(idx) {
+            $(`#row_${idx}`).remove();
+            tinhTongPhieu();
+        }
+
+        function submitForm() {
+            if($('#tbodySanPham tr').length === 0) {
+                alert("Vui lòng thêm ít nhất 1 sản phẩm vào phiếu nhập!");
+                return;
+            }
+            $('#formNhapKho').submit();
+        }
+
+        $(document).ready(function() {
+            // Lần đầu tải trang -> Thêm 1 dòng trống
+            if (rowIdx === 0) {
+                themDongSP();
+            } else {
+                // Phục hồi từ Server -> Tính lại Thành tiền và Tổng tiền
+                for (let i = 0; i < rowIdx; i++) {
+                    tinhTien(i);
+                }
+            }
+        });
+    </script>
+}

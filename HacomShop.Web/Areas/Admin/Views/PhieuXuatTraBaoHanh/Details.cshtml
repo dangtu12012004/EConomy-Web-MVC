@@ -1,0 +1,152 @@
+﻿@model HacomShop.Web.Models.PhieuXuatTraBaoHanh
+@{
+    ViewData["Title"] = "In Phiếu Xuất Trả Bảo Hành";
+    Layout = null; 
+}
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <title>In Phiếu - @Model.MaPhieuXuatTra</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css">
+    <style>
+        body {
+            background-color: #e9ecef; 
+            color: #000;
+            font-family: "Times New Roman", Times, serif; 
+            font-size: 14px; /* Thu nhỏ font một chút để vừa vặn bảng */
+            line-height: 1.4;
+        }
+        .print-container {
+            width: 210mm; 
+            min-height: 297mm;
+            background: #fff;
+            margin: 20px auto;
+            padding: 15mm 20mm; /* Căn lề vừa vặn */
+            box-shadow: 0 0 10px rgba(0,0,0,0.2);
+        }
+        .table-bordered th, .table-bordered td {
+            border: 1px solid #000 !important; 
+            vertical-align: middle;
+            padding: 6px;
+        }
+        .table th { background-color: #f2f2f2 !important; -webkit-print-color-adjust: exact; text-align: center; }
+        
+        @@media print {
+            body { background-color: #fff; margin: 0; padding: 0; }
+            .print-container { width: 100%; margin: 0; padding: 0; box-shadow: none; min-height: auto; }
+            .no-print { display: none !important; }
+            @@page { size: A4 portrait; margin: 10mm; } /* Khống chế khổ A4 */
+        }
+    </style>
+</head>
+<body>
+    <div class="text-center mt-3 mb-2 no-print">
+        <button onclick="window.print()" class="btn btn-primary font-weight-bold px-4 py-2 shadow-sm mr-2">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-printer mr-2" viewBox="0 0 16 16">
+              <path d="M2.5 8a.5.5 0 1 0 0-1 .5.5 0 0 0 0 1z"/>
+              <path d="M5 1a2 2 0 0 0-2 2v2H2a2 2 0 0 0-2 2v3a2 2 0 0 0 2 2h1v1a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2v-1h1a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-1V3a2 2 0 0 0-2-2H5zM4 3a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2H4V3zm1 5a2 2 0 0 0-2 2v1H2a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1h-1v-1a2 2 0 0 0-2-2H5zm7 2v3a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1z"/>
+            </svg>
+            IN PHIẾU NÀY
+        </button>
+        <a href="/Admin/PhieuXuatTraBaoHanh" class="btn btn-secondary shadow-sm">Quay lại danh sách</a>
+    </div>
+
+    <div class="print-container">
+        <table style="width: 100%; margin-bottom: 20px; border: none;">
+            <tr>
+                <td style="width: 30%; text-align: left; vertical-align: top;">
+                    <img src="~/images/hacom.png" alt="HACOM Logo" style="max-width: 160px; height: auto;" />
+                </td>
+                <td style="width: 70%; text-align: left; vertical-align: top;">
+                    <h6 style="font-weight: bold; margin: 0 0 5px 0; font-size: 15px;">CÔNG TY CỔ PHẦN ĐẦU TƯ CÔNG NGHỆ HACOM</h6>
+                    <p style="margin: 0;">Bộ phận/Phòng ban: Phòng Kỹ thuật & Bảo hành</p>
+                    <p style="margin: 0;">Tel: 1900 1903 - Email: baohanh@hacom.vn</p>
+                </td>
+            </tr>
+        </table>
+
+        <div style="text-align: center; margin-bottom: 25px;">
+            <h3 style="font-weight: bold; margin-bottom: 5px; text-transform: uppercase;">PHIẾU XUẤT TRẢ BẢO HÀNH</h3>
+            <p style="margin: 0; font-style: italic;">Ngày @Model.NgayXuatTra.Day tháng @Model.NgayXuatTra.Month năm @Model.NgayXuatTra.Year</p>
+            <p style="margin: 0;">Mã phiếu xuất: <strong>@Model.MaPhieuXuatTra</strong> | Phiếu nhận: <strong>@Model.MaPhieuTiepNhan</strong></p>
+        </div>
+
+        <div style="margin-bottom: 20px; border: 1px dashed #333; padding: 10px;">
+            <table style="width: 100%; border: none;">
+                <tr>
+                    <td style="width: 60%; padding-bottom: 5px;"><strong>Khách hàng/Người nhận:</strong> @Model.NguoiNhan</td>
+                    <td style="width: 40%; padding-bottom: 5px;"><strong>Điện thoại:</strong> @Model.SoDienThoaiNhan</td>
+                </tr>
+                <tr>
+                    <td><strong>Nhân viên xuất trả:</strong> @(Model.NhanVien?.TenNhanVien ?? Model.MaNhanVien)</td>
+                    <td><strong>Ngày xuất:</strong> @Model.NgayXuatTra.ToString("HH:mm - dd/MM/yyyy")</td>
+                </tr>
+                <tr>
+                    <td colspan="2"><strong>Nội dung / Ghi chú:</strong> @(string.IsNullOrEmpty(Model.DienGiai) ? "..........................................................." : Model.DienGiai)</td>
+                </tr>
+            </table>
+        </div>
+
+        <p style="font-style: italic; font-weight: bold; margin-bottom: 5px;">Bảng kê chi tiết thiết bị trả cho quý khách hàng:</p>
+        <table class="table table-bordered table-sm text-center align-middle" style="font-size: 13px;">
+            <thead>
+                <tr>
+                    <th rowspan="2" style="width: 5%;">STT</th>
+                    <th colspan="2">Sản phẩm nhận bảo hành (Cũ)</th>
+                    <th colspan="2">Sản phẩm xuất trả (Mới/Đã sửa)</th>
+                    <th rowspan="2" style="width: 15%;">Ghi chú</th>
+                </tr>
+                <tr>
+                    <th style="width: 25%;">Tên sản phẩm</th>
+                    <th style="width: 15%;">Serial</th>
+                    <th style="width: 25%;">Tên sản phẩm</th>
+                    <th style="width: 15%;">Serial</th>
+                </tr>
+            </thead>
+            <tbody>
+                @{ int stt = 1; }
+                @foreach (var item in Model.ChiTietPhieuXuatTras)
+                {
+                    <tr>
+                        <td>@(stt++)</td>
+                        <td class="text-left">@(item.SanPhamCu?.TenSanPham ?? item.MaSanPhamCu)</td>
+                        <td class="font-weight-bold">@item.SerialCu</td>
+                        
+                        <td class="text-left">@(item.SanPhamMoi?.TenSanPham ?? item.MaSanPhamMoi)</td>
+                        <td class="font-weight-bold">@item.SerialMoi</td>
+                        <td class="text-left font-italic">@item.GhiChu</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+
+        <div style="margin-top: 15px; font-size: 13px; text-align: justify;">
+            <strong>Lưu ý:</strong> Quý khách kiểm tra kỹ thông số, cấu hình, tình trạng, số lượng hàng hóa đầy đủ khi nhận lại hàng (linh kiện, phụ kiện đi kèm, đĩa cài, sách, vỏ hộp,... nếu có). HACOM sẽ không chịu trách nhiệm giải quyết khiếu nại về ngoại hình thiết bị sau khi quý khách rời khỏi cửa hàng.
+        </div>
+
+        <table style="width: 100%; margin-top: 40px; text-align: center; border: none;">
+            <tr>
+                <td style="width: 25%;">
+                    <h6 style="font-weight: bold; margin: 0; font-size: 14px;">Trưởng bộ phận</h6>
+                    <p style="font-style: italic; font-size: 12px;">(Ký & ghi rõ họ tên)</p>
+                </td>
+                <td style="width: 25%;">
+                    <h6 style="font-weight: bold; margin: 0; font-size: 14px;">Thủ kho</h6>
+                    <p style="font-style: italic; font-size: 12px;">(Ký & ghi rõ họ tên)</p>
+                </td>
+                <td style="width: 25%;">
+                    <h6 style="font-weight: bold; margin: 0; font-size: 14px;">Nhân viên giao máy</h6>
+                    <p style="font-style: italic; font-size: 12px;">(Ký & ghi rõ họ tên)</p>
+                    <br /><br /><br />
+                    <p style="font-weight: bold; font-size: 14px; margin-bottom: 0;">@(Model.NhanVien?.TenNhanVien ?? "")</p>
+                </td>
+                <td style="width: 25%;">
+                    <h6 style="font-weight: bold; margin: 0; font-size: 14px;">Người nhận hàng</h6>
+                    <p style="font-style: italic; font-size: 12px;">(Ký & ghi rõ họ tên)</p>
+                </td>
+            </tr>
+        </table>
+    </div>
+</body>
+</html>

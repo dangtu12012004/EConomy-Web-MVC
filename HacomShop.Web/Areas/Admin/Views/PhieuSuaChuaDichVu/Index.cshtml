@@ -1,0 +1,146 @@
+﻿@model IEnumerable<HacomShop.Web.Models.PhieuSuaChuaDichVu>
+@{
+    ViewData["Title"] = "Quản lý Sửa chữa Dịch vụ";
+}
+
+<div class="container-fluid mt-4">
+    <div class="d-sm-flex align-items-center justify-content-between mb-4">
+        <h1 class="h3 mb-0 text-gray-800"><i class="fas fa-tools text-primary mr-2"></i> Danh sách Sửa chữa Dịch vụ</h1>
+        <a asp-action="Create" class="d-none d-sm-inline-block btn btn-sm btn-primary shadow-sm">
+            <i class="fas fa-plus fa-sm text-white-50 mr-1"></i> Tiếp nhận máy mới
+        </a>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success shadow-sm">
+            <i class="fas fa-check-circle mr-2"></i> @TempData["SuccessMessage"]
+        </div>
+    }
+
+    <div class="card shadow mb-4 border-bottom-primary">
+        <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between bg-light">
+            <h6 class="m-0 font-weight-bold text-primary">Danh sách phiếu</h6>
+            
+            <form asp-action="Index" method="get" class="form-inline">
+                <div class="input-group input-group-sm">
+                    <input type="text" name="searchString" value="@ViewBag.CurrentSearchString" class="form-control" placeholder="Tìm mã phiếu, SĐT, tên...">
+                    <div class="input-group-append">
+                        <button class="btn btn-primary" type="submit"><i class="fas fa-search"></i></button>
+                    </div>
+                </div>
+            </form>
+        </div>
+        
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover table-bordered mb-0 text-center align-middle">
+                    <thead class="thead-light">
+                        <tr>
+                            <th>Mã Phiếu</th>
+                            <th>Khách Hàng / SĐT</th>
+                            <th>Thiết Bị</th>
+                            <th>Ngày Nhận</th>
+                            <th>Trạng Thái</th>
+                            <th>Tổng Tiền</th>
+                            <th>Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model != null && Model.Any())
+                        {
+                            foreach (var item in Model)
+                            {
+                                <tr>
+                                    <td class="font-weight-bold text-dark">@item.MaPhieuSuaChua</td>
+                                    <td class="text-left">
+                                        <strong>@item.TenKhachHang</strong><br />
+                                        <small class="text-muted">@item.SoDienThoai</small>
+                                    </td>
+                                    <td class="text-left">@item.TenThietBi</td>
+                                    <td>
+                                        @item.NgayLapPhieu.ToString("HH:mm dd/MM")<br />
+                                        <small class="text-secondary"><i class="fas fa-user-edit"></i> @item.NhanVien?.TenNhanVien</small>
+                                    </td>
+                                    <td>
+                                        @if (item.TrangThai == 1)
+                                        {
+                                            <span class="badge badge-warning px-2 py-1"><i class="fas fa-clock mr-1"></i> Chờ báo giá</span>
+                                        }
+                                        else if (item.TrangThai == 2)
+                                        {
+                                            <span class="badge badge-primary px-2 py-1"><i class="fas fa-cog fa-spin mr-1"></i> Đang sửa</span>
+                                        }
+                                        else if (item.TrangThai == 3)
+                                        {
+                                            <span class="badge badge-danger px-2 py-1"><i class="fas fa-times mr-1"></i> Từ chối</span>
+                                        }
+                                        else if (item.TrangThai == 4)
+                                        {
+                                            <span class="badge badge-success px-2 py-1"><i class="fas fa-check mr-1"></i> Hoàn thành</span>
+                                        }
+                                        else if (item.TrangThai == 5)
+                                        {
+                                            <span class="badge badge-dark px-2 py-1"><i class="fas fa-check-double mr-1"></i> Đã thanh toán</span>
+                                        }
+                                    </td>
+                                    <td class="font-weight-bold text-danger">@item.TongTienDuKien.ToString("N0") đ</td>
+                                    <td>
+                                        @if (item.TrangThai < 5)
+                                        {
+                                            <a asp-action="BaoGia" asp-route-id="@item.MaPhieuSuaChua" class="btn btn-info btn-sm shadow-sm" title="Xử lý / Báo giá">
+                                                <i class="fas fa-edit"></i> Xử lý
+                                            </a>
+                                        }
+                                        else
+                                        {
+                                            <a asp-action="BaoGia" asp-route-id="@item.MaPhieuSuaChua" class="btn btn-secondary btn-sm shadow-sm" title="Xem chi tiết phiếu">
+                                                <i class="fas fa-eye"></i> Xem
+                                            </a>
+                                            <a asp-action="XemHoaDon" asp-route-id="@item.MaPhieuSuaChua" target="_blank" class="btn btn-success btn-sm shadow-sm" title="In lại Hóa đơn">
+                                                <i class="fas fa-print"></i> In HĐ
+                                            </a>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr><td colspan="7" class="text-muted font-italic py-4">Chưa có dữ liệu.</td></tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+            @if (ViewBag.TotalPages > 1)
+            {
+                <div class="card-footer bg-white py-3 border-top-0">
+                    <nav aria-label="Page navigation">
+                        <ul class="pagination pagination-sm justify-content-end mb-0">
+                            <li class="page-item @(ViewBag.CurrentPage == 1 ? "disabled" : "")">
+                                <a class="page-link" asp-action="Index"
+                                   asp-route-page="@(ViewBag.CurrentPage - 1)"
+                                   asp-route-searchString="@ViewBag.CurrentSearchString">Trước</a>
+                            </li>
+
+                            @for (int i = 1; i <= ViewBag.TotalPages; i++)
+                            {
+                                <li class="page-item @(i == ViewBag.CurrentPage ? "active" : "")">
+                                    <a class="page-link" asp-action="Index"
+                                       asp-route-page="@i"
+                                       asp-route-searchString="@ViewBag.CurrentSearchString">@i</a>
+                                </li>
+                            }
+
+                            <li class="page-item @(ViewBag.CurrentPage == ViewBag.TotalPages ? "disabled" : "")">
+                                <a class="page-link" asp-action="Index"
+                                   asp-route-page="@(ViewBag.CurrentPage + 1)"
+                                   asp-route-searchString="@ViewBag.CurrentSearchString">Sau</a>
+                            </li>
+                        </ul>
+                    </nav>
+                </div>
+            }
+        </div>
+    </div>
+</div>

@@ -1,0 +1,95 @@
+﻿@model HacomShop.Web.Common.PageResult<HacomShop.Web.Models.PhieuThanhLy>
+@{
+    ViewData["Title"] = "Lịch sử Thanh Lý";
+}
+<div class="card shadow mb-4">
+    <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+        <h6 class="m-0 font-weight-bold text-danger"><i class="fas fa-history"></i> LỊCH SỬ THANH LÝ HÀNG HÓA</h6>
+        <a asp-area="Admin" asp-controller="ThanhLy" asp-action="Create" class="btn btn-danger btn-sm shadow-sm">
+            <i class="fas fa-plus"></i> Lập Phiếu Thanh Lý
+        </a>
+    </div>
+    <div class="card-body">
+
+        @if (TempData["SuccessMessage"] != null)
+        {
+            <div class="alert alert-success shadow-sm">
+                <i class="fas fa-check-circle"></i> @TempData["SuccessMessage"]
+            </div>
+        }
+
+        <div class="table-responsive">
+            <table class="table table-bordered table-hover text-center align-middle">
+                <thead class="thead-light">
+                    <tr>
+                        <th>Mã Phiếu</th>
+                        <th>Ngày Thanh Lý</th>
+                        <th>Người Mua / Thu Gom</th>
+                        <th>Nhân Viên Lập</th>
+                        <th>Tổng Thu (VNĐ)</th>
+                        <th>Hành Động</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model != null && Model.Items.Any())
+                    {
+                        foreach (var item in Model.Items)
+                        {
+                            <tr>
+                                <td class="font-weight-bold text-danger">@item.MaPhieuThanhLy</td>
+                                <td>@item.NgayThanhLy.ToString("dd/MM/yyyy HH:mm")</td>
+                                <td class="text-left">
+                                    <strong>@(string.IsNullOrEmpty(item.NguoiMua) ? "Không có" : item.NguoiMua)</strong><br />
+                                    <small class="text-muted"><i class="fas fa-phone-alt"></i> @(string.IsNullOrEmpty(item.SoDienThoai) ? "---" : item.SoDienThoai)</small>
+                                </td>
+                                <td>@item.NhanVien.TenNhanVien</td>
+                                <td class="font-weight-bold text-success">
+                                    @item.ChiTietPhieuThanhLys.Sum(x => x.ThanhTien).ToString("N0") đ
+                                </td>
+                                <td>
+                                    <a asp-action="Details" asp-route-id="@item.MaPhieuThanhLy" class="btn btn-sm btn-info" title="Xem">
+                                        <i class="fas fa-eye"></i> Xem
+                                    </a>
+                                    <a asp-action="Print" asp-route-id="@item.MaPhieuThanhLy" target="_blank" class="btn btn-sm btn-dark" title="In phiếu thanh lý">
+                                        <i class="fas fa-print"></i> In
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="6" class="text-center text-muted py-4">Chưa có phiếu thanh lý nào.</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        @if (Model != null && Model.TotalPages > 1)
+        {
+            <div class="d-flex justify-content-between align-items-center mt-4">
+                <span class="text-muted">Đang xem trang @Model.CurrentPage / @Model.TotalPages (Tổng số @Model.TotalCount phiếu)</span>
+                <nav aria-label="Page navigation">
+                    <ul class="pagination mb-0">
+                        <li class="page-item @(Model.CurrentPage == 1 ? "disabled" : "")">
+                            <a class="page-link" asp-action="Index" asp-route-page="@(Model.CurrentPage - 1)">Trước</a>
+                        </li>
+
+                        @for (int i = 1; i <= Model.TotalPages; i++)
+                        {
+                            <li class="page-item @(i == Model.CurrentPage ? "active" : "")">
+                                <a class="page-link" asp-action="Index" asp-route-page="@i">@i</a>
+                            </li>
+                        }
+
+                        <li class="page-item @(Model.CurrentPage == Model.TotalPages ? "disabled" : "")">
+                            <a class="page-link" asp-action="Index" asp-route-page="@(Model.CurrentPage + 1)">Sau</a>
+                        </li>
+                    </ul>
+                </nav>
+            </div>
+        }
+
+    </div>
+</div>

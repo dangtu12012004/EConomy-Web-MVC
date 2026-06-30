@@ -1,0 +1,389 @@
+﻿@model IEnumerable<HacomShop.Web.Models.SanPham>
+
+@{
+    ViewData["Title"] = "Quản lý Sản phẩm";
+}
+
+<div class="container-fluid mt-4 mb-5">
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show shadow-sm" role="alert">
+            <i class="fas fa-check-circle mr-2"></i> <strong>Thành công!</strong> @TempData["SuccessMessage"]
+            <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                <span aria-hidden="true">&times;</span>
+            </button>
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show shadow-sm" role="alert">
+            <i class="fas fa-exclamation-triangle mr-2"></i> <strong>Lỗi thao tác!</strong> @TempData["ErrorMessage"]
+            <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                <span aria-hidden="true">&times;</span>
+            </button>
+        </div>
+    }
+
+    <div class="card shadow mb-4 border-0">
+        <div class="card-header py-3 d-flex justify-content-between align-items-center bg-white border-bottom border-primary">
+            <h5 class="m-0 font-weight-bold text-primary text-uppercase">
+                <i class="fas fa-laptop text-primary mr-2"></i> Danh sách Sản phẩm
+            </h5>
+            <button type="button" class="btn btn-success font-weight-bold shadow-sm" data-toggle="modal" data-target="#modalCreateSanPham">
+                <i class="fas fa-plus"></i> Thêm Sản phẩm
+            </button>
+        </div>
+        
+        <div class="card-body p-0">
+            <div class="px-3 py-3 border-bottom bg-light">
+                <form asp-action="Index" method="get" class="m-0">
+                    <div class="row gx-2 align-items-center">
+                        <div class="col-md-3 mb-2 mb-md-0">
+                            <input type="text" name="searchString" value="@ViewBag.CurrentSearchString" class="form-control border-primary shadow-sm" placeholder="Tìm mã hoặc tên SP..." />
+                        </div>
+                        
+                        <div class="col-md-3 mb-2 mb-md-0">
+                            <select name="maHang" class="form-control border-info shadow-sm" asp-items="@ViewBag.HangList">
+                                <option value="">-- Lọc theo Hãng SX --</option>
+                            </select>
+                        </div>
+                        
+                        <div class="col-md-3 mb-2 mb-md-0">
+                            <select name="maLoaiSanPham" class="form-control border-info shadow-sm" asp-items="ViewBag.LoaiSanPhamList">
+                                <option value="">-- Phân loại SP --</option>
+                            </select>
+                        </div>
+                        
+                        <div class="col-md-3">
+                            <button class="btn btn-primary font-weight-bold shadow-sm" type="submit">
+                                <i class="fas fa-filter"></i> Lọc
+                            </button>
+                            <a asp-action="Index" class="btn btn-outline-secondary shadow-sm ml-1" title="Xóa bộ lọc">
+                                <i class="fas fa-undo"></i>
+                            </a>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-hover table-striped align-middle mb-0" width="100%" cellspacing="0">
+                    <thead class="bg-light text-center">
+                        <tr>
+                            <th width="8%">Mã SP</th>
+                            <th width="8%">Hình ảnh</th>
+                            <th width="12%">Hãng SX</th>
+                            <th width="20%">Tên Sản Phẩm</th>
+                            <th width="10%">Phân loại</th>
+                            <th width="15%">Thông tin giá</th>
+                            <th width="8%">Bảo hành</th>
+                            <th width="7%">Tồn kho</th>
+                            <th width="9%">Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model != null && Model.Any())
+                        {
+                            @foreach (var item in Model)
+                            {
+                                <tr id="row-@item.MaSanPham">
+                                    <td class="text-center align-middle font-weight-bold text-secondary">@item.MaSanPham</td>
+
+                                    <td class="text-center align-middle">
+                                        @if (!string.IsNullOrEmpty(item.DuongDanAnh))
+                                        {
+                                            <img src="~/images/sanpham/@item.DuongDanAnh" alt="@item.TenSanPham" class="img-thumbnail shadow-sm" style="width: 50px; height: 50px; object-fit: cover;" />
+                                        }
+                                        else
+                                        {
+                                            <div class="bg-light text-muted d-flex align-items-center justify-content-center border rounded shadow-sm" style="width: 50px; height: 50px; margin: 0 auto;">
+                                                <i class="fas fa-image fa-lg opacity-50"></i>
+                                            </div>
+                                        }
+                                    </td>
+                                    <td class="align-middle">@item.HangSanXuat?.TenHang</td>
+                                    <td class="align-middle text-primary font-weight-bold">@item.TenSanPham</td>
+                                    <td class="align-middle text-center">
+                                        <span class="badge badge-info text-dark px-2 py-1" style="font-size: 13px;">
+                                            @item.LoaiSanPham?.TenLoaiSanPham
+                                        </span>
+                                    </td>
+
+                                    <td class="align-middle text-right pr-3">
+                                        @{
+                                            var now = DateTime.Now;
+                                            bool isPromotion = item.GiaSauGiam.HasValue &&
+                                                               item.NgayBatDauKM <= now &&
+                                                               item.NgayKetThucKM >= now;
+                                        }
+
+                                        @if (isPromotion)
+                                        {
+                                            @* Hiển thị giá niêm yết nhỏ và gạch ngang *@
+                                            <div class="small text-muted" style="text-decoration: line-through;">
+                                                @item.GiaNiemYet.ToString("N0") đ
+                                            </div>
+                                            @* Hiển thị giá sau giảm lớn và đỏ *@
+                                            <div class="text-danger font-weight-bold" style="font-size: 1.1rem;">
+                                                @item.GiaSauGiam.Value.ToString("N0") đ
+                                            </div>
+                                            @* Hiển thị phần trăm giảm hoặc số tiền giảm *@
+                                            <span class="badge badge-danger" style="font-size: 10px;">
+                                                -@(((item.GiaNiemYet - item.GiaSauGiam.Value) / item.GiaNiemYet * 100).ToString("0"))%
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            @* Chỉ hiển thị giá niêm yết bình thường *@
+                                            <div class="text-dark font-weight-bold">
+                                                @item.GiaNiemYet.ToString("N0") đ
+                                            </div>
+                                        }
+                                    </td>
+                                    <td class="align-middle text-center">@item.ThoiGianBaoHanh tháng</td>
+                                    <td class="align-middle text-center">
+                                        @if (item.SoLuong > 0)
+                                        {
+                                            <span class="badge badge-success text-white px-2 py-1" style="font-size: 13px;">
+                                                @item.SoLuong @item.DonViTinh?.TenDonViTinh
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge badge-danger text-white px-2 py-1" style="font-size: 13px;">
+                                                Hết hàng
+                                            </span>
+                                        }
+                                    </td>
+                                    <td class="text-center align-middle">
+                                        <div class="d-flex justify-content-center">
+                                            <a asp-action="ManageDetails" asp-route-id="@item.MaSanPham"
+                                               class="btn btn-info btn-sm shadow-sm mr-2 font-weight-bold" title="Quản lý Album ảnh & Thông số">
+                                                <i class="fas fa-cog"></i>
+                                            </a>
+                                            <button type="button" onclick="openEditModal('@item.MaSanPham')" class="btn btn-warning btn-sm shadow-sm mr-2 font-weight-bold text-dark" title="Chỉnh sửa SP">
+                                                <i class="fas fa-edit"></i>
+                                            </button>
+
+                                            <form asp-action="Delete" asp-route-id="@item.MaSanPham" method="post" onsubmit="return confirm('Bạn có chắc chắn muốn xóa Sản phẩm này?');">
+                                                <button type="submit" class="btn btn-danger btn-sm shadow-sm font-weight-bold">
+                                                    <i class="fas fa-trash-alt mr-1"></i>
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="9" class="text-center py-4 text-muted">
+                                    <i>Không tìm thấy sản phẩm nào phù hợp.</i>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            @if (ViewBag.TotalPages != null && ViewBag.TotalPages > 1)
+            {
+                <nav aria-label="Page navigation" class="mt-4 pb-3 d-flex justify-content-center">
+                    <ul class="pagination mb-0 shadow-sm">
+                        
+                        <li class="page-item @(ViewBag.CurrentPage == 1 ? "disabled" : "")">
+                            <a class="page-link" asp-action="Index"
+                                   asp-route-page="@(ViewBag.CurrentPage - 1)"
+                                   asp-route-searchString="@ViewBag.CurrentSearchString"
+                                   asp-route-maLoaiSanPham="@ViewBag.CurrentLoaiSanPhamId"
+                                   asp-route-maHang="@ViewBag.CurrentMaHang">
+                                <i class="fas fa-chevron-left"></i> Trước
+                            </a>
+                        </li>
+
+                        @for (int i = 1; i <= ViewBag.TotalPages; i++)
+                        {
+                            <li class="page-item @(ViewBag.CurrentPage == i ? "active" : "")">
+                                <a class="page-link" asp-action="Index"
+                                   asp-route-page="@i"
+                                   asp-route-searchString="@ViewBag.CurrentSearchString"
+                                   asp-route-maLoaiSanPham="@ViewBag.CurrentLoaiSanPhamId"
+                                   asp-route-maHang="@ViewBag.CurrentMaHang">@i</a>
+                            </li>
+                        }
+
+                        <li class="page-item @(ViewBag.CurrentPage == ViewBag.TotalPages ? "disabled" : "")">
+                            <a class="page-link" asp-action="Index"
+                                   asp-route-page="@(ViewBag.CurrentPage + 1)"
+                                   asp-route-searchString="@ViewBag.CurrentSearchString"
+                                   asp-route-maLoaiSanPham="@ViewBag.CurrentLoaiSanPhamId"
+                                   asp-route-maHang="@ViewBag.CurrentMaHang">
+                                Sau <i class="fas fa-chevron-right"></i>
+                            </a>
+                        </li>
+                        
+                    </ul>
+                </nav>
+            }
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="modalCreateSanPham" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-xl" role="document">
+        <div class="modal-content shadow-lg border-0">
+            <div class="modal-header bg-success text-white">
+                <h5 class="modal-title font-weight-bold"><i class="fas fa-plus-circle mr-2"></i> THÊM SẢN PHẨM MỚI</h5>
+                <button type="button" class="close text-white" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            
+            @{
+                // Nếu có lỗi, lấy lại model cũ. Nếu không, tạo mới hoàn toàn
+                var createModel = ViewBag.InvalidModel as HacomShop.Web.Models.SanPham ?? new HacomShop.Web.Models.SanPham();
+            }
+            <partial name="_CreatePartial" model="createModel" />
+            
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="modalEditSanPham" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-xl" role="document">
+        <div class="modal-content shadow-lg border-0">
+            <div class="modal-header bg-warning text-dark">
+                <h5 class="modal-title font-weight-bold"><i class="fas fa-edit mr-2"></i> CHỈNH SỬA SẢN PHẨM</h5>
+                <button type="button" class="close text-dark" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div id="editModalContent"></div>
+        </div>
+    </div>
+</div>
+
+@section Styles {
+    <style>
+        /* CSS: Hiệu ứng nháy màu vàng nhạt rồi từ từ biến mất */
+        @@keyframes flashHighlight {
+            0% {
+                background-color: #ffeeba;
+            }
+
+            50% {
+                background-color: #ffdf7e;
+            }
+
+            100% {
+                background-color: transparent;
+            }
+        }
+
+        .highlight-row {
+            animation: flashHighlight 2.5s ease-in-out;
+            border-left: 4px solid #ffc107 !important; /* Vệt viền vàng bên trái */
+        }
+    </style>
+}
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+
+    @if (TempData["OpenModalCreate"] != null)
+    {
+        <script>
+            $(document).ready(function () {
+                // Tự động bật Modal lên ngay khi trang vừa load xong
+                $('#modalCreateSanPham').modal('show');
+            });
+        </script>
+    }
+
+    <script>
+        $(document).ready(function () {
+
+            // =========================================================
+            // 1. TÍNH NĂNG: CUỘN VÀ NHÁY SÁNG (TỪ CHUÔNG THÔNG BÁO)
+            // =========================================================
+            const urlParams = new URLSearchParams(window.location.search);
+            const highlightId = urlParams.get('highlightId');
+
+            if (highlightId) {
+                // Tìm thẻ <tr> có id tương ứng (Ví dụ: id="row-SP01")
+                const row = $('#row-' + highlightId);
+
+                if (row.length) {
+                    // Cuộn màn hình tới dòng đó (trừ đi 150px phần menu trên cùng)
+                    $('html, body').animate({
+                        scrollTop: row.offset().top - 150
+                    }, 800);
+
+                    // Thêm class để kích hoạt hiệu ứng chớp nháy CSS
+                    row.addClass('highlight-row');
+
+                    // Xóa tham số highlightId trên thanh địa chỉ cho gọn gàng
+                    window.history.replaceState(null, null, window.location.pathname);
+                }
+            }
+
+            // =========================================================
+            // 2. TÍNH NĂNG: KIỂM TRA TRÙNG MÃ SẢN PHẨM KHI NHẬP
+            // =========================================================
+            $('#MaSanPham').on('blur', function () {
+                var ma = $(this).val().trim();
+
+                if (ma) {
+                    // Gửi ngầm đoạn text vừa nhập lên Controller
+                    $.ajax({
+                        url: '/Admin/SanPham/CheckTrangThaiMa',
+                        type: 'GET',
+                        data: { maSanPham: ma },
+                        success: function (res) {
+                            if (res.isExist) {
+                                // Bật Pop-up cảnh báo của SweetAlert2
+                                Swal.fire({
+                                    icon: 'error',
+                                    title: 'Trùng mã sản phẩm!',
+                                    text: 'Mã "' + ma + '" đã có người sử dụng. Vui lòng nhập mã khác.',
+                                    confirmButtonColor: '#e74a3b'
+                                });
+
+                                // Xóa dữ liệu sai, đổi viền thành màu đỏ và ép con trỏ chuột quay lại ô nhập
+                                $('#MaSanPham').val('').focus();
+                                $('#MaSanPham').addClass('is-invalid').removeClass('is-valid');
+                            } else {
+                                // Hiện viền xanh lá báo hiệu mã hợp lệ
+                                $('#MaSanPham').removeClass('is-invalid').addClass('is-valid');
+                            }
+                        },
+                        error: function () {
+                            console.log("Lỗi kết nối kiểm tra mã");
+                        }
+                    });
+                }
+            });
+        });
+
+        // =========================================================
+        // 3. TÍNH NĂNG: MỞ MODAL CHỈNH SỬA SẢN PHẨM
+        // =========================================================
+        function openEditModal(maSP) {
+            // Hiển thị loading (tùy chọn) để giao diện mượt hơn
+            $('#editModalContent').html('<div class="text-center p-5"><div class="spinner-border text-warning" role="status"></div><p class="mt-2">Đang tải dữ liệu...</p></div>');
+            $('#modalEditSanPham').modal('show');
+
+            // Lấy giao diện _EditPartial từ Controller
+            $.get('/Admin/SanPham/Edit/' + maSP, function (data) {
+                // Nhét HTML nhận được vào modal
+                $('#editModalContent').html(data);
+            }).fail(function () {
+                $('#editModalContent').html('<div class="alert alert-danger m-4">Lỗi không tải được dữ liệu sản phẩm!</div>');
+            });
+        }
+    </script>
+}

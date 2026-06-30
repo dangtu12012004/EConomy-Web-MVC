@@ -1,0 +1,199 @@
+﻿@model List<HacomShop.Web.Models.ViewModels.SanPhamThanhLyViewModel>
+@{
+    ViewData["Title"] = "Lập Phiếu Thanh Lý";
+}
+
+<div class="card shadow mb-4">
+    <div class="card-header py-3 bg-danger">
+        <h6 class="m-0 font-weight-bold text-white"><i class="fas fa-trash-alt"></i> LẬP PHIẾU THANH LÝ HÀNG LỖI/HỎNG</h6>
+    </div>
+    <div class="card-body">
+
+        @if (TempData["ErrorMessage"] != null)
+        {
+            <div class="alert alert-danger shadow-sm">
+                <i class="fas fa-exclamation-triangle"></i> @TempData["ErrorMessage"]
+            </div>
+        }
+
+        @if (Model != null && Model.Count > 0)
+        {
+            <form asp-area="Admin" asp-controller="ThanhLy" asp-action="SaveThanhLy" method="post">
+                <div class="row mb-4 bg-light p-3 border rounded mx-0">
+                    <div class="col-md-3 mb-3">
+                        <label class="font-weight-bold">Mã phiếu:</label>
+                        <input type="text" name="MaPhieuThanhLy" value="@ViewBag.MaPhieuTuDong" class="form-control text-danger font-weight-bold" readonly />
+                    </div>
+                    <div class="col-md-9 mb-3">
+                        <label class="font-weight-bold">Lý do thanh lý <span class="text-danger">*</span>:</label>
+                        <input type="text" name="LyDoThanhLy" class="form-control" placeholder="Bán phế liệu, thanh lý thu hồi vốn..." required
+                               oninvalid="this.setCustomValidity('Vui lòng nhập lý do thanh lý!')"
+                               oninput="this.setCustomValidity('')" />
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="font-weight-bold text-primary">Người mua / Đơn vị thu gom:</label>
+                        <input type="text" name="NguoiMua" class="form-control border-primary" placeholder="Nhập tên người mua (nếu có)..." />
+                    </div>
+                    <div class="col-md-3">
+                        <label class="font-weight-bold text-primary">Số điện thoại:</label>
+                        <input type="text" name="SoDienThoai" class="form-control border-primary" placeholder="SĐT liên hệ..."
+                               maxlength="10" pattern="[0-9]{10}"
+                               oninvalid="this.setCustomValidity('Số điện thoại phải bao gồm đúng 10 chữ số!')"
+                               oninput="this.setCustomValidity(''); this.value = this.value.replace(/[^0-9]/g, '');" />
+                    </div>
+                    <div class="col-md-5">
+                        <label class="font-weight-bold text-primary">Địa chỉ:</label>
+                        <input type="text" name="DiaChi" class="form-control border-primary" placeholder="Địa chỉ thu mua..." />
+                    </div>
+                </div>
+
+                <div class="alert alert-warning">
+                    <i class="fas fa-info-circle"></i> Hệ thống tìm thấy <strong>@Model.Count</strong> mã sản phẩm đang có hàng lỗi/hỏng trong kho chờ thanh lý. <br />
+                    <em>Nhập số lượng, giá và <strong>quét mã Serial</strong> cho những mặt hàng bạn muốn thanh lý. Mặt hàng nào không nhập (Số lượng = 0) sẽ bị bỏ qua.</em>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table table-bordered table-striped align-middle text-center">
+                        <thead class="thead-dark">
+                            <tr>
+                                <th>STT</th>
+                                <th>Mã SP</th>
+                                <th class="text-left">Tên Sản Phẩm</th>
+                                <th>SL Lỗi Đang Có</th>
+                                <th width="100px">SL Thanh Lý</th>
+
+                                <th width="220px">Mã Serial (Quét mã)</th>
+                                <th width="150px">Đơn Giá (VNĐ)</th>
+                                <th width="130px">Thành Tiền</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @for (int i = 0; i < Model.Count; i++)
+                            {
+                                <tr>
+                                    <td>@(i + 1)</td>
+                                    <td>
+                                        @Model[i].MaSanPham
+                                        <input type="hidden" name="ChiTietPhieuThanhLys[@i].MaSanPham" value="@Model[i].MaSanPham" />
+                                    </td>
+                                    <td class="text-left">@Model[i].TenSanPham</td>
+
+                                    <td class="font-weight-bold text-danger">@Model[i].SoLuongLoiHong</td>
+
+                                    <td>
+                                        <input type="number" name="ChiTietPhieuThanhLys[@i].SoLuong" class="form-control text-center font-weight-bold input-soluong"
+                                               min="0" max="@Model[i].SoLuongLoiHong" value="0" required
+                                               oninvalid="this.setCustomValidity('Số lượng không hợp lệ!')"
+                                               oninput="this.setCustomValidity(''); if(this.value < 0) this.value = 0; if(this.value > @Model[i].SoLuongLoiHong) this.value = @Model[i].SoLuongLoiHong;" />
+                                    </td>
+
+                                    <!-- ================= Ô NHẬP SERIAL ================= -->
+                                    <td>
+                                        <input type="text" name="ChiTietPhieuThanhLys[@i].DanhSachSerialThanhLy" class="form-control form-control-sm input-serial-thanhly"
+                                               placeholder="Không thanh lý" readonly />
+
+                                        <small class="text-info d-block mt-1 text-left" style="font-size: 0.8rem; line-height: 1.2;">
+                                            <i class="fas fa-hand-pointer"></i> Mã có sẵn (Bấm để điền):
+                                            <strong class="click-to-fill" style="cursor: pointer; text-decoration: underline; color: #e74a3b;" title="Bấm vào đây để tự động điền">
+                                                @Model[i].DanhSachSerialGoiY
+                                            </strong>
+                                        </small>
+                                    </td>
+                                    <!-- ================================================= -->
+
+                                    <td>
+                                        <input type="number" name="ChiTietPhieuThanhLys[@i].GiaThanhLy" class="form-control text-right input-dongia" min="0" value="0" required
+                                               oninvalid="this.setCustomValidity('Giá thanh lý không được để trống và không được là số âm!')"
+                                               oninput="this.setCustomValidity(''); if(this.value < 0) this.value = 0;" />
+                                    </td>
+
+                                    <td class="font-weight-bold text-success align-middle txt-thanhtien">0 đ</td>
+                                </tr>
+                            }
+                        </tbody>
+                        <tfoot>
+                            <tr>
+                                <td colspan="7" class="text-right font-weight-bold">TỔNG THU DỰ KIẾN:</td>
+                                <td class="font-weight-bold text-danger" style="font-size: 1.1rem;" id="txt-tongthu">0 đ</td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+
+                <div class="text-right mt-3">
+                    <button type="submit" class="btn btn-danger btn-lg shadow-sm font-weight-bold" id="btnLuuPhieu">
+                        <i class="fas fa-file-export"></i> LƯU PHIẾU & XUẤT THANH LÝ
+                    </button>
+                </div>
+            </form>
+        }
+        else
+        {
+            <div class="alert alert-success text-center py-5 shadow-sm">
+                <i class="fas fa-check-circle fa-4x text-success mb-3"></i>
+                <h5>Kho hàng hiện đang rất sạch sẽ!</h5>
+                <p>Không có sản phẩm lỗi, hỏng nào cần phải thanh lý lúc này.</p>
+            </div>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+
+            // Kế toán viên JQuery tính tiền tự động + Khóa/Mở ô Serial
+            $('.input-soluong, .input-dongia').on('input', function () {
+                var row = $(this).closest('tr');
+                var soLuong = parseInt(row.find('.input-soluong').val()) || 0;
+                var donGia = parseFloat(row.find('.input-dongia').val()) || 0;
+
+                var inputSerial = row.find('.input-serial-thanhly');
+
+                // Logic khóa/mở ô Serial cực thông minh
+                if (soLuong > 0) {
+                    inputSerial.prop('readonly', false)
+                               .attr('placeholder', 'Quét mã máy hỏng...')
+                               .addClass('border-danger');
+                } else {
+                    inputSerial.prop('readonly', true)
+                               .val('') // Xóa nhầm nếu có
+                               .attr('placeholder', 'Không thanh lý')
+                               .removeClass('border-danger');
+                }
+
+                // Tính tiền cho dòng này
+                var thanhTien = soLuong * donGia;
+                row.find('.txt-thanhtien').text(thanhTien.toLocaleString('vi-VN') + ' đ');
+
+                // Quét dọc bảng cộng tổng thu
+                var tongThu = 0;
+                $('.txt-thanhtien').each(function () {
+                    var tien = $(this).text().replace(/[^\d]/g, '');
+                    tongThu += parseInt(tien) || 0;
+                });
+                $('#txt-tongthu').text(tongThu.toLocaleString('vi-VN') + ' đ');
+            });
+
+            // Hiệu ứng Click để điền tự động mã Serial
+            $('.click-to-fill').on('click', function () {
+                var row = $(this).closest('tr');
+                var inputSerial = row.find('.input-serial-thanhly');
+
+                // Chỉ cho phép điền nếu ô Input đang được mở khóa (SL > 0)
+                if (!inputSerial.prop('readonly')) {
+                    var maGoiY = $(this).text().trim();
+                    inputSerial.val(maGoiY);
+                } else {
+                    alert("Vui lòng nhập Số Lượng Thanh Lý lớn hơn 0 trước khi điền mã!");
+                }
+            });
+
+            // Chống người dùng bấm Lưu 2 lần liên tục
+            $('form').on('submit', function() {
+                $('#btnLuuPhieu').html('<i class="fas fa-spinner fa-spin"></i> Đang xử lý...').prop('disabled', true);
+            });
+        });
+    </script>
+}

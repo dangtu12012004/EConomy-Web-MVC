@@ -1,0 +1,283 @@
+﻿@model IEnumerable<HacomShop.Web.Models.Slider>
+
+@{
+    ViewData["Title"] = "Quản lý Slider";
+}
+
+<div class="container-fluid">
+    <div class="d-sm-flex align-items-center justify-content-between mb-4">
+        <h1 class="h3 mb-0 text-gray-800 text-uppercase font-weight-bold">Quản lý Banner Slider</h1>
+        <button class="btn btn-primary shadow-sm" data-toggle="modal" data-target="#addModal">
+            <i class="fas fa-plus fa-sm text-white-50 mr-2"></i> Thêm Banner Mới
+        </button>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show">
+            @TempData["Success"]
+            <button type="button" class="close" data-dismiss="alert">&times;</button>
+        </div>
+    }
+
+    <div class="card shadow mb-4">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-bordered table-hover" id="dataTable" width="100%" cellspacing="0">
+                    <thead class="thead-light text-center">
+                        <tr>
+                            <th width="50">TT</th>
+                            <th width="200">Hình ảnh</th>
+                            <th>Thông tin Banner</th>
+                            <th width="120">Hiển thị</th>
+                            <th width="80">Xóa</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model)
+                        {
+                            <tr id="row-@item.Id">
+                                <td class="text-center font-weight-bold">@item.ThuTu</td>
+                                <td class="text-center">
+                                    <img src="~/images/sliders/@item.HinhAnh" class="img-thumbnail" style="height:80px; width:100%; object-fit:cover" />
+                                </td>
+                                <td>
+                                    <h6 class="font-weight-bold text-primary mb-0">@item.TieuDe</h6>
+                                    <small class="text-muted">@item.MoTa</small><br />
+                                    <small class="text-info"><i class="fas fa-link mr-1"></i>Link: @item.LinkLienKet</small>
+                                </td>
+                                <td class="text-center">
+                                    <div class="custom-control custom-switch">
+                                        <input type="checkbox" class="custom-control-input chk-status"
+                                               id="sw-@item.Id" data-id="@item.Id" @(item.HienThi ? "checked" : "")>
+                                        <label class="custom-control-label" for="sw-@item.Id"></label>
+                                    </div>
+                                </td>
+                                <td class="text-center">
+                                    <button class="btn btn-outline-info btn-sm border-0 btn-edit"
+                                            data-id="@item.Id"
+                                            data-tieu-de="@item.TieuDe"
+                                            data-mo-ta="@item.MoTa"
+                                            data-link="@item.LinkLienKet"
+                                            data-thu-tu="@item.ThuTu"
+                                            data-hien-thi="@item.HienThi.ToString().ToLower()"
+                                            data-anh="/images/sliders/@item.HinhAnh">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+
+                                    <button class="btn btn-outline-danger btn-sm border-0 btn-delete" data-id="@item.Id">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="addModal" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-lg" role="document">
+        <form asp-action="Create" method="post" enctype="multipart/form-data" class="modal-content">
+            @Html.AntiForgeryToken()
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title font-weight-bold">THÊM BANNER MỚI</h5>
+                <button class="close text-white" type="button" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">×</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="row">
+                    <div class="col-md-8">
+                        <div class="form-group">
+                            <label class="font-weight-bold">Tiêu đề Banner</label>
+                            <input name="TieuDe" class="form-control" placeholder="VD: KHUYẾN MÃI LAPTOP..." required />
+                        </div>
+                        <div class="form-group">
+                            <label class="font-weight-bold">Mô tả ngắn</label>
+                            <input name="MoTa" class="form-control" placeholder="VD: Giảm ngay 2 triệu đồng khi build PC" />
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            <label class="font-weight-bold">Thứ tự ưu tiên</label>
+                            <input name="ThuTu" type="number" value="1" class="form-control" required />
+                        </div>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="font-weight-bold">Link liên kết (URL)</label>
+                    <input name="LinkLienKet" class="form-control" placeholder="/san-pham/laptop-gaming" />
+                </div>
+                <div class="form-group">
+                    <label class="font-weight-bold">Chọn hình ảnh (Kích thước khuyên dùng: 1200x450px)</label>
+                    <input type="file" name="imageFile" class="form-control-file border p-1" accept="image/*" required />
+                </div>
+                <div class="custom-control custom-checkbox mt-3">
+                    <input type="checkbox" name="HienThi" class="custom-control-input" id="checkHienThi" value="true" checked>
+                    <label class="custom-control-label font-weight-bold" for="checkHienThi">Hiển thị ngay lập tức</label>
+                </div>
+            </div>
+            <div class="modal-footer border-top-0">
+                <button class="btn btn-secondary" type="button" data-dismiss="modal">Hủy bỏ</button>
+                <button class="btn btn-primary px-4" type="submit">LƯU BANNER</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="modal fade" id="editModal" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-lg" role="document">
+        <form asp-action="Edit" method="post" enctype="multipart/form-data" class="modal-content">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="Id" id="edit-id" />
+            <div class="modal-header bg-info text-white">
+                <h5 class="modal-title font-weight-bold">CHỈNH SỬA BANNER</h5>
+                <button class="close text-white" type="button" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">×</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="row">
+                    <div class="col-md-8">
+                        <div class="form-group">
+                            <label class="font-weight-bold">Tiêu đề Banner</label>
+                            <input name="TieuDe" id="edit-tieu-de" class="form-control" required />
+                        </div>
+                        <div class="form-group">
+                            <label class="font-weight-bold">Mô tả ngắn</label>
+                            <input name="MoTa" id="edit-mo-ta" class="form-control" />
+                        </div>
+                    </div>
+                    <div class="col-md-4 text-center">
+                        <label class="font-weight-bold">Ảnh hiện tại</label>
+                        <img id="preview-anh" src="" class="img-thumbnail d-block mx-auto" style="height: 100px;">
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-8">
+                        <div class="form-group">
+                            <label class="font-weight-bold">Link liên kết</label>
+                            <input name="LinkLienKet" id="edit-link" class="form-control" />
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            <label class="font-weight-bold">Thứ tự</label>
+                            <input name="ThuTu" id="edit-thu-tu" type="number" class="form-control" required />
+                        </div>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="font-weight-bold">Thay đổi hình ảnh (Để trống nếu giữ nguyên)</label>
+                    <input type="file" name="imageFile" class="form-control-file border p-1" accept="image/*" />
+                </div>
+                <div class="custom-control custom-checkbox mt-3">
+                    <input type="checkbox" name="HienThi" class="custom-control-input" id="edit-hien-thi" value="true">
+                    <label class="custom-control-label font-weight-bold" for="edit-hien-thi">Hiển thị Banner này</label>
+                </div>
+            </div>
+            <div class="modal-footer border-top-0">
+                <button class="btn btn-secondary" type="button" data-dismiss="modal">Hủy bỏ</button>
+                <button class="btn btn-info px-4" type="submit">CẬP NHẬT</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            // 1. AJAX: Thay đổi trạng thái Ẩn/Hiện
+            $(document).on('change', '.chk-status', function () {
+                var id = $(this).data('id');
+                var status = $(this).is(':checked');
+                var $this = $(this);
+
+                $.ajax({
+                    url: '/Admin/Slider/UpdateStatus',
+                    type: 'POST',
+                    data: { id: id, status: status },
+                    success: function (res) {
+                        if (res.success) {
+                            Swal.fire({
+                                icon: 'success',
+                                title: 'Đã cập nhật!',
+                                toast: true,
+                                position: 'top-end',
+                                showConfirmButton: false,
+                                timer: 1000
+                            });
+                        } else {
+                            alert("Lỗi: " + res.message);
+                            $this.prop('checked', !status);
+                        }
+                    },
+                    error: function () {
+                        alert("Không thể kết nối đến máy chủ");
+                        $this.prop('checked', !status);
+                    }
+                });
+            });
+
+            // 2. AJAX: Xóa Banner
+            $('.btn-delete').click(function () {
+                var id = $(this).data('id');
+                Swal.fire({
+                    title: 'Xác nhận xóa?',
+                    text: "Dữ liệu hình ảnh sẽ bị xóa vĩnh viễn!",
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonColor: '#d33',
+                    cancelButtonColor: '#3085d6',
+                    confirmButtonText: 'Xóa'
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        $.post('/Admin/Slider/Delete', { id: id }, function (res) {
+                            if (res.success) {
+                                $('#row-' + id).fadeOut(500);
+                                Swal.fire({
+                                    icon: 'success',
+                                    title: 'Đã xóa!',
+                                    toast: true,
+                                    position: 'top-end',
+                                    showConfirmButton: false,
+                                    timer: 1000
+                                });
+                            }
+                        });
+                    }
+                });
+            });
+
+            // 3. Xử lý đổ dữ liệu vào Edit Modal
+            $('.btn-edit').click(function () {
+                var id = $(this).data('id');
+                var tieuDe = $(this).data('tieu-de');
+                var moTa = $(this).data('mo-ta');
+                var link = $(this).data('link');
+                var thuTu = $(this).data('thu-tu');
+                var hienThi = $(this).data('hien-thi');
+                var anh = $(this).data('anh');
+
+                $('#edit-id').val(id);
+                $('#edit-tieu-de').val(tieuDe);
+                $('#edit-mo-ta').val(moTa);
+                $('#edit-link').val(link);
+                $('#edit-thu-tu').val(thuTu);
+                $('#preview-anh').attr('src', anh);
+                
+                // Xử lý Checkbox hiển thị (hienThi trả về 'true' hoặc 'false' dạng chuỗi từ data-attribute)
+                if (hienThi == true || hienThi == "true") {
+                    $('#edit-hien-thi').prop('checked', true);
+                } else {
+                    $('#edit-hien-thi').prop('checked', false);
+                }
+
+                $('#editModal').modal('show');
+            });
+        }); // Kết thúc document.ready
+    </script>
+}

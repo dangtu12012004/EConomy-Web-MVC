@@ -1,0 +1,104 @@
+﻿@model HacomShop.Web.Models.PhieuKiemKe
+@{
+    ViewData["Title"] = "Chi tiết Kiểm Kê";
+}
+
+<div class="card shadow mb-4">
+    <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between bg-primary">
+        <h6 class="m-0 font-weight-bold text-white"><i class="fas fa-file-alt"></i> CHI TIẾT PHIẾU KIỂM KÊ: @Model.MaPhieuKiemKe</h6>
+        <a asp-action="Index" class="btn btn-sm btn-light text-primary font-weight-bold">Quay lại</a>
+    </div>
+    <div class="card-body">
+
+        <div class="row mb-4 bg-gray-100 p-3 border rounded mx-0">
+            <div class="col-md-6 border-right">
+                <p class="mb-1"><strong>Kho:</strong> @Model.Kho.TenKho</p>
+                <p class="mb-1"><strong>Ngày:</strong> @Model.NgayKiemKe.ToString("dd/MM/yyyy - HH:mm")</p>
+                <p class="mb-0"><strong>Nhân viên:</strong> @Model.NhanVien.TenNhanVien</p>
+            </div>
+            <div class="col-md-6 text-right">
+                @if (Model.TrangThai == 1)
+                {
+                    <span class="badge badge-warning p-2"><i class="fas fa-hourglass-half"></i> Đang chờ xử lý lệch kho</span>
+                }
+                else
+                {
+                    <span class="badge badge-success p-2"><i class="fas fa-check-double"></i> Đã cân bằng kho</span><br />
+                    <a asp-action="Print" asp-route-id="@Model.MaPhieuKiemKe" target="_blank" class="btn btn-sm btn-outline-info mt-2">In Biên Bản</a>
+                }
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-bordered table-hover text-center align-middle">
+                <thead class="bg-light text-dark">
+                    <tr>
+                        <th>STT</th>
+                        <th class="text-left">Sản Phẩm</th>
+                        <th>ĐVT</th>
+                        <th>SL Hệ Thống</th>
+                        <th>SL Đếm Thực Tế</th>
+                        <th>Độ Lệch</th>
+
+                        <th width="200px">Mã Serial Lỗi</th>
+                        <th>Lý Do</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @{
+                        int stt = 1;
+                    }
+                    @foreach (var item in Model.ChiTietKiemKes)
+                    {
+                        <tr>
+                            <td>@(stt++)</td>
+                            <td class="text-left">
+                                <strong>@item.MaSanPham</strong><br />
+                                <small class="text-muted">@item.SanPham.TenSanPham</small>
+                            </td>
+                            <td><span class="badge badge-secondary">@(item.SanPham.DonViTinh?.TenDonViTinh ?? "Cái")</span></td>
+                            <td class="font-weight-bold text-primary h5">@item.SoLuongHeThong</td>
+                            <td class="font-weight-bold text-danger h5">@item.SoLuongThucTe</td>
+                            <td>
+                                @if (item.DoLech < 0)
+                                {
+                                    <span class="badge badge-danger p-2">Thiếu @Math.Abs(item.DoLech)</span>
+                                }
+                                else if (item.DoLech > 0)
+                                {
+                                    <span class="badge badge-info p-2">Thừa @item.DoLech</span>
+                                }
+                                else
+                                {
+                                    <span class="badge badge-success p-2">Khớp</span>
+                                }
+                            </td>
+
+                            <td>
+                                @if (!string.IsNullOrWhiteSpace(item.DanhSachSerialLoi))
+                                {
+                                    <span class="font-weight-bold text-danger">@item.DanhSachSerialLoi</span>
+                                }
+                                else
+                                {
+                                    <span class="text-muted">-</span>
+                                }
+                            </td>
+                            <td class="text-muted small">@item.LyDoLech</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        @if (Model.TrangThai == 1)
+        {
+            <form asp-area="Admin" asp-controller="KiemKe" asp-action="CanBangKho" method="post" class="text-right mt-4 pt-3 border-top">
+                <input type="hidden" name="maPhieuKiemKe" value="@Model.MaPhieuKiemKe" />
+                <button type="submit" class="btn btn-danger btn-lg shadow-sm" onclick="return confirm('Xác nhận chốt phiếu, trừ số lượng và chuyển các Serial báo lỗi sang trạng thái Hao hụt?');">
+                    <i class="fas fa-check-circle"></i> CHỐT & CÂN BẰNG KHO
+                </button>
+            </form>
+        }
+    </div>
+</div>

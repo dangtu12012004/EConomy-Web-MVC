@@ -1,0 +1,211 @@
+﻿@model HacomShop.Web.Models.HoaDon
+@{
+    ViewData["Title"] = "Hóa Đơn " + Model.MaHoaDon;
+    Layout = "~/Areas/Admin/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container-fluid mt-4 mb-5">
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible shadow-sm">
+            <i class="fas fa-check-circle"></i> @TempData["SuccessMessage"]
+            <button type="button" class="close" data-dismiss="alert"><span>&times;</span></button>
+        </div>
+    }
+
+    <div class="mb-3 no-print text-right">
+        <a asp-controller="DonHang" asp-action="Index" class="btn btn-secondary shadow-sm mr-2"><i class="fas fa-arrow-left"></i> Về Đơn hàng</a>
+        <button onclick="window.print()" class="btn btn-success shadow-sm btn-lg"><i class="fas fa-print"></i> IN HÓA ĐƠN KẾ TOÁN</button>
+    </div>
+
+    <div class="card shadow border-0" style="max-width: 850px; margin: 0 auto; background-color: #e9ecef;">
+        <div class="card-body p-4 p-md-5 print-area bg-white">
+
+            <div class="row border-bottom border-dark pb-3 mb-4">
+                <div class="col-8">
+                    <h5 class="font-weight-bold text-uppercase mb-1">CÔNG TY CỔ PHẦN ĐẦU TƯ CÔNG NGHỆ HACOM</h5>
+                    <p class="mb-0 small"><strong>Địa chỉ:</strong> 131 Lê Thanh Nghị, Hai Bà Trưng, Hà Nội</p>
+                    <p class="mb-0 small"><strong>Mã số thuế:</strong> 0101161194</p>
+                    <p class="mb-0 small"><strong>Hotline:</strong> 1900 1903 - <strong>Website:</strong> hacom.vn</p>
+                </div>
+                <div class="col-4 text-right">
+                    <img src="~/images/hacom.png" alt="HACOM Logo" style="max-height: 50px; opacity: 0.8; filter: grayscale(100%);" class="mb-2" />
+                </div>
+            </div>
+
+            <div class="text-center mb-4 mt-2">
+                <h3 class="font-weight-bold text-dark text-uppercase">HÓA ĐƠN BÁN HÀNG</h3>
+                <p class="text-muted mb-0 font-italic">(Bản thể hiện của hóa đơn điện tử / Chứng từ giao hàng)</p>
+            </div>
+
+            <div class="row mb-4 text-dark">
+                <div class="col-sm-6">
+                    <table class="table-borderless table-sm">
+                        <tr><td width="100px" class="font-weight-bold">Thời gian:</td><td>@Model.NgayLap.ToString("dd/MM/yyyy HH:mm:ss")</td></tr>
+                        <tr><td class="font-weight-bold">Nhân viên lập:</td><td>@Model.NhanVien?.TenNhanVien (@Model.MaNhanVien)</td></tr>
+                    </table>
+                </div>
+                <div class="col-sm-6 text-right">
+                    <table class="table-borderless table-sm float-right text-left">
+                        <tr><td width="90px" class="font-weight-bold">Số HĐ:</td><td class="font-weight-bold text-uppercase">@Model.MaHoaDon</td></tr>
+                        <tr><td class="font-weight-bold">Mã Đơn:</td><td>ĐH-@Model.MaDonHang</td></tr>
+                        <tr><td class="font-weight-bold">Khách hàng:</td><td>@Model.DonHang?.TenNguoiNhan</td></tr>
+                        <tr><td class="font-weight-bold">Điện thoại:</td><td>@Model.DonHang?.SDTNhan</td></tr>
+                    </table>
+                </div>
+            </div>
+
+            <table class="table table-bordered table-sm text-dark mb-4 table-invoice">
+                <thead class="thead-light text-center font-weight-bold">
+                    <tr>
+                        <th width="5%">STT</th>
+                        <th width="45%" class="text-left">Hàng hóa / Dịch vụ</th>
+                        <th width="10%">ĐVT</th>
+                        <th width="10%">SL</th>
+                        <th width="15%" class="text-right">Đơn giá</th>
+                        <th width="15%" class="text-right">Thành tiền</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @{
+                        int stt = 1; int tongSL = 0;
+                    }
+                    @foreach (var item in Model.ChiTietHoaDons)
+                    {
+                        tongSL += item.SoLuong;
+                        <tr>
+                            <td class="text-center align-middle">@stt</td>
+                            <td class="align-middle">
+                                <span class="font-weight-bold">@item.SanPham?.TenSanPham</span> <br />
+                                <small class="text-muted">Mã SP: @item.MaSanPham</small>
+                            </td>
+                            <td class="text-center align-middle">@(item.SanPham?.DonViTinh?.TenDonViTinh ?? "Cái")</td>
+                            <td class="text-center align-middle font-weight-bold">@item.SoLuong</td>
+                            <td class="text-right align-middle">@item.DonGia.ToString("N0")</td>
+                            <td class="text-right align-middle font-weight-bold">@item.ThanhTien.ToString("N0")</td>
+                        </tr>
+                        stt++;
+                    }
+                </tbody>
+            </table>
+
+            <div class="row text-dark mb-4">
+                <div class="col-6">
+                    <p class="font-italic text-muted">Ghi chú: Đơn hàng đã được kiểm tra kỹ trước khi giao.</p>
+                </div>
+                <div class="col-6">
+                    <table class="table table-sm table-borderless font-weight-bold text-right">
+                        <tr><td width="60%">Tổng số lượng:</td><td>@tongSL</td></tr>
+                        <tr><td>Tổng tiền hàng:</td><td>@Model.TongTienHang.ToString("N0") đ</td></tr>
+                        <tr><td>Phí vận chuyển:</td><td>@Model.DonHang.PhiShip.ToString("N0") đ</td></tr>
+                        <tr class="text-danger"><td>Giảm giá / Voucher:</td><td>- @Model.TongGiamTru.ToString("N0") đ</td></tr>
+                        <tr class="border-top border-dark h5 pt-2">
+                            <td class="pt-2">TỔNG CỘNG:</td>
+                            <td class="pt-2 font-weight-bold">@Model.ThanhTien.ToString("N0") đ</td>
+                        </tr>
+                    </table>
+                </div>
+                <div class="col-12 text-right mt-1">
+                    <i>(Giá trên đã bao gồm thuế GTGT)</i>
+                </div>
+            </div>
+
+            <div class="row text-dark border-top border-dark pt-3 mb-5">
+                <div class="col-12 text-center">
+                    @if (Model.DonHang.MaPhuongThuc == 2)
+                    {
+                        <h6 class="font-weight-bold text-uppercase mb-1">Phương thức: Thu tiền mặt khi giao hàng (COD)</h6>
+                        <p class="mb-0 h5 font-weight-bold">SỐ TIỀN CẦN THU: @Model.ThanhTien.ToString("N0") VNĐ</p>
+                    }
+                    else
+                    {
+                        <h6 class="font-weight-bold text-uppercase mb-1">Phương thức: Chuyển khoản (VNPay)</h6>
+                        <p class="mb-0 h5 font-weight-bold text-success">ĐƠN HÀNG ĐÃ ĐƯỢC THANH TOÁN</p>
+                    }
+                </div>
+            </div>
+
+            <div class="row text-center text-dark mt-5 pt-3 signature-area">
+                <div class="col-4">
+                    <p class="font-weight-bold mb-0">KHÁCH HÀNG</p>
+                    <p class="font-italic small mb-5">(Ký, ghi rõ họ tên)</p>
+                    <br><br><br>
+                    <p class="mb-0 font-weight-bold">@Model.DonHang?.TenNguoiNhan</p>
+                </div>
+                <div class="col-4">
+                    <p class="font-weight-bold mb-0">NGƯỜI LẬP PHIẾU</p>
+                    <p class="font-italic small mb-5">(Ký, ghi rõ họ tên)</p>
+                    <br><br><br>
+                    <p class="mb-0 font-weight-bold">@Model.NhanVien?.TenNhanVien</p>
+                </div>
+                <div class="col-4">
+                    <p class="font-weight-bold mb-0">KẾ TOÁN / THU NGÂN</p>
+                    <p class="font-italic small mb-5">(Ký, đóng dấu)</p>
+                    <br><br><br>
+                    <p class="mb-0">.........................................</p>
+                </div>
+            </div>
+
+            <div class="text-center mt-5 pt-3 border-top border-secondary text-muted small print-footer">
+                Cảm ơn Quý khách đã mua sắm tại Hacom. Sản phẩm được bảo hành theo tiêu chuẩn nhà sản xuất.<br />
+                Mọi thắc mắc vui lòng liên hệ CSKH: 1900 1903.
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Chỉnh phông chữ cho giống hóa đơn thực tế */
+    .print-area {
+        font-family: 'Times New Roman', Times, serif;
+        color: #000 !important;
+        font-size: 15px;
+    }
+
+    .table-invoice th, .table-invoice td {
+        border-color: #333 !important;
+    }
+
+    @@media print {
+        /* Ẩn mọi thứ ngoài khu vực in */
+        body * {
+            visibility: hidden;
+        }
+
+        .print-area, .print-area * {
+            visibility: visible;
+        }
+        /* Đẩy khu vực in lên góc trên bên trái, xóa mọi padding margin mặc định */
+        .print-area {
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 100%;
+            margin: 0;
+            padding: 20px !important;
+        }
+
+        .no-print {
+            display: none !important;
+        }
+        /* Tối ưu hóa màu in */
+        .thead-light th {
+            background-color: #e9ecef !important;
+            -webkit-print-color-adjust: exact;
+        }
+        /* Chống cắt trang giữa chừng bảng hoặc chữ ký */
+        tr {
+            page-break-inside: avoid;
+        }
+
+        .signature-area {
+            page-break-inside: avoid;
+        }
+        /* Cấu hình kích thước giấy A4 */
+        @@page {
+            size: A4 portrait;
+            margin: 10mm 15mm;
+        }
+    }
+</style>

@@ -1,0 +1,92 @@
+﻿@model HacomShop.Web.Models.PhieuThanhLy
+@{
+    ViewData["Title"] = "Chi tiết Phiếu Thanh Lý";
+}
+
+<div class="card shadow mb-4">
+    <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between bg-danger">
+        <h6 class="m-0 font-weight-bold text-white">
+            <i class="fas fa-file-invoice-dollar"></i> CHI TIẾT PHIẾU THANH LÝ: @Model.MaPhieuThanhLy
+        </h6>
+        <div>
+            <a asp-action="Print" asp-route-id="@Model.MaPhieuThanhLy" target="_blank" class="btn btn-sm btn-light text-dark font-weight-bold mr-2 shadow-sm">
+                <i class="fas fa-print"></i> In Phiếu
+            </a>
+            <a asp-action="Index" class="btn btn-sm btn-light text-danger font-weight-bold shadow-sm">
+                <i class="fas fa-arrow-left"></i> Quay lại
+            </a>
+        </div>
+    </div>
+    <div class="card-body">
+
+        <div class="row mb-4 bg-light p-3 border rounded mx-0">
+            <div class="col-md-5 border-right">
+                <table class="table table-borderless table-sm mb-0">
+                    <tr><th width="130">Ngày lập phiếu:</th><td>@Model.NgayThanhLy.ToString("dd/MM/yyyy HH:mm")</td></tr>
+                    <tr><th>Người lập:</th><td>@(Model.NhanVien?.TenNhanVien ?? "Không xác định")</td></tr>
+                    <tr><th>Lý do thanh lý:</th><td class="font-weight-bold text-danger">@Model.LyDoThanhLy</td></tr>
+                </table>
+            </div>
+            <div class="col-md-7 pl-4">
+                <table class="table table-borderless table-sm mb-0">
+                    <tr><th width="160">Người/Đơn vị mua:</th><td class="font-weight-bold text-primary">@(string.IsNullOrEmpty(Model.NguoiMua) ? "Không có" : Model.NguoiMua)</td></tr>
+                    <tr><th>Số điện thoại:</th><td>@(string.IsNullOrEmpty(Model.SoDienThoai) ? "---" : Model.SoDienThoai)</td></tr>
+                    <tr><th>Địa chỉ:</th><td>@(string.IsNullOrEmpty(Model.DiaChi) ? "---" : Model.DiaChi)</td></tr>
+                </table>
+            </div>
+        </div>
+
+        <h6 class="font-weight-bold text-dark mb-3"><i class="fas fa-list"></i> DANH SÁCH HÀNG HÓA THANH LÝ:</h6>
+        <div class="table-responsive">
+            <table class="table table-bordered table-hover text-center align-middle">
+                <thead class="thead-light">
+                    <tr>
+                        <th>STT</th>
+                        <th>Mã SP</th>
+                        <th class="text-left">Tên Sản Phẩm</th>
+                        <th>Số Lượng</th>
+
+                        <th width="250px">Mã Serial Đã Thanh Lý</th>
+                        <th>Đơn Giá (VNĐ)</th>
+                        <th>Thành Tiền (VNĐ)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @{
+                        int stt = 1;
+                    }
+                    @foreach (var item in Model.ChiTietPhieuThanhLys)
+                    {
+                        <tr>
+                            <td>@(stt++)</td>
+                            <td>@item.MaSanPham</td>
+                            <td class="text-left">@item.SanPham?.TenSanPham</td>
+                            <td class="font-weight-bold text-danger">@item.SoLuong</td>
+
+                            <td>
+                                @if (!string.IsNullOrWhiteSpace(item.DanhSachSerialThanhLy))
+                                {
+                                    <span class="font-italic text-secondary">@item.DanhSachSerialThanhLy</span>
+                                }
+                                else
+                                {
+                                    <span class="text-muted">-</span>
+                                }
+                            </td>
+                            <td>@item.GiaThanhLy.ToString("N0")</td>
+                            <td class="font-weight-bold text-success">@item.ThanhTien.ToString("N0")</td>
+                        </tr>
+                    }
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <td colspan="6" class="text-right font-weight-bold">TỔNG THU:</td>
+                        <td class="font-weight-bold text-danger" style="font-size: 1.2rem;">
+                            @Model.ChiTietPhieuThanhLys.Sum(x => x.ThanhTien).ToString("N0") đ
+                        </td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    </div>
+</div>

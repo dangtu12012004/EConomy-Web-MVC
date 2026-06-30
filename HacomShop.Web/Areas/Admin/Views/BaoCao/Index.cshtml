@@ -1,0 +1,606 @@
+﻿@model IEnumerable<HacomShop.Web.Models.DonHang>
+@{
+    ViewData["Title"] = "Báo cáo thống kê tổng hợp";
+}
+
+<div class="container-fluid mt-4 mb-5">
+    <div class="card shadow-sm border-0 mb-4">
+        <div class="card-body py-3 bg-white border-bottom border-primary d-flex flex-wrap justify-content-between align-items-center">
+            <h5 class="m-0 font-weight-bold text-primary"><i class="fas fa-chart-pie mr-2"></i> TRUNG TÂM THỐNG KÊ KINH DOANH</h5>
+
+            <form method="get" class="form-inline m-0">
+                <div class="form-group mr-2">
+                    <label class="font-weight-bold mr-2 text-secondary small">Từ ngày:</label>
+                    <input type="date" name="tuNgay" value="@ViewBag.TuNgay" class="form-control form-control-sm border-primary" />
+                </div>
+                <div class="form-group mr-2">
+                    <label class="font-weight-bold mr-2 text-secondary small">Đến ngày:</label>
+                    <input type="date" name="denNgay" value="@ViewBag.DenNgay" class="form-control form-control-sm border-primary" />
+                </div>
+                <button type="submit" asp-action="Index" class="btn btn-primary btn-sm font-weight-bold shadow-sm mr-2"><i class="fas fa-filter"></i> Lọc</button>
+                <button type="submit" asp-action="ExportExcel" class="btn btn-success btn-sm font-weight-bold shadow-sm"><i class="fas fa-file-excel"></i> Xuất Excel</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- TỔNG QUAN TÀI CHÍNH ALL-TIME (TỪ TRƯỚC TỚI NAY) -->
+    <div class="row mb-4">
+        <div class="col-md-4">
+            <div class="card bg-white shadow-sm border-0 border-left-success h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-success text-uppercase mb-1">TỔNG THU (TỪ TRƯỚC TỚI NAY)</div>
+                            <div class="h4 mb-0 font-weight-bold text-gray-800">@ViewBag.TongThuAllTime.ToString("N0") đ</div>
+                            <small class="text-muted">Bán lẻ + Sửa chữa + Thanh lý</small>
+                        </div>
+                        <div class="col-auto"><i class="fas fa-hand-holding-usd fa-2x text-gray-300"></i></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card bg-white shadow-sm border-0 border-left-danger h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-danger text-uppercase mb-1">TỔNG CHI (TỪ TRƯỚC TỚI NAY)</div>
+                            <div class="h4 mb-0 font-weight-bold text-gray-800">@ViewBag.TongChiAllTime.ToString("N0") đ</div>
+                            <small class="text-muted">Nhập kho + Phạt Ship</small>
+                        </div>
+                        <div class="col-auto"><i class="fas fa-file-invoice-dollar fa-2x text-gray-300"></i></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card bg-white shadow-sm border-0 border-left-primary h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">SỐ DƯ DÒNG TIỀN CỬA HÀNG</div>
+                            <div class="h4 mb-0 font-weight-bold text-gray-800">@ViewBag.TongSoDuAllTime.ToString("N0") đ</div>
+                            <small class="text-muted">Tổng Thu - Tổng Chi</small>
+                        </div>
+                        <div class="col-auto"><i class="fas fa-piggy-bank fa-2x text-gray-300"></i></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <ul class="nav nav-pills mb-4 shadow-sm p-2 bg-white rounded" id="reportTab" role="tablist">
+        <li class="nav-item" role="presentation">
+            <button class="nav-link active font-weight-bold" id="finance-tab" data-toggle="pill" data-target="#finance" type="button" role="tab"><i class="fas fa-wallet mr-2"></i>1. Tài chính</button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link font-weight-bold" id="product-tab" data-toggle="pill" data-target="#product" type="button" role="tab"><i class="fas fa-cubes mr-2"></i>2. Sản phẩm</button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link font-weight-bold" id="order-tab" data-toggle="pill" data-target="#order" type="button" role="tab"><i class="fas fa-shopping-basket mr-2"></i>3. Đơn hàng</button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link font-weight-bold" id="hr-vip-tab" data-toggle="pill" data-target="#hr-vip" type="button" role="tab"><i class="fas fa-users mr-2"></i>4. Nhân sự & VIP</button>
+        </li>
+    </ul>
+
+    <div class="tab-content" id="reportTabContent">
+
+        <div class="tab-pane fade show active" id="finance" role="tabpanel">
+            <div class="row mb-4">
+                <div class="col-md-4 mb-3">
+                    <div class="card bg-success text-white shadow-sm border-0 h-100">
+                        <div class="card-body">
+                            <div class="font-weight-bold text-uppercase small opacity-75">1. Doanh thu bán lẻ (Gốc)</div>
+                            <div class="h3 font-weight-bold mt-2">@ViewBag.DoanhThuGoc.ToString("N0") đ</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <div class="card bg-danger text-white shadow-sm border-0 h-100" style="background-color: #dc3545 !important;">
+                        <div class="card-body">
+                            <div class="font-weight-bold text-uppercase small opacity-75">2. Tổng phí phạt vận chuyển</div>
+                            <div class="h3 font-weight-bold mt-2">-@ViewBag.TongChiPhiShipBoom.ToString("N0") đ</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <div class="card bg-primary text-white shadow-sm border-0 h-100" style="background-color: #007bff !important;">
+                        <div class="card-body">
+                            <div class="font-weight-bold text-uppercase small opacity-75">3. Doanh thu bán lẻ (Thuần)</div>
+                            <div class="h3 font-weight-bold mt-2">@ViewBag.DoanhThuThuan.ToString("N0") đ</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row mb-4">
+                <div class="col-md-6 mb-3">
+                    <div class="card text-white shadow-sm border-0 h-100" style="background-color: #6c757d !important;">
+                        <div class="card-body">
+                            <div class="font-weight-bold text-uppercase small opacity-75">4. Tổng giá vốn hàng bán</div>
+                            <div class="h3 font-weight-bold mt-2">@ViewBag.TongGiaVon.ToString("N0") đ</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <div class="card text-white shadow-sm border-0 h-100" style="background-color: #fd7e14 !important;">
+                        <div class="card-body">
+                            <div class="font-weight-bold text-uppercase small opacity-75">5. LỢI NHUẬN THUẦN (Bán lẻ)</div>
+                            <div class="h2 font-weight-bold mt-2 text-warning" style="font-size: 2rem; color: #fffb00 !important;">@ViewBag.LoiNhuanThuan.ToString("N0") đ</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row mb-4">
+                <div class="col-md-4 mb-3">
+                    <div class="card border-left-warning shadow-sm h-100 py-2">
+                        <div class="card-body">
+                            <div class="row no-gutters align-items-center">
+                                <div class="col mr-2">
+                                    <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">Chi phí nhập hàng (Vốn)</div>
+                                    <div class="h5 mb-0 font-weight-bold text-gray-800">@ViewBag.TongTienNhap.ToString("N0") đ</div>
+                                </div>
+                                <div class="col-auto"><i class="fas fa-dolly fa-2x text-gray-300"></i></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <div class="card border-left-info shadow-sm h-100 py-2">
+                        <div class="card-body">
+                            <div class="row no-gutters align-items-center">
+                                <div class="col mr-2">
+                                    <div class="text-xs font-weight-bold text-info text-uppercase mb-1">Doanh thu sửa chữa/Dịch vụ</div>
+                                    <div class="h5 mb-0 font-weight-bold text-gray-800">@ViewBag.DoanhThuSuaChua.ToString("N0") đ</div>
+                                </div>
+                                <div class="col-auto"><i class="fas fa-tools fa-2x text-gray-300"></i></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <div class="card border-left-dark shadow-sm h-100 py-2">
+                        <div class="card-body">
+                            <div class="row no-gutters align-items-center">
+                                <div class="col mr-2">
+                                    <div class="text-xs font-weight-bold text-dark text-uppercase mb-1">Doanh thu thanh lý (Hồi vốn)</div>
+                                    <div class="h5 mb-0 font-weight-bold text-gray-800">@ViewBag.DoanhThuThanhLy.ToString("N0") đ</div>
+                                </div>
+                                <div class="col-auto"><i class="fas fa-trash-restore fa-2x text-gray-300"></i></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row mb-4">
+                <div class="col-12">
+                    <div class="card shadow-sm border-0">
+                        <div class="card-header bg-white py-3 border-bottom d-flex justify-content-between align-items-center flex-wrap">
+                            <h6 class="m-0 font-weight-bold text-primary"><i class="fas fa-chart-line mr-2"></i> BIỂU ĐỒ XU HƯỚNG BÁN HÀNG</h6>
+                            <div class="btn-group btn-group-sm shadow-sm mt-2 mt-md-0" role="group">
+                                <button type="button" class="btn btn-outline-primary active font-weight-bold" onclick="changeTimeUnit('date')">Ngày</button>
+                                <button type="button" class="btn btn-outline-primary font-weight-bold" onclick="changeTimeUnit('week')">Tuần</button>
+                                <button type="button" class="btn btn-outline-primary font-weight-bold" onclick="changeTimeUnit('month')">Tháng</button>
+                                <button type="button" class="btn btn-outline-primary font-weight-bold" onclick="changeTimeUnit('quarter')">Quý</button>
+                                <button type="button" class="btn btn-outline-primary font-weight-bold" onclick="changeTimeUnit('year')">Năm</button>
+                            </div>
+                        </div>
+                        <div class="card-body bg-white" style="position: relative; height: 350px;">
+                            <canvas id="growthTrendChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="tab-pane fade" id="product" role="tabpanel">
+            <div class="row mb-4">
+                <div class="col-md-6 mb-2">
+                    <div class="alert alert-danger shadow-sm border-left-danger h-100 mb-0">
+                        <h6 class="font-weight-bold"><i class="fas fa-exclamation-circle"></i> Sản phẩm đã hết hàng:</h6>
+                        <h3 class="font-weight-bold mb-0">@ViewBag.SpDaHet <small class="text-muted" style="font-size: 1rem;">sản phẩm</small></h3>
+                    </div>
+                </div>
+                <div class="col-md-6 mb-2">
+                    <div class="alert alert-warning shadow-sm border-left-warning h-100 mb-0">
+                        <h6 class="font-weight-bold"><i class="fas fa-exclamation-triangle"></i> Sản phẩm sắp hết (< 5):</h6>
+                        <h3 class="font-weight-bold mb-0">@ViewBag.SpSapHet <small class="text-muted" style="font-size: 1rem;">sản phẩm</small></h3>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row mb-4">
+                <div class="col-12">
+                    <div class="card shadow-sm border-0">
+                        <div class="card-header bg-white py-3 border-bottom">
+                            <h6 class="m-0 font-weight-bold text-dark"><i class="fas fa-chart-bar text-warning mr-2"></i> Hiệu quả kinh doanh Top sản phẩm</h6>
+                        </div>
+                        <div class="card-body bg-white" style="position: relative; height: 320px;">
+                            <canvas id="topProductChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-white py-3">
+                    <h6 class="m-0 font-weight-bold text-dark"><i class="fas fa-trophy text-warning mr-2"></i> TOP 10 SẢN PHẨM BÁN CHẠY NHẤT</h6>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover table-striped mb-0 align-middle">
+                            <thead class="bg-light text-center">
+                                <tr>
+                                    <th>Mã sản phẩm</th>
+                                    <th class="text-left">Tên sản phẩm</th>
+                                    <th>SL bán</th>
+                                    <th>Doanh thu lẻ</th>
+                                    <th>Lợi nhuận</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @if (ViewBag.TopSanPham != null)
+                                {
+                                    foreach (var prod in ViewBag.TopSanPham)
+                                    {
+                                        <tr>
+                                            <td class="text-center font-weight-bold text-secondary">@prod.MaSanPham</td>
+                                            <td class="font-weight-bold text-primary text-left">@prod.TenSanPham</td>
+                                            <td class="text-center font-weight-bold text-dark">@prod.SoLuongBan</td>
+                                            <td class="text-right font-weight-bold text-muted pr-4">@prod.TongTien.ToString("N0") đ</td>
+                                            <td class="text-right font-weight-bold pr-4" style="color: #fd7e14 !important;">@prod.LoiNhuanSp.ToString("N0") đ</td>
+                                        </tr>
+                                    }
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="tab-pane fade" id="order" role="tabpanel">
+            <div class="row mb-4">
+                <div class="col-md-3"><div class="p-3 bg-white rounded shadow-sm border-left-info">Tổng đơn trong kỳ: <strong>@ViewBag.TongDon</strong></div></div>
+                <div class="col-md-3"><div class="p-3 bg-white rounded shadow-sm border-left-success">Thành công: <strong>@ViewBag.DonThanhCong</strong></div></div>
+                <div class="col-md-3"><div class="p-3 bg-white rounded shadow-sm border-left-purple">Boom (Đã CK): <strong class="text-purple">@ViewBag.DonBoomCK</strong></div></div>
+                <div class="col-md-3"><div class="p-3 bg-white rounded shadow-sm border-left-danger">Boom (Ship COD): <strong class="text-danger">@ViewBag.DonBoomCod</strong></div></div>
+            </div>
+
+            <div class="row mb-4">
+                <div class="col-12">
+                    <div class="card shadow-sm border-0">
+                        <div class="card-header bg-white py-3 border-bottom">
+                            <h6 class="m-0 font-weight-bold text-dark"><i class="fas fa-chart-pie text-info mr-2"></i> Tỷ lệ trạng thái đơn hàng</h6>
+                        </div>
+                        <div class="card-body d-flex align-items-center justify-content-center bg-white" style="position: relative; height: 300px;">
+                            <canvas id="orderStatusChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card shadow-sm border-0 mb-4">
+                <div class="card-header bg-white py-3">
+                    <h6 class="m-0 font-weight-bold text-dark"><i class="fas fa-list mr-2"></i> CHI TIẾT ĐƠN BOOM & PHẠT SHIP</h6>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-striped table-hover align-middle mb-0">
+                            <thead class="bg-light text-center">
+                                <tr><th>Mã Đơn</th><th class="text-left">Khách hàng</th><th>Hình thức mua</th><th>Phí ship</th><th>Phí phạt</th><th>Doanh thu</th></tr>
+                            </thead>
+                            <tbody>
+                                @if (Model != null && Model.Any())
+                                {
+                                    foreach (var item in Model)
+                                    {
+                                        bool isCk = item.PhuongThucThanhToan?.TenPhuongThuc == "Chuyển khoản";
+                                        <tr>
+                                            <td class="text-center font-weight-bold">#@item.MaDonHang</td>
+                                            <td class="text-left font-weight-bold text-secondary">@item.TenNguoiNhan</td>
+                                            <td class="text-center">
+                                                @if (isCk)
+                                                {
+                                                    <span class="badge badge-purple px-2 py-1 text-white" style="background-color:#6f42c1;">CK trước</span>
+                                                }
+                                                else
+                                                {
+
+                                                    <span class="badge badge-warning px-2 py-1 text-dark">Trả tiền sau</span>
+                                                }
+                                            </td>
+                                            <td class="text-right pr-4 text-muted">@item.PhiShip.ToString("N0") đ</td>
+                                            <td class="text-right font-weight-bold pr-4">
+                                                @if (isCk)
+                                                {
+                                                    <span class="text-warning">-@item.PhiShip.ToString("N0") đ</span>
+                                                }
+                                                else
+                                                {
+
+                                                    <span class="text-danger">-@((item.PhiShip * 2).ToString("N0")) đ</span>
+                                                }
+                                            </td>
+                                            <td class="text-center font-weight-bold">
+                                                @if (isCk)
+                                                {
+                                                    <span class="text-success"><i class="fas fa-check-circle"></i> @item.ThanhTien.ToString("N0") đ</span>
+                                                }
+                                                else
+                                                {
+
+                                                    <span class="text-muted"><i class="fas fa-times-circle"></i> 0đ</span>
+                                                }
+                                            </td>
+                                        </tr>
+                                    }
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-white py-3">
+                    <h6 class="m-0 font-weight-bold text-dark"><i class="fas fa-ban text-secondary mr-2"></i> DANH SÁCH ĐƠN ĐÃ HỦY TRONG KỲ</h6>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-sm text-center mb-0">
+                            <thead class="thead-light">
+                                <tr><th>Mã Đơn</th><th>Khách hàng</th><th>Ngày tạo</th><th>Giá trị đơn</th></tr>
+                            </thead>
+                            <tbody>
+                                @if (ViewBag.DanhSachDonHuy != null)
+                                {
+                                    foreach (var huy in ViewBag.DanhSachDonHuy)
+                                    {
+                                        <tr>
+                                            <td class="font-weight-bold text-muted">@huy.MaDonHang</td>
+                                            <td>@huy.TenNguoiNhan</td>
+                                            <td>@huy.NgayTao.ToString("dd/MM/yyyy HH:mm")</td>
+                                            <td class="text-secondary">@huy.ThanhTien.ToString("N0") đ</td>
+                                        </tr>
+                                    }
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="tab-pane fade" id="hr-vip" role="tabpanel">
+            <div class="row mb-4">
+                <div class="col-md-6 mb-4 mb-md-0">
+                    <div class="card shadow-sm border-0 h-100">
+                        <div class="card-header bg-white py-3">
+                            <h6 class="m-0 font-weight-bold text-danger"><i class="fas fa-crown text-warning mr-2"></i> TOP 5 KHÁCH HÀNG VIP (Chi tiêu nhiều nhất)</h6>
+                        </div>
+                        <div class="card-body p-0">
+                            <table class="table table-striped align-middle mb-0">
+                                <thead class="bg-light">
+                                    <tr><th>Khách hàng</th><th>Số điện thoại</th><th class="text-right pr-4">Tổng chi tiêu</th></tr>
+                                </thead>
+                                <tbody>
+                                    @if (ViewBag.TopVip != null)
+                                    {
+                                        foreach (var vip in ViewBag.TopVip)
+                                        {
+                                            <tr>
+                                                <td class="font-weight-bold text-primary pl-3">@vip.TenKhachHang</td>
+                                                <td>@vip.SoDienThoai</td>
+                                                <td class="text-right font-weight-bold text-danger pr-4">@vip.TongChiTieu.ToString("N0") đ</td>
+                                            </tr>
+                                        }
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="card shadow-sm border-0 h-100">
+                        <div class="card-header bg-white py-3">
+                            <h6 class="m-0 font-weight-bold text-success"><i class="fas fa-user-ninja mr-2"></i> KPI KỸ THUẬT VIÊN (Sửa chữa)</h6>
+                        </div>
+                        <div class="card-body p-0">
+                            <table class="table table-striped align-middle mb-0">
+                                <thead class="bg-light">
+                                    <tr><th>Nhân viên</th><th class="text-center">Số phiếu HT</th><th class="text-right pr-4">Doanh thu mang lại</th></tr>
+                                </thead>
+                                <tbody>
+                                    @if (ViewBag.KpiKyThuat != null)
+                                    {
+                                        foreach (var kpi in ViewBag.KpiKyThuat)
+                                        {
+                                            <tr>
+                                                <td class="font-weight-bold pl-3">@kpi.TenNhanVien</td>
+                                                <td class="text-center"><span class="badge badge-success px-2 py-1">@kpi.SoPhieuHoanThanh</span></td>
+                                                <td class="text-right font-weight-bold text-success pr-4">@kpi.DoanhThuMangLai.ToString("N0") đ</td>
+                                            </tr>
+                                        }
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="card shadow-sm border-0">
+                        <div class="card-header bg-white py-3 border-left-warning">
+                            <h6 class="m-0 font-weight-bold text-dark"><i class="fas fa-car-crash text-danger mr-2"></i> CẢNH BÁO: TOP SẢN PHẨM LỖI NHIỀU NHẤT (Bảo hành)</h6>
+                        </div>
+                        <div class="card-body p-0">
+                            <table class="table table-hover align-middle mb-0 text-center">
+                                <thead class="bg-light">
+                                    <tr><th class="text-left pl-4">Tên sản phẩm</th><th>Số lượng lỗi</th><th>Đánh giá</th></tr>
+                                </thead>
+                                <tbody>
+                                    @if (ViewBag.ThongKeBaoHanh != null)
+                                    {
+                                        foreach (var bh in ViewBag.ThongKeBaoHanh)
+                                        {
+                                            <tr>
+                                                <td class="text-left font-weight-bold text-secondary pl-4">@bh.TenSanPham</td>
+                                                <td class="text-danger font-weight-bold">@bh.SoLuongLoi máy</td>
+                                                <td>
+                                                    @if (bh.SoLuongLoi > 10)
+                                                    {
+                                                        <span class="badge badge-danger">Cân nhắc ngừng nhập</span>
+                                                    }
+                                                    else
+                                                    {
+
+                                                        <span class="badge badge-warning text-dark">Theo dõi thêm</span>
+                                                    }
+                                                </td>
+                                            </tr>
+                                        }
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .border-left-info { border-left: 4px solid #17a2b8 !important; }
+    .border-left-success { border-left: 4px solid #28a745 !important; }
+    .border-left-danger { border-left: 4px solid #dc3545 !important; }
+    .border-left-warning { border-left: 4px solid #ffc107 !important; }
+    .border-left-dark { border-left: 4px solid #343a40 !important; }
+    .border-left-purple { border-left: 4px solid #6f42c1 !important; }
+    .text-purple { color: #6f42c1; }
+    .nav-pills .nav-link.active, .nav-pills .show > .nav-link { background-color: #007bff; }
+</style>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    var trendChartInstance = null;
+    var rawTrendData = [];
+
+    document.addEventListener("DOMContentLoaded", function () {
+    // Biểu đồ Trạng thái Đơn hàng
+    var ctxOrder = document.getElementById('orderStatusChart').getContext('2d');
+    new Chart(ctxOrder, {
+    type: 'doughnut',
+    data: {
+    labels: ['Thành công', 'Hủy đơn', 'Boom (Đã CK)', 'Boom (Ship COD)'],
+    datasets: [{
+    data: [@ViewBag.DonThanhCong, @ViewBag.DonHuy, @ViewBag.DonBoomCK, @ViewBag.DonBoomCod],
+    backgroundColor: ['#28a745', '#858796', '#6f42c1', '#dc3545'],
+    borderWidth: 1
+    }]
+    },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
+    });
+
+    // Biểu đồ Cột Sản Phẩm
+    var productLabels = []; var productRevenues = []; var productProfits = [];
+    @if (ViewBag.TopSanPham != null)
+    {
+        foreach (var prod in ((IEnumerable<dynamic>)ViewBag.TopSanPham).Take(5))
+        {
+            <text>
+                productLabels.push("@Html.Raw(prod.TenSanPham.Length > 20 ? prod.TenSanPham.Substring(0, 17) + "..." : prod.TenSanPham)");
+                productRevenues.push(@prod.TongTien);
+                productProfits.push(@prod.LoiNhuanSp);
+            </text>
+        }
+    }
+    var ctxProduct = document.getElementById('topProductChart').getContext('2d');
+    new Chart(ctxProduct, {
+    type: 'bar',
+    data: {
+    labels: productLabels,
+    datasets: [
+    { label: 'Doanh thu (đ)', data: productRevenues, backgroundColor: '#4e73df' },
+    { label: 'Lợi nhuận ròng (đ)', data: productProfits, backgroundColor: '#fd7e14' }
+    ]
+    },
+    options: { responsive: true, maintainAspectRatio: false }
+    });
+
+    // Biểu đồ Đường Tăng Trưởng
+    @if (ViewBag.BieuDoTangTruong != null)
+    {
+        foreach (var day in ViewBag.BieuDoTangTruong)
+        {
+            <text>
+                rawTrendData.push({
+                dateStr: "@day.NgayRaw.ToString("yyyy-MM-dd")", dateObj: new Date("@day.NgayRaw.ToString("yyyy-MM-dd")"),
+                labelDay: "@day.Ngay", revenue: @day.DoanhThu, profit: @day.LoiNhuan
+                });
+            </text>
+        }
+    }
+    renderTrendChart('date');
+    });
+
+    function getWeekNumber(d) {
+    d = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+    d.setUTCDate(d.getUTCDate() + 4 - (d.getUTCDay() || 7));
+    return Math.ceil((((d - new Date(Date.UTC(d.getUTCFullYear(), 0, 1))) / 86400000) + 1) / 7);
+    }
+    function getQuarter(d) { return Math.floor((d.getMonth() + 3) / 3); }
+
+    function renderTrendChart(unit) {
+    var groupedData = {};
+    rawTrendData.forEach(function (item) {
+    var key = "";
+    if (unit === 'date') key = item.labelDay;
+    else if (unit === 'week') key = "Tuần " + getWeekNumber(item.dateObj) + "/" + item.dateObj.getFullYear();
+    else if (unit === 'month') key = "Tháng " + (item.dateObj.getMonth() + 1) + "/" + item.dateObj.getFullYear();
+    else if (unit === 'quarter') key = "Quý " + getQuarter(item.dateObj) + "/" + item.dateObj.getFullYear();
+    else if (unit === 'year') key = "Năm " + item.dateObj.getFullYear();
+
+    if (!groupedData[key]) { groupedData[key] = { revenue: 0, profit: 0 }; }
+    groupedData[key].revenue += item.revenue;
+    groupedData[key].profit += item.profit;
+    });
+
+    var finalLabels = Object.keys(groupedData);
+    var finalRevenues = finalLabels.map(k => groupedData[k].revenue);
+    var finalProfits = finalLabels.map(k => groupedData[k].profit);
+
+    if (trendChartInstance !== null) { trendChartInstance.destroy(); }
+    var ctxTrend = document.getElementById('growthTrendChart').getContext('2d');
+    trendChartInstance = new Chart(ctxTrend, {
+    type: 'line',
+    data: {
+    labels: finalLabels,
+    datasets: [
+    { label: 'Doanh thu thuần thực tế (đ)', data: finalRevenues, borderColor: '#4e73df', backgroundColor: 'rgba(78, 115, 223, 0.04)', fill: true, tension: 0.25, borderWidth: 3, pointRadius: 4 },
+    { label: 'Lợi nhuận thuần ròng (đ)', data: finalProfits, borderColor: '#1cc88a', backgroundColor: 'rgba(28, 200, 138, 0.04)', fill: true, tension: 0.25, borderWidth: 3, pointRadius: 4 }
+    ]
+    },
+    options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: { legend: { position: 'top', labels: { boxWidth: 15, font: { weight: 'bold', size: 12 } } } },
+    scales: { y: { beginAtZero: true, ticks: { callback: function(value) { return value.toLocaleString('vi-VN') + ' đ'; } } } }
+    }
+    });
+    }
+
+    function changeTimeUnit(unit) {
+    var buttons = document.querySelectorAll('.btn-group button');
+    buttons.forEach(btn => btn.classList.remove('active'));
+    event.currentTarget.classList.add('active');
+    renderTrendChart(unit);
+    }
+</script>

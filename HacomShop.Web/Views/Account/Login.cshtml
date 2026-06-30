@@ -1,0 +1,74 @@
+﻿@model HacomShop.Web.Models.ViewModels.LoginViewModel
+@{
+    ViewData["Title"] = "Đăng nhập";
+}
+<div class="container my-5">
+    <div class="row justify-content-center">
+        <div class="col-md-5">
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-hacom text-white text-center font-weight-bold py-3">
+                    <h4 class="mb-0">ĐĂNG NHẬP TÀI KHOẢN</h4>
+                </div>
+                <div class="card-body p-4">
+                    <div asp-validation-summary="All" class="text-danger mb-3"></div>
+
+                    <form asp-action="Login" method="post" asp-controller="Account">
+                        <input type="hidden" asp-for="ReturnUrl" />
+
+                        <div class="form-group mb-3">
+                            <label class="font-weight-bold mb-1">Tài khoản (Username / Email) <span class="text-danger">*</span></label>
+                            <input asp-for="Username" class="form-control" placeholder="Nhập tài khoản" required
+                                   oninvalid="this.setCustomValidity('Vui lòng nhập tài khoản!')"
+                                   oninput="this.setCustomValidity('')" />
+                            <span asp-validation-for="Username" class="text-danger"></span>
+                        </div>
+
+                        <div class="form-group mb-3 position-relative">
+                            <label class="font-weight-bold mb-1">
+                                Mật khẩu <span class="text-danger">*</span>
+                            </label>
+
+                            <input asp-for="Password" type="password" id="password"
+                                   class="form-control pr-5"
+                                   placeholder="Nhập mật khẩu" required
+                                   oninvalid="this.setCustomValidity('Vui lòng nhập mật khẩu!')"
+                                   oninput="this.setCustomValidity('')" />
+
+                            <span onclick="togglePassword()"
+                                  style="position:absolute; right:15px; top:38px; cursor:pointer;">
+                                <i id="eyeIcon" class="fa fa-eye"></i>
+                            </span>
+                        </div>
+
+                        <button type="submit" class="btn btn-danger btn-block font-weight-bold w-100 py-2 mt-4" style="background-color: #ed1b24;">ĐĂNG NHẬP</button>
+                    </form>
+
+                    <div class="text-center mt-3 pt-3 border-top">
+                        <span>Bạn chưa có tài khoản? </span>
+                        <a asp-action="Signup" class="text-hacom font-weight-bold">Đăng ký ngay</a>
+                    </div>
+                    <div class="text-center mt-2">
+                        <a asp-action="VerifyEmail" class="text-hacom font-weight-bold">Quên mật khẩu?</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function togglePassword() {
+        var input = document.getElementById("password");
+        var icon = document.getElementById("eyeIcon");
+
+        if (input.type === "password") {
+            input.type = "text";
+            icon.classList.remove("fa-eye");
+            icon.classList.add("fa-eye-slash");
+        } else {
+            input.type = "password";
+            icon.classList.remove("fa-eye-slash");
+            icon.classList.add("fa-eye");
+        }
+    }
+</script>

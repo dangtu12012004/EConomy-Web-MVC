@@ -1,0 +1,100 @@
+﻿@model HacomShop.Web.Models.PhieuGiaoHang
+
+@{
+    ViewData["Title"] = "Chi tiết vận đơn #" + Model.MaPhieuGiao;
+}
+
+<style>
+    @@media print {
+        .no-print { display: none !important; }
+        .card { border: 1px solid #ddd !important; box-shadow: none !important; }
+    }
+    .delivery-badge {
+        font-size: 1.2rem;
+        padding: 10px 20px;
+        border-radius: 8px;
+    }
+</style>
+
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4 no-print">
+        <a href="/Admin/DonHang/Details/@Model.MaDonHang" class="btn btn-secondary">
+            <i class="fas fa-arrow-left"></i> Quay lại đơn hàng
+        </a>
+        <button onclick="window.print()" class="btn btn-success">
+            <i class="fas fa-print"></i> In vận đơn (Dán lên hàng)
+        </button>
+    </div>
+
+    <div class="card shadow border-0">
+        <div class="card-header bg-white border-bottom py-3 d-flex justify-content-between align-items-center">
+            <h4 class="mb-0 text-primary font-weight-bold">PHIẾU GIAO HÀNG</h4>
+            <span class="text-muted">Mã phiếu: <strong>@Model.MaPhieuGiao</strong></span>
+        </div>
+        <div class="card-body">
+            <div class="row mb-4">
+                <div class="col-sm-6">
+                    <h6 class="text-uppercase text-muted small font-weight-bold">Từ:</h6>
+                    <p class="mb-0 font-weight-bold">HACOM</p>
+                    <p class="mb-0 font-weight-bold">@Model.LienHe?.Hotline</p>
+                    <p class="text-muted small">@Model.LienHe?.Address</p>
+                </div>
+                <div class="col-sm-6 text-sm-right">
+                    <h6 class="text-uppercase text-muted small font-weight-bold">Đến (Người nhận):</h6>
+                    <p class="mb-0 font-weight-bold text-uppercase">@Model.DonHang?.TenNguoiNhan</p>
+                    <p class="mb-0 font-weight-bold">SĐT: @Model.DonHang?.SDTNhan</p>
+                    <p class="text-muted small">@Model.DonHang?.DiaChiNhan</p>
+                </div>
+            </div>
+
+            <hr />
+
+            <div class="row py-3">
+                <div class="col-md-4 text-center border-right">
+                    <p class="text-muted mb-1">Đơn vị vận chuyển</p>
+                    <h5 class="font-weight-bold text-info">@Model.DonViVanChuyen?.TenDonVi</h5>
+                </div>
+                <div class="col-md-4 text-center border-right">
+                    <p class="text-muted mb-1">Mã vận đơn (Tracking Code)</p>
+                    <h5 class="font-weight-bold text-danger">@Model.MaVanDon</h5>
+                </div>
+                <div class="col-md-4 text-center">
+                    <p class="text-muted mb-1">Số tiền cần thu (COD)</p>
+                    @if (Model.DonHang?.MaPhuongThuc == 2)
+                    {
+                        <h4 class="font-weight-bold text-success">@Model.DonHang.ThanhTien.ToString("N0") đ</h4>
+                    }
+                    else
+                    {
+                        <h4 class="font-weight-bold text-muted">0 đ (Đã thanh toán)</h4>
+                    }
+                </div>
+            </div>
+
+            <div class="bg-light p-3 rounded mt-3">
+                <div class="row">
+                    <div class="col-12">
+                        <p class="mb-1"><strong>Ghi chú giao hàng:</strong></p>
+                        <p class="mb-0 italic text-muted">@(string.IsNullOrEmpty(Model.GhiChu) ? "Không có ghi chú" : Model.GhiChu)</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-5 text-center">
+                <p class="small text-muted">Ngày lập phiếu: @Model.NgayGiao.ToString("dd/MM/yyyy HH:mm")</p>
+                <div class="d-flex justify-content-around mt-4">
+                    <div>
+                        <p class="font-weight-bold">Người lập phiếu</p>
+                        <br><br>
+                        <p>(Ký tên)</p>
+                    </div>
+                    <div>
+                        <p class="font-weight-bold">Nhân viên giao nhận</p>
+                        <br><br>
+                        <p>(Ký tên)</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

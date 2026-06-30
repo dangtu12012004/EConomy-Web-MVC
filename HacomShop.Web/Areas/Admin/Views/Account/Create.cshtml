@@ -1,0 +1,61 @@
+﻿@model HacomShop.Web.Models.ViewModels.CreateUserViewModel
+@{
+    ViewData["Title"] = "Thêm tài khoản mới";
+    Layout = "_Layout";
+}
+
+<div class="container-fluid shadow p-4 bg-white rounded">
+    <h2 class="text-primary mb-4"><i class="fas fa-user-plus"></i> Thêm tài khoản mới</h2>
+    <hr />
+    <form asp-action="Create" method="post">
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+        
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label class="form-label font-weight-bold">Tên đăng nhập</label>
+                <input asp-for="Username" class="form-control" placeholder="Nhập username..." />
+                <span asp-validation-for="Username" class="text-danger"></span>
+            </div>
+            <div class="col-md-6 mb-3">
+                <label class="form-label font-weight-bold">Email</label>
+                <input asp-for="Email" class="form-control" placeholder="example@hacom.com" />
+                <span asp-validation-for="Email" class="text-danger"></span>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label class="form-label font-weight-bold">Mật khẩu</label>
+                <input asp-for="Password" type="password" class="form-control" />
+                <span asp-validation-for="Password" class="text-danger"></span>
+            </div>
+            <div class="col-md-6 mb-3">
+                <label class="form-label font-weight-bold">Xác nhận mật khẩu</label>
+                <input asp-for="ConfirmPassword" type="password" class="form-control" />
+                <span asp-validation-for="ConfirmPassword" class="text-danger"></span>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-6 mb-4">
+                <label class="form-label font-weight-bold">Phân quyền hệ thống (Identity Role)</label>
+                <select asp-for="SelectedRole" class="form-control" asp-items="ViewBag.Roles">
+                    <option value="">-- Chọn quyền hạn đăng nhập --</option>
+                </select>
+                <span asp-validation-for="SelectedRole" class="text-danger"></span>
+            </div>
+            <div class="col-md-6 mb-4">
+                <label class="form-label font-weight-bold">Chức vụ đảm nhiệm (Bảng Chức vụ gốc)</label>
+                <select asp-for="SelectedChucVu" class="form-control" asp-items="ViewBag.ChucVus">
+                    <option value="">-- Chọn chức vụ nghiệp vụ công ty --</option>
+                </select>
+                <span asp-validation-for="SelectedChucVu" class="text-danger"></span>
+            </div>
+        </div>
+
+        <div class="mt-3">
+            <button type="submit" class="btn btn-primary px-4"><i class="fas fa-save"></i> Lưu tài khoản</button>
+            <a asp-action="Index" asp-controller="Home" class="btn btn-secondary px-4">Quay lại</a>
+        </div>
+    </form>
+</div>

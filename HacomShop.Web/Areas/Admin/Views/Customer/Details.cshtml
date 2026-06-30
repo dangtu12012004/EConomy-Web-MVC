@@ -1,0 +1,54 @@
+﻿@model HacomShop.Web.Models.ViewModels.CustomerViewModel
+@{
+    ViewData["Title"] = "Chi tiết khách hàng";
+}
+
+<div class="container-fluid">
+    <div class="card shadow mb-4">
+        <div class="card-header py-3 bg-primary text-white d-flex justify-content-between align-items-center">
+            <h6 class="m-0 font-weight-bold">Thông tin chi tiết khách hàng</h6>
+            <a asp-action="Index" class="btn btn-light btn-sm text-primary font-weight-bold">
+                <i class="fas fa-arrow-left"></i> Quay lại danh sách
+            </a>
+        </div>
+        <div class="card-body">
+            @if (Model != null)
+            {
+                <div class="table-responsive">
+                    <table class="table table-bordered" width="100%" cellspacing="0">
+                        <tbody>
+                            <tr>
+                                <th class="bg-light" width="25%">Mã khách hàng (ID)</th>
+                                <td><code>@Model.Id</code></td>
+                            </tr>
+                            <tr>
+                                <th class="bg-light">Tên tài khoản (Username)</th>
+                                <td>@Model.Username</td>
+                            </tr>
+                            <tr>
+                                <th class="bg-light">Họ và tên</th>
+                                <td>@Model.FullName</td>
+                            </tr>
+                            <tr>
+                                <th class="bg-light">Địa chỉ Email</th>
+                                <td>@Model.Email</td>
+                            </tr>
+                            <tr>
+                                <th class="bg-light">Số điện thoại</th>
+                                <td>@Model.PhoneNumber</td>
+                            </tr>
+                            <tr>
+                                <th class="bg-light">Địa chỉ</th>
+                                <td>@Model.Address</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <div class="alert alert-danger">Không tìm thấy thông tin khách hàng này.</div>
+            }
+        </div>
+    </div>
+</div>

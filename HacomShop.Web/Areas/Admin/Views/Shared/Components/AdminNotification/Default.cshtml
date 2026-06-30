@@ -1,0 +1,124 @@
+﻿<li class="nav-item dropdown no-arrow mx-1">
+    <a class="nav-link dropdown-toggle" href="#" id="alertsDropdown" role="button"
+       data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+        <i class="fas fa-bell fa-fw" style="font-size: 1.2rem;"></i>
+
+        @if (ViewBag.TotalNotifications != null && ViewBag.TotalNotifications > 0)
+        {
+            <span class="badge badge-danger badge-counter">@ViewBag.TotalNotifications</span>
+        }
+    </a>
+
+    <div class="dropdown-list dropdown-menu dropdown-menu-right shadow animated--grow-in"
+         aria-labelledby="alertsDropdown">
+        <h6 class="dropdown-header bg-primary border-primary">
+            TRUNG TÂM THÔNG BÁO
+        </h6>
+
+        @* Thông báo Đơn Hàng *@
+        @if (ViewBag.TongDonHangCho != null && ViewBag.TongDonHangCho > 0)
+        {
+            foreach (var dh in ViewBag.DonHangCho)
+            {
+                <a class="dropdown-item d-flex align-items-center" asp-area="Admin" asp-controller="DonHang" asp-action="Details" asp-route-id="@dh.MaDonHang">
+                    <div class="mr-3">
+                        <div class="icon-circle bg-primary">
+                            <i class="fas fa-file-invoice-dollar text-white"></i>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="small text-gray-500">@dh.NgayTao.ToString("dd/MM/yyyy HH:mm")</div>
+                        <span class="font-weight-bold text-dark">Đơn hàng #@dh.MaDonHang đang chờ bạn xử lý!</span>
+                    </div>
+                </a>
+            }
+        }
+
+        @* 👉 BỔ SUNG: Thông báo Đánh giá khách hàng *@
+        @if (ViewBag.TongDanhGiaCho != null && ViewBag.TongDanhGiaCho > 0)
+        {
+            foreach (var dg in ViewBag.DanhGiaCho)
+            {
+                <a class="dropdown-item d-flex align-items-center" asp-area="Admin" asp-controller="DanhGiaSanPham" asp-action="Index">
+                    <div class="mr-3">
+                        <div class="icon-circle bg-success">
+                            <i class="fas fa-star text-white"></i>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="small text-gray-500">@dg.NgayDanhGia.ToString("dd/MM/yyyy HH:mm")</div>
+                        <span class="font-weight-bold text-dark">Khách hàng @dg.HoTen vừa gửi đánh giá @dg.Sao sao!</span>
+                    </div>
+                </a>
+            }
+        }
+
+        @* Thông báo Tồn Kho *@
+        @if (ViewBag.TongSpSapHet != null && ViewBag.TongSpSapHet > 0)
+        {
+            foreach (var sp in ViewBag.SpSapHet)
+            {
+                <a class="dropdown-item d-flex align-items-center" asp-area="Admin" asp-controller="SanPham" asp-action="Index"
+                   asp-route-searchString="@sp.MaSanPham"
+                   asp-route-highlightId="@sp.MaSanPham">
+                    <div class="mr-3">
+                        <div class="icon-circle bg-warning">
+                            <i class="fas fa-exclamation-triangle text-white"></i>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="small text-gray-500">Kho hàng cảnh báo</div>
+                        Sản phẩm <strong>@sp.TenSanPham</strong> chỉ còn @sp.SoLuong chiếc.
+                    </div>
+                </a>
+            }
+        }
+
+        @* Thông báo Kỹ thuật *@
+        @if (ViewBag.TongBaoHanhCho != null && ViewBag.TongBaoHanhCho > 0)
+        {
+            foreach (var bh in ViewBag.BaoHanhCho)
+            {
+                <a class="dropdown-item d-flex align-items-center" asp-area="Admin" asp-controller="PhieuSuaChuaDichVu" asp-action="Details" asp-route-id="@bh.Id">
+                    <div class="mr-3">
+                        <div class="icon-circle bg-info">
+                            <i class="fas fa-tools text-white"></i>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="small text-gray-500">@bh.NgayTao.ToString("dd/MM/yyyy HH:mm")</div>
+                        <span class="font-weight-bold text-dark">Yêu cầu sửa chữa/bảo hành mới từ khách hàng!</span>
+                    </div>
+                </a>
+            }
+        }
+
+        @if (ViewBag.TotalNotifications == null || ViewBag.TotalNotifications == 0)
+        {
+            <a class="dropdown-item text-center small text-gray-500 py-4" href="#">
+                <i class="fas fa-check-circle text-success mb-2 fa-2x"></i><br />
+                Hiện tại không có thông báo mới!
+            </a>
+        }
+        else
+        {
+            <div class="dropdown-divider"></div>
+            @* Link "Xem tất cả" cho Bán Hàng *@
+            @if ((ViewBag.TongDonHangCho != null && ViewBag.TongDonHangCho > 0) || (ViewBag.TongDanhGiaCho != null && ViewBag.TongDanhGiaCho > 0))
+            {
+                <a class="dropdown-item text-center small text-gray-500 font-weight-bold py-2" asp-area="Admin" asp-controller="DonHang" asp-action="Index" asp-route-status="0">
+                    ĐI ĐẾN TRANG NGHIỆP VỤ BÁN HÀNG
+                </a>
+            }
+
+            @* Link "Xem tất cả" cho Kỹ thuật *@
+            @if (ViewBag.TongBaoHanhCho != null && ViewBag.TongBaoHanhCho > 0)
+            {
+                <a class="dropdown-item text-center small text-gray-500 font-weight-bold py-2" asp-area="Admin" asp-controller="PhieuSuaChuaDichVu" asp-action="Index" asp-route-status="0">
+                    XEM TẤT CẢ YÊU CẦU KỸ THUẬT
+                </a>
+            }
+        }
+    </div>
+</li>
+<div class="topbar-divider d-none d-sm-block"></div>

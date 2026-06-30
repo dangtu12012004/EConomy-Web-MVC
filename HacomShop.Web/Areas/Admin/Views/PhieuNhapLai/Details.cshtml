@@ -1,0 +1,195 @@
+﻿@model HacomShop.Web.Models.PhieuNhapLai
+@{
+    ViewData["Title"] = "Chi Tiết Phiếu Nhập Lại " + Model.MaPhieuNhapLai;
+    Layout = "~/Areas/Admin/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container-fluid mt-4 mb-5">
+    <div class="mb-3 no-print text-right">
+        <a asp-action="Index" class="btn btn-secondary shadow-sm mr-2 font-weight-bold">
+            <i class="fas fa-arrow-left"></i> VỀ DANH SÁCH
+        </a>
+        <button onclick="window.print()" class="btn btn-danger shadow-sm btn-lg font-weight-bold">
+            <i class="fas fa-print mr-2"></i> IN PHIẾU NHẬP LẠI
+        </button>
+    </div>
+
+    <div class="card shadow border-0" style="max-width: 900px; margin: 0 auto; background-color: #e9ecef;">
+        <div class="card-body p-4 p-md-5 print-area bg-white text-dark">
+
+            <div class="row border-bottom border-dark pb-3 mb-4">
+                <div class="col-8">
+                    <h5 class="font-weight-bold text-uppercase mb-1">CÔNG TY CỔ PHẦN ĐẦU TƯ CÔNG NGHỆ HACOM</h5>
+                    <p class="mb-0 small"><strong>Địa chỉ:</strong> 131 Lê Thanh Nghị, Hai Bà Trưng, Hà Nội</p>
+                    <p class="mb-0 small"><strong>Mã số thuế:</strong> 0101161194</p>
+                    <p class="mb-0 small"><strong>Hotline:</strong> 1900 1903 - <strong>Website:</strong> hacom.vn</p>
+                </div>
+                <div class="col-4 text-right">
+                    <img src="~/images/hacom.png" alt="HACOM Logo" style="max-height: 50px; opacity: 0.8; filter: grayscale(100%);" class="mb-2" />
+                </div>
+            </div>
+
+            <div class="text-center mb-4 mt-2">
+                <h3 class="font-weight-bold text-dark text-uppercase">PHIẾU NHẬP LẠI & HOÀN TIỀN (RMA)</h3>
+                <p class="text-muted mb-0 font-italic">
+                    Ngày lập: @Model.NgayLapPhieu.ToString("dd/MM/yyyy HH:mm") - Số phiếu: <strong>@Model.MaPhieuNhapLai</strong>
+                </p>
+            </div>
+
+            <div class="row mb-4">
+                <div class="col-sm-6">
+                    <table class="table-borderless table-sm w-100 text-dark">
+                        <tr><td width="120px" class="font-weight-bold">Khách hàng:</td><td class="text-uppercase font-weight-bold">@Model.TenKhachHang</td></tr>
+                        <tr><td class="font-weight-bold">Số điện thoại:</td><td>@Model.SoDienThoai</td></tr>
+                        <tr><td class="font-weight-bold">Lý do/Ghi chú:</td><td>@Model.GhiChu</td></tr>
+                    </table>
+                </div>
+                <div class="col-sm-6 text-right">
+                    <table class="table-borderless table-sm w-100 float-right text-left text-dark">
+                        <tr><td width="130px" class="font-weight-bold">Đơn hàng gốc:</td><td class="font-weight-bold text-danger">#@Model.MaDonHang</td></tr>
+                        <tr><td class="font-weight-bold">Trạng thái:</td><td>Hoàn tất nhập kho</td></tr>
+                        <tr><td class="font-weight-bold">NV Tiếp nhận:</td><td>@Model.NhanVien?.TenNhanVien (@Model.MaNhanVien)</td></tr>
+                    </table>
+                </div>
+            </div>
+
+            <table class="table table-bordered table-sm text-dark mb-4 table-invoice align-middle text-center">
+                <thead class="bg-light font-weight-bold text-uppercase" style="font-size: 13px;">
+                    <tr>
+                        <th width="5%">STT</th>
+                        <th width="35%" class="text-left">Sản phẩm / Linh kiện</th>
+                        <th width="15%">Số Serial</th>
+                        <th width="10%">Ngày dùng</th>
+                        <th width="15%">Mức Khấu Hao</th>
+                        <th width="20%" class="text-right">Tiền hoàn lại</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @{
+                        int stt = 1;
+                    }
+                    @foreach (var item in Model.ChiTietNhapLais)
+                    {
+                        <tr>
+                            <td>@stt</td>
+                            <td class="text-left">
+                                <span class="font-weight-bold">@item.SanPham?.TenSanPham</span><br />
+                                <small class="text-muted">Mã SP: @item.MaSanPham</small>
+                            </td>
+                            <td class="font-weight-bold text-uppercase">@item.SoSerial</td>
+                            <td>@item.SoNgaySuDung ngày</td>
+                            <td class="text-danger font-weight-bold">- @item.PhanTramKhauHao%</td>
+                            <td class="text-right font-weight-bold text-success">@item.SoTienHoanTra.ToString("N0") đ</td>
+                        </tr>
+                        stt++;
+                    }
+                </tbody>
+            </table>
+
+            <div class="row text-dark mb-4">
+                <div class="col-6">
+                    <p class="font-italic text-muted small" style="line-height: 1.5;">
+                        * Hàng hóa đã được kỹ thuật kiểm tra vật lý & dán tem nhập lại kho.<br />
+                        * Khoản tiền hoàn lại sẽ được chi trả cho khách hàng (Tiền mặt / Chuyển khoản) theo quy định đổi trả của HACOM.
+                    </p>
+                </div>
+                <div class="col-6">
+                    <table class="table table-sm table-borderless font-weight-bold text-right">
+                        <tr class="border-top border-dark h5 pt-3 mt-3">
+                            <td class="pt-3">TỔNG HOÀN TRẢ:</td>
+                            <td class="pt-3 font-weight-bold text-danger h3">@Model.TongTienHoanTra.ToString("N0") đ</td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+
+            <div class="row text-center text-dark mt-5 pt-3 signature-area">
+                <div class="col-3">
+                    <p class="font-weight-bold mb-0">KHÁCH HÀNG</p>
+                    <p class="font-italic small mb-5">(Ký, ghi rõ họ tên)</p>
+                    <br><br><br>
+                    <p class="mb-0 font-weight-bold">@Model.TenKhachHang</p>
+                </div>
+                <div class="col-3">
+                    <p class="font-weight-bold mb-0">NGƯỜI LẬP PHIẾU</p>
+                    <p class="font-italic small mb-5">(Ký, ghi rõ họ tên)</p>
+                    <br><br><br>
+                    <p class="mb-0 font-weight-bold">@Model.NhanVien?.TenNhanVien</p>
+                </div>
+                <div class="col-3">
+                    <p class="font-weight-bold mb-0">THỦ KHO</p>
+                    <p class="font-italic small mb-5">(Ký xác nhận nhập)</p>
+                    <br><br><br>
+                    <p class="mb-0">...................................</p>
+                </div>
+                <div class="col-3">
+                    <p class="font-weight-bold mb-0">KẾ TOÁN CHI</p>
+                    <p class="font-italic small mb-5">(Ký, đóng dấu)</p>
+                    <br><br><br>
+                    <p class="mb-0">...................................</p>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<style>
+    /* CSS dành riêng cho bản in A4 */
+    .print-area {
+        font-family: 'Times New Roman', Times, serif;
+        color: #000 !important;
+        font-size: 15px;
+    }
+
+    .table-invoice th, .table-invoice td {
+        border-color: #333 !important;
+    }
+
+    @@media print {
+        body * {
+            visibility: hidden;
+        }
+
+        .print-area, .print-area * {
+            visibility: visible;
+        }
+        /* Đẩy toàn bộ trang in lên sát lề, xóa background */
+        .print-area {
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 100%;
+            margin: 0;
+            padding: 20mm 15mm !important;
+            background-color: white !important;
+        }
+
+        .no-print {
+            display: none !important;
+        }
+        /* Tối ưu hóa màu máy in */
+        .bg-light {
+            background-color: #f2f2f2 !important;
+            -webkit-print-color-adjust: exact;
+        }
+
+        .text-danger {
+            color: #000 !important;
+        }
+        /* Khi in ra đen trắng, màu đỏ thường bị mờ, nên có thể để nguyên hoặc set đen */
+
+        tr {
+            page-break-inside: avoid;
+        }
+
+        .signature-area {
+            page-break-inside: avoid;
+        }
+
+        @@page {
+            size: A4 portrait;
+            margin: 0;
+        }
+    }
+</style>

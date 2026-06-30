@@ -1,0 +1,464 @@
+﻿@model HacomShop.Web.Models.SanPham
+@using System.Security.Claims
+@using HacomShop.Web.Common
+@inject HacomShop.Web.Data.HacomDbContext _context
+@{
+    ViewData["Title"] = "Quản lý chi tiết sản phẩm";
+    // Lấy Id user hiện tại và kiểm tra quyền Bán Hàng / Admin
+    var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+    bool quyenBanHang = Authorizer.HasPermission(_context, userId, "BanHang");
+    bool quyenAdmin = Authorizer.HasPermission(_context, userId, "Admin");
+
+    // Biến cờ: Chỉ hiện nút thao tác đánh giá nếu là BanHang hoặc Admin
+    bool canManageReview = quyenBanHang || quyenAdmin;
+}
+
+<div class="container-fluid mt-4 mb-5">
+    <div class="card shadow mb-4 border-0">
+        <div class="card-header py-3 bg-white d-flex justify-content-between align-items-center border-bottom border-info">
+            <h5 class="m-0 font-weight-bold text-info text-uppercase">
+                <i class="fas fa-cog mr-2"></i> QUẢN LÝ CHI TIẾT: @Model.TenSanPham
+            </h5>
+            <a asp-action="Index" class="btn btn-secondary btn-sm shadow-sm font-weight-bold">
+                <i class="fas fa-arrow-left mr-1"></i> Quay lại danh sách
+            </a>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-3">
+            <div class="nav flex-column nav-pills shadow-sm bg-white rounded p-2" id="v-pills-tab" role="tablist" aria-orientation="vertical">
+                <a class="nav-link active py-3" id="tab-images" data-toggle="pill" href="#content-images" role="tab">
+                    <i class="fas fa-images mr-2"></i> Album ảnh phụ
+                </a>
+                <a class="nav-link py-3" id="tab-specs" data-toggle="pill" href="#content-specs" role="tab">
+                    <i class="fas fa-list-ul mr-2"></i> Thông số kỹ thuật
+                </a>
+                <a class="nav-link py-3" id="tab-desc" data-toggle="pill" href="#content-desc" role="tab">
+                    <i class="fas fa-file-alt mr-2"></i> Bài viết mô tả (SEO)
+                </a>
+                <a class="nav-link py-3" id="tab-reviews" data-toggle="pill" href="#content-reviews" role="tab">
+                    <i class="fas fa-star mr-2"></i> Quản lý đánh giá
+                </a>
+            </div>
+
+            <div class="mt-4 px-2">
+                <a asp-action="Index" class="btn btn-primary btn-block font-weight-bold shadow">
+                    <i class="fas fa-check-circle mr-2"></i> HOÀN TẤT QUẢN LÝ
+                </a>
+            </div>
+        </div>
+
+        <div class="col-md-9">
+            <div class="tab-content shadow-sm bg-white rounded p-4" id="v-pills-tabContent">
+
+                <div class="tab-pane fade show active" id="content-images" role="tabpanel">
+                    <h5 class="font-weight-bold border-bottom pb-2 mb-3 text-primary text-uppercase">ALBUM ẢNH CHI TIẾT</h5>
+                    <form id="formUploadImages" enctype="multipart/form-data" class="mb-4">
+                        <input type="hidden" name="maSp" value="@Model.MaSanPham" />
+                        <div class="input-group">
+                            <div class="custom-file">
+                                <input type="file" name="files" multiple class="custom-file-input" id="inputGroupFile" accept="image/*">
+                                <label class="custom-file-label" for="inputGroupFile">Chọn nhiều ảnh...</label>
+                            </div>
+                            <div class="input-group-append">
+                                <button class="btn btn-primary font-weight-bold" type="button" onclick="uploadImages()">
+                                    <i class="fas fa-upload mr-1"></i> Tải lên & Lưu
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="imageList" class="row">
+                        @foreach (var img in Model.AnhSanPhams)
+                        {
+                            <div class="col-md-3 mb-4 text-center position-relative thumb-container" id="img-block-@img.Id">
+                                <div class="img-wrapper border rounded p-1">
+                                    <img src="~/images/sanpham/@img.DuongDan" class="img-fluid" style="height: 140px; width: 100%; object-fit: contain;">
+                                    <button class="btn btn-danger btn-sm position-absolute shadow-sm" style="top: -5px; right: 5px; border-radius: 50%; width: 25px; height: 25px; padding: 0;" onclick="deleteImage(@img.Id)" title="Xóa ảnh">
+                                        <i class="fas fa-times"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+
+                <div class="tab-pane fade" id="content-specs" role="tabpanel">
+                    <h5 class="font-weight-bold border-bottom pb-2 mb-3 text-primary text-uppercase">BẢNG THÔNG SỐ CẤU HÌNH</h5>
+                    <div class="row mb-3 bg-light p-3 rounded mx-0 border">
+                        <div class="col-md-4">
+                            <label class="small font-weight-bold">Tên thông số:</label>
+                            <input type="text" id="specName" class="form-control" placeholder="VD: CPU, RAM, VGA...">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="small font-weight-bold">Giá trị:</label>
+                            <input type="text" id="specValue" class="form-control" placeholder="VD: Core i7 13700H">
+                        </div>
+                        <div class="col-md-2 d-flex align-items-end">
+                            <button class="btn btn-success w-100 font-weight-bold" onclick="addSpec()">
+                                <i class="fas fa-plus mr-1"></i> LƯU
+                            </button>
+                        </div>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-hover" id="specTable">
+                            <thead class="bg-primary text-white">
+                                <tr>
+                                    <th>Tên thông số</th>
+                                    <th>Nội dung chi tiết</th>
+                                    <th width="80" class="text-center">Xóa</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var spec in Model.ThongSoKyThuats)
+                                {
+                                    <tr id="spec-row-@spec.Id">
+                                        <td class="font-weight-bold text-dark">@spec.TenThongSo</td>
+                                        <td>@spec.GiaTri</td>
+                                        <td class="text-center">
+                                            <button class="btn btn-outline-danger btn-sm border-0" onclick="deleteSpec(@spec.Id)">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="tab-pane fade" id="content-desc" role="tabpanel">
+                    <h5 class="font-weight-bold border-bottom pb-2 mb-3 text-primary text-uppercase">BÀI VIẾT GIỚI THIỆU SẢN PHẨM</h5>
+                    <div class="alert alert-info small border-0 shadow-sm">
+                        <i class="fas fa-lightbulb mr-2"></i> <strong>Mẹo SEO:</strong> Hãy sử dụng các thẻ tiêu đề (H2, H3) và chèn ảnh để bài viết chất lượng hơn.
+                    </div>
+                    <textarea id="MoTaSanPham" name="MoTaSanPham">@Model.MoTaSanPham</textarea>
+
+                    <div class="text-right mt-3">
+                        <button class="btn btn-primary px-5 font-weight-bold shadow-lg btn-lg" onclick="saveDescription()">
+                            <i class="fas fa-save mr-2"></i> LƯU BÀI VIẾT MÔ TẢ
+                        </button>
+                    </div>
+                </div>
+
+                <div class="tab-pane fade" id="content-reviews" role="tabpanel">
+                    <h5 class="font-weight-bold border-bottom pb-2 mb-3 text-primary text-uppercase">ĐÁNH GIÁ TỪ KHÁCH HÀNG</h5>
+                    <div class="table-responsive">
+                        <table class="table table-striped border align-middle">
+                            <thead class="bg-light">
+                                <tr>
+                                    <th>Khách hàng</th>
+                                    <th width="100">Sao</th>
+                                    <th width="30%">Khách đánh giá</th>
+                                    <th width="30%">Shop phản hồi</th>
+                                    @if (canManageReview)
+                                    {
+                                        <th width="100" class="text-center">Thao tác</th>
+                                    }
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @if (Model.DanhGias != null && Model.DanhGias.Any())
+                                {
+                                    @foreach (var review in Model.DanhGias.OrderByDescending(x => x.NgayDanhGia))
+                                    {
+                                        <tr id="review-@review.Id">
+                                            <td>
+                                                <span class="font-weight-bold text-dark d-block">@review.HoTen</span>
+                                                <small class="text-muted">@review.NgayDanhGia.ToString("dd/MM/yyyy")</small>
+                                            </td>
+                                            <td class="text-warning">
+                                                @for (int i = 0; i < review.Sao; i++)
+                                                {
+                                                    <i class="fas fa-star"></i>
+                                                }
+                                            </td>
+                                            <td><small>@review.NoiDung</small></td>
+
+                                            <td id="reply-text-@review.Id">
+                                                @if (!string.IsNullOrEmpty(review.PhanHoiCuaShop))
+                                                {
+                                                    <small class="text-info font-weight-bold d-block"><i class="fas fa-reply mr-1"></i>Đã trả lời:</small>
+                                                    <small class="text-dark">@review.PhanHoiCuaShop</small>
+                                                }
+                                                else
+                                                {
+                                                    <span class="badge badge-secondary">Chưa trả lời</span>
+                                                }
+                                            </td>
+
+                                            <!-- Đã bọc kiểm tra quyền cho cột Thao tác -->
+                                            @if (canManageReview)
+                                            {
+                                                <td class="text-center">
+                                                    <button class="btn btn-link text-info p-0 mr-2 btn-reply"
+                                                            data-id="@review.Id"
+                                                            data-noidung="@review.NoiDung"
+                                                            data-phanhoi="@review.PhanHoiCuaShop"
+                                                            data-toggle="modal" data-target="#modalReplyReview" title="Trả lời">
+                                                        <i class="fas fa-reply-all"></i>
+                                                    </button>
+
+                                                    <button class="btn btn-link text-danger p-0" onclick="deleteReview(@review.Id)" title="Xóa">
+                                                        <i class="fas fa-trash"></i>
+                                                    </button>
+                                                </td>
+                                            }
+                                        </tr>
+                                    }
+                                }
+                                else
+                                {
+                                    <tr>
+                                        <!-- Đã xử lý colspan động để bảng không bị lệch -->
+                                        <td colspan="@(canManageReview ? 5 : 4)" class="text-center text-muted py-3">Chưa có đánh giá nào cho sản phẩm này.</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="modalReplyReview" tabindex="-1" role="dialog">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content shadow-lg border-0">
+            <div class="modal-header bg-info text-white">
+                <h5 class="modal-title font-weight-bold"><i class="fas fa-reply mr-2"></i> PHẢN HỒI ĐÁNH GIÁ</h5>
+                <button type="button" class="close text-white" data-dismiss="modal">&times;</button>
+            </div>
+            <div class="modal-body p-4">
+                <input type="hidden" id="reply_Id" />
+                <div class="form-group mb-3">
+                    <label class="font-weight-bold text-muted small">Khách hàng viết:</label>
+                    <textarea id="reply_CustomerContent" class="form-control bg-light" rows="2" readonly></textarea>
+                </div>
+                <div class="form-group mb-0">
+                    <label class="font-weight-bold text-info small">Câu trả lời của Shop: <span class="text-danger">*</span></label>
+                    <textarea id="reply_ShopContent" class="form-control" rows="4" placeholder="Nhập phản hồi..."></textarea>
+                </div>
+            </div>
+            <div class="modal-footer bg-light">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">Hủy</button>
+                <button type="button" class="btn btn-info font-weight-bold" onclick="submitReply()"><i class="fas fa-paper-plane mr-1"></i> GỬI PHẢN HỒI</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @Html.AntiForgeryToken()
+
+    <script src="https://cdn.ckeditor.com/4.22.1/full/ckeditor.js"></script>
+    <script>
+        var token = $('input[name="__RequestVerificationToken"]').val();
+
+        CKEDITOR.replace('MoTaSanPham', {
+        height: 500,
+        allowedContent: true
+        });
+
+        function saveDescription() {
+        var content = CKEDITOR.instances['MoTaSanPham'].getData();
+        var maSp = '@Model.MaSanPham';
+
+        $.ajax({
+        url: '/Admin/SanPham/UpdateDescription',
+        type: 'POST',
+        data: {
+        id: maSp,
+        description: content,
+        __RequestVerificationToken: token
+        },
+        success: function (res) {
+        if (res.success) {
+        Swal.fire({
+        icon: 'success', title: 'Đã lưu thành công!',
+        timer: 1500, showConfirmButton: false, toast: true, position: 'top-end'
+        });
+        } else {
+        Swal.fire({ icon: 'error', title: 'Lỗi', text: res.message });
+        }
+        }
+        });
+        }
+
+        function uploadImages() {
+        var formData = new FormData($('#formUploadImages')[0]);
+        formData.append('__RequestVerificationToken', token);
+
+        $.ajax({
+        url: '/Admin/AnhSanPham/UploadImages',
+        type: 'POST',
+        data: formData,
+        contentType: false,
+        processData: false,
+        success: function (res) {
+        if(res.success) {
+        location.reload();
+        } else {
+        alert("Lỗi tải ảnh: " + res.message);
+        }
+        },
+        error: function (xhr) {
+        alert("Lỗi hệ thống (" + xhr.status + "): Không thể tải ảnh lên.");
+        }
+        });
+        }
+
+        function deleteImage(id) {
+        if (confirm("Xác nhận xóa hình ảnh này?")) {
+        $.ajax({
+        url: '/Admin/AnhSanPham/DeleteImage',
+        type: 'POST',
+        data: { id: id, __RequestVerificationToken: token },
+        success: function (res) {
+        if (res.success) {
+        $('#img-block-' + id).fadeOut(300, function() { $(this).remove(); });
+        } else {
+        alert("Có lỗi xảy ra: " + res.message);
+        }
+        }
+        });
+        }
+        }
+
+        function addSpec() {
+        var ten = $('#specName').val();
+        var giatri = $('#specValue').val();
+        if(!ten || !giatri) {
+        Swal.fire({ icon: 'error', title: 'Thiếu thông tin', text: 'Vui lòng nhập cả Tên và Giá trị!' });
+        return;
+        }
+
+        $.ajax({
+        url: '/Admin/ThongSoKyThuat/AddSpec',
+        type: 'POST',
+        data: {
+        maSp: '@Model.MaSanPham',
+        ten: ten,
+        giaTri: giatri,
+        __RequestVerificationToken: token
+        },
+        success: function (res) {
+        if(res.success) {
+        var row = `<tr id="spec-row-${res.id}">
+        <td class="font-weight-bold text-dark">${ten}</td>
+        <td>${giatri}</td>
+        <td class="text-center"><button class="btn btn-outline-danger btn-sm border-0" onclick="deleteSpec(${res.id})"><i class="fas fa-trash"></i></button></td>
+        </tr>`;
+        $('#specTable tbody').append(row);
+        $('#specName, #specValue').val('');
+        const Toast = Swal.mixin({ toast: true, position: 'top-end', showConfirmButton: false, timer: 1500 });
+        Toast.fire({ icon: 'success', title: 'Đã thêm thông số' });
+        } else {
+        Swal.fire({ icon: 'error', title: 'Không thể lưu', text: res.message });
+        }
+        },
+        error: function (xhr) {
+        alert("Lỗi kết nối Server (" + xhr.status + ").");
+        }
+        });
+        }
+
+        function deleteSpec(id) {
+        if(confirm("Bạn có chắc muốn xóa dòng thông số này?")) {
+        $.ajax({
+        url: '/Admin/ThongSoKyThuat/DeleteSpec',
+        type: 'POST',
+        data: { id: id, __RequestVerificationToken: token },
+        success: function(res) {
+        if(res.success) {
+        $('#spec-row-' + id).fadeOut(300, function() { $(this).remove(); });
+        }
+        }
+        });
+        }
+        }
+
+        function deleteReview(id) {
+        if(confirm("Xóa vĩnh viễn đánh giá này của khách hàng?")) {
+        $.ajax({
+        url: '/Admin/DanhGiaSanPham/DeleteReview',
+        type: 'POST',
+        data: { id: id, __RequestVerificationToken: token },
+        success: function(res) {
+        if(res.success) {
+        $('#review-' + id).fadeOut(300, function() { $(this).remove(); });
+        }
+        }
+        });
+        }
+        }
+
+        // ==========================================
+        // CÁC HÀM XỬ LÝ TRẢ LỜI ĐÁNH GIÁ (MỚI)
+        // ==========================================
+
+        // Bắt sự kiện khi click vào nút Trả Lời để đẩy dữ liệu lên Modal
+        $(document).on('click', '.btn-reply', function () {
+        var id = $(this).data('id');
+        var noiDung = $(this).data('noidung');
+        var phanHoi = $(this).data('phanhoi');
+
+        $('#reply_Id').val(id);
+        $('#reply_CustomerContent').val(noiDung);
+        $('#reply_ShopContent').val(phanHoi);
+        });
+
+        // Hàm gửi dữ liệu phản hồi bằng AJAX
+        function submitReply() {
+        var id = $('#reply_Id').val();
+        var phanHoi = $('#reply_ShopContent').val();
+
+        if (!phanHoi.trim()) {
+        Swal.fire({ icon: 'warning', title: 'Thiếu thông tin', text: 'Vui lòng nhập nội dung trả lời!' });
+        return;
+        }
+
+        $.ajax({
+        url: '/Admin/DanhGiaSanPham/ReplyReview',
+        type: 'POST',
+        data: {
+        id: id,
+        phanHoi: phanHoi,
+        __RequestVerificationToken: token
+        },
+        success: function (res) {
+        if (res.success) {
+        // Cập nhật lại giao diện ngay lập tức mà không cần F5
+        var htmlReply = `<small class="text-info font-weight-bold d-block"><i class="fas fa-reply mr-1"></i>Đã trả lời:</small>
+        <small class="text-dark">${phanHoi}</small>`;
+        $('#reply-text-' + id).html(htmlReply);
+
+        // Cập nhật lại data-phanhoi cho nút bấm hiện tại
+        $(`.btn-reply[data-id='${id}']`).data('phanhoi', phanHoi);
+
+        $('#modalReplyReview').modal('hide');
+
+        const Toast = Swal.mixin({ toast: true, position: 'top-end', showConfirmButton: false, timer: 1500 });
+        Toast.fire({ icon: 'success', title: 'Đã gửi phản hồi thành công!' });
+        } else {
+        Swal.fire({ icon: 'error', title: 'Lỗi', text: res.message });
+        }
+        },
+        error: function (xhr) {
+        // ĐÃ BỔ SUNG: Hiển thị rõ mã lỗi Server để dễ dàng debug
+        Swal.fire({
+        icon: 'error',
+        title: 'Lỗi máy chủ',
+        text: 'Mã lỗi: ' + xhr.status + '. Vui lòng nhấn F12 chuyển sang tab Network để xem chi tiết!'
+        });
+        }
+        });
+        }
+
+        $(".custom-file-input").on("change", function () {
+        var fileName = $(this).val().split("\\").pop();
+        $(this).siblings(".custom-file-label").addClass("selected").html(fileName);
+        });
+    </script>
+}

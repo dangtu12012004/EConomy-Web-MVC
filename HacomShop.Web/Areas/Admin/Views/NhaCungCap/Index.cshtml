@@ -1,0 +1,256 @@
+﻿@model IEnumerable<HacomShop.Web.Models.NhaCungCap>
+@{
+    ViewData["Title"] = "Quản lý Nhà Cung Cấp";
+    // Lấy lại dữ liệu nhập dở (nếu có) từ Controller truyền sang
+    var createModel = ViewBag.FailedModel as HacomShop.Web.Models.NhaCungCap;
+}
+
+<div class="container-fluid mt-4 mb-5">
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show shadow-sm" role="alert">
+            <i class="fas fa-check-circle me-2"></i> @TempData["SuccessMessage"]
+            <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                <span aria-hidden="true">&times;</span>
+            </button>
+        </div>
+    }
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show shadow-sm" role="alert">
+            <i class="fas fa-exclamation-triangle me-2"></i> @TempData["ErrorMessage"]
+            <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                <span aria-hidden="true">&times;</span>
+            </button>
+        </div>
+    }
+
+    <div class="card shadow mb-4 border-0">
+        <div class="card-header py-3 d-flex justify-content-between align-items-center bg-white border-bottom border-primary">
+            <h5 class="m-0 font-weight-bold text-primary"><i class="fas fa-handshake me-2"></i> DANH SÁCH ĐỐI TÁC / NHÀ CUNG CẤP</h5>
+            <div>
+                <button type="button" class="btn btn-success font-weight-bold shadow-sm" data-toggle="modal" data-target="#modalCreate">
+                    <i class="fas fa-plus"></i> Thêm mới
+                </button>
+                <a href="javascript:history.back()" class="btn btn-secondary shadow-sm">
+                    <i class="fas fa-arrow-left"></i> Quay lại
+                </a>
+            </div>
+        </div>
+        
+        <div class="card-body p-0">
+            <div class="px-3 py-3 border-bottom bg-light">
+                <form asp-action="Index" method="get" class="m-0 d-flex">
+                    <input type="text" name="searchString" value="@ViewBag.CurrentSearchString" class="form-control border-primary shadow-sm w-25 mr-2" placeholder="Tìm theo mã, tên hoặc SĐT..." />
+                    <button class="btn btn-primary font-weight-bold shadow-sm mr-2" type="submit"><i class="fas fa-search"></i> Tìm</button>
+                    <a asp-action="Index" class="btn btn-outline-secondary shadow-sm"><i class="fas fa-undo"></i></a>
+                </form>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-hover table-striped align-middle mb-0">
+                    <thead class="bg-light text-center">
+                        <tr>
+                            <th width="15%">Mã NCC</th>
+                            <th width="30%" class="text-left">Tên Nhà Cung Cấp</th>
+                            <th width="15%">Số điện thoại</th>
+                            <th width="25%">Địa chỉ</th>
+                            <th width="15%">Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model != null && Model.Any())
+                        {
+                            foreach (var item in Model)
+                            {
+                                <tr>
+                                    <td class="text-center font-weight-bold text-secondary">@item.MaNhaCungCap</td>
+                                    <td class="font-weight-bold text-primary text-left">@item.TenNhaCungCap</td>
+                                    <td class="text-center">@item.SoDienThoai</td>
+                                    <td>@item.DiaChi</td>
+                                    <td class="text-center">
+                                        <div class="d-flex justify-content-center">
+                                            <button type="button" class="btn btn-warning btn-sm shadow-sm mr-2 font-weight-bold text-dark btn-edit"
+                                                    data-id="@item.MaNhaCungCap"
+                                                    data-name="@item.TenNhaCungCap"
+                                                    data-phone="@item.SoDienThoai"
+                                                    data-address="@item.DiaChi"
+                                                    data-toggle="modal" data-target="#modalEdit">
+                                                <i class="fas fa-edit mr-1"></i> Sửa
+                                            </button>
+                                            
+                                            <form asp-action="Delete" asp-route-id="@item.MaNhaCungCap" method="post" onsubmit="return confirm('Bạn có chắc chắn muốn xóa đối tác này?');">
+                                                <button type="submit" class="btn btn-danger btn-sm shadow-sm font-weight-bold"><i class="fas fa-trash-alt mr-1"></i> Xóa</button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="5" class="text-center py-4 text-muted">
+                                    <i>Không có dữ liệu nhà cung cấp.</i>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            @if (ViewBag.TotalPages != null && ViewBag.TotalPages > 1)
+            {
+                <nav aria-label="Page navigation" class="mt-4 pb-3 d-flex justify-content-center">
+                    <ul class="pagination mb-0 shadow-sm">
+                        
+                        <li class="page-item @(ViewBag.CurrentPage == 1 ? "disabled" : "")">
+                            <a class="page-link" asp-action="Index"
+                                   asp-route-page="@(ViewBag.CurrentPage - 1)"
+                                   asp-route-searchString="@ViewBag.CurrentSearchString">
+                                <i class="fas fa-chevron-left"></i> Trước
+                            </a>
+                        </li>
+
+                        @for (int i = 1; i <= ViewBag.TotalPages; i++)
+                        {
+                            <li class="page-item @(ViewBag.CurrentPage == i ? "active" : "")">
+                                <a class="page-link" asp-action="Index"
+                                   asp-route-page="@i"
+                                   asp-route-searchString="@ViewBag.CurrentSearchString">@i</a>
+                            </li>
+                        }
+
+                        <li class="page-item @(ViewBag.CurrentPage == ViewBag.TotalPages ? "disabled" : "")">
+                            <a class="page-link" asp-action="Index"
+                                   asp-route-page="@(ViewBag.CurrentPage + 1)"
+                                   asp-route-searchString="@ViewBag.CurrentSearchString">
+                                Sau <i class="fas fa-chevron-right"></i>
+                            </a>
+                        </li>
+                        
+                    </ul>
+                </nav>
+            }
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="modalCreate" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content shadow-lg border-0">
+            <div class="modal-header bg-success text-white">
+                <h5 class="modal-title font-weight-bold"><i class="fas fa-plus-circle mr-2"></i> THÊM NHÀ CUNG CẤP</h5>
+                <button type="button" class="close text-white" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <form asp-action="Create" method="post">
+                <div class="modal-body p-4">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group mb-3">
+                                <label class="font-weight-bold mb-1">Mã NCC <span class="text-danger">*</span></label>
+                                <input name="MaNhaCungCap" value="@createModel?.MaNhaCungCap" class="form-control" required placeholder="VD: NCC001, ASUS..." />
+                                
+                                @if (ViewBag.DuplicateError != null)
+                                {
+                                    <span class="text-danger small font-weight-bold mt-1 d-block">
+                                        <i class="fas fa-exclamation-circle"></i> @ViewBag.DuplicateError
+                                    </span>
+                                }
+                            </div>
+                            <div class="form-group mb-3">
+                                <label class="font-weight-bold mb-1">Tên Nhà cung cấp <span class="text-danger">*</span></label>
+                                <input name="TenNhaCungCap" value="@createModel?.TenNhaCungCap" class="form-control" required placeholder="Nhập tên đối tác..." />
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group mb-3">
+                                <label class="font-weight-bold mb-1">Số điện thoại</label>
+                                <input name="SoDienThoai" value="@createModel?.SoDienThoai" class="form-control" placeholder="Hotline..." />
+                            </div>
+                            <div class="form-group mb-3">
+                                <label class="font-weight-bold mb-1">Địa chỉ</label>
+                                <input name="DiaChi" value="@createModel?.DiaChi" class="form-control" placeholder="Trụ sở chính..." />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer bg-light">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn btn-success font-weight-bold"><i class="fas fa-save mr-1"></i> LƯU</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="modalEdit" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content shadow-lg border-0">
+            <div class="modal-header bg-warning">
+                <h5 class="modal-title font-weight-bold text-dark"><i class="fas fa-edit mr-2"></i> CHỈNH SỬA NHÀ CUNG CẤP</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <form asp-action="Edit" method="post">
+                <div class="modal-body p-4">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group mb-3">
+                                <label class="font-weight-bold mb-1">Mã NCC</label>
+                                <input type="text" id="edit_Id" name="MaNhaCungCap" class="form-control bg-light" readonly />
+                            </div>
+                            <div class="form-group mb-3">
+                                <label class="font-weight-bold mb-1">Tên Nhà cung cấp <span class="text-danger">*</span></label>
+                                <input type="text" id="edit_Ten" name="TenNhaCungCap" class="form-control" required />
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group mb-3">
+                                <label class="font-weight-bold mb-1">Số điện thoại</label>
+                                <input type="text" id="edit_Phone" name="SoDienThoai" class="form-control" />
+                            </div>
+                            <div class="form-group mb-3">
+                                <label class="font-weight-bold mb-1">Địa chỉ</label>
+                                <input type="text" id="edit_Address" name="DiaChi" class="form-control" />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer bg-light">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn btn-warning font-weight-bold text-dark"><i class="fas fa-save mr-1"></i> CẬP NHẬT</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        var editButtons = document.querySelectorAll('.btn-edit');
+        
+        editButtons.forEach(function (button) {
+            button.addEventListener('click', function () {
+                document.getElementById('edit_Id').value = this.getAttribute('data-id');
+                document.getElementById('edit_Ten').value = this.getAttribute('data-name');
+                document.getElementById('edit_Phone').value = this.getAttribute('data-phone');
+                document.getElementById('edit_Address').value = this.getAttribute('data-address');
+            });
+        });
+    });
+</script>
+
+@section Scripts {
+    @if (ViewBag.FailedModel != null || ViewBag.DuplicateError != null)
+    {
+        <script>
+            $(document).ready(function () {
+                $('#modalCreate').modal('show');
+            });
+        </script>
+    }
+}

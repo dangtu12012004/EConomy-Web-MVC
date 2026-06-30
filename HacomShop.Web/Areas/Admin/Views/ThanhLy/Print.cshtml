@@ -1,0 +1,190 @@
+﻿@model HacomShop.Web.Models.PhieuThanhLy
+@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <title>In Phiếu Thanh Lý - @Model.MaPhieuThanhLy</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css">
+    <style>
+            body {
+                font-family: "Times New Roman", Times, serif;
+                font-size: 15px;
+                color: #000;
+                background: #fff;
+                line-height: 1.5;
+            }
+
+            .print-container {
+                width: 100%;
+                max-width: 900px;
+                margin: 0 auto;
+                padding: 20px;
+            }
+
+            .table-bordered th, .table-bordered td {
+                border: 1px solid #000 !important;
+                padding: 6px;
+                vertical-align: middle;
+            }
+
+            .table th {
+                background-color: #e9ecef !important;
+                -webkit-print-color-adjust: exact;
+                text-align: center;
+                font-weight: bold;
+            }
+
+            .header-title {
+                font-size: 24px;
+                font-weight: bold;
+                margin-top: 15px;
+                letter-spacing: 1px;
+            }
+
+            .signature-box {
+                margin-top: 50px;
+                page-break-inside: avoid;
+            }
+
+            .italic-text {
+                font-style: italic;
+                color: #555;
+            }
+
+            .info-block {
+                background-color: #f8f9fa !important;
+                border: 1px dashed #000;
+                padding: 15px;
+                margin-bottom: 20px;
+                -webkit-print-color-adjust: exact;
+            }
+
+            @@media print {
+                .no-print {
+                    display: none !important;
+                }
+
+                body {
+                    -webkit-print-color-adjust: exact;
+                    print-color-adjust: exact;
+                }
+
+                @@page {
+                    size: A4 portrait;
+                    margin: 15mm;
+                }
+            }
+    </style>
+</head>
+<body onload="window.print()">
+    <div class="print-container">
+
+        <div class="text-right mb-3 no-print">
+            <button onclick="window.print()" class="btn btn-danger shadow-sm font-weight-bold px-4">🖨️ In Phiếu</button>
+            <button onclick="window.close()" class="btn btn-secondary shadow-sm px-4">Đóng</button>
+        </div>
+
+        <div class="row">
+            <div class="col-7">
+                <h5 class="font-weight-bold text-uppercase mb-1">CÔNG TY CỔ PHẦN ĐẦU TƯ CÔNG NGHỆ HACOM</h5>
+                <p class="mb-0"><strong>Trụ sở:</strong> 131 Lê Thanh Nghị, Hai Bà Trưng, Hà Nội</p>
+                <p class="mb-0"><strong>Điện thoại:</strong> 1900 1903 - <strong>Website:</strong> hacom.vn</p>
+            </div>
+            <div class="col-5 text-right">
+                <p class="mb-0"><strong>Mã phiếu:</strong> <span class="font-weight-bold" style="font-size: 1.1em;">@Model.MaPhieuThanhLy</span></p>
+                <p class="mb-0"><strong>Ngày lập:</strong> @Model.NgayThanhLy.ToString("dd/MM/yyyy HH:mm")</p>
+            </div>
+        </div>
+
+        <hr style="border-top: 2px solid #000; margin: 15px 0;" />
+
+        <div class="text-center mb-4">
+            <h2 class="header-title text-uppercase">PHIẾU XUẤT THANH LÝ HÀNG HÓA</h2>
+            <p class="mb-0 italic-text">(Liên 1: Lưu tại thủ kho / Liên 2: Giao người mua)</p>
+        </div>
+
+        <div class="info-block">
+            <div class="row">
+                <div class="col-7">
+                    <p class="mb-1"><strong>Người/Đơn vị thu mua:</strong> @(string.IsNullOrEmpty(Model.NguoiMua) ? "......................................................................" : Model.NguoiMua)</p>
+                    <p class="mb-1"><strong>Số điện thoại:</strong> @(string.IsNullOrEmpty(Model.SoDienThoai) ? "................................................................................" : Model.SoDienThoai)</p>
+                    <p class="mb-1"><strong>Địa chỉ:</strong> @(string.IsNullOrEmpty(Model.DiaChi) ? "........................................................................................." : Model.DiaChi)</p>
+                    <p class="mb-0 mt-2 text-danger"><strong>Lý do thanh lý:</strong> @Model.LyDoThanhLy</p>
+                </div>
+                <div class="col-5 pl-4" style="border-left: 1px dashed #666;">
+                    <p class="mb-1"><strong>Nhân viên lập phiếu:</strong> @Model.NhanVien?.TenNhanVien</p>
+                    <p class="mb-0"><strong>Mã số nhân viên:</strong> @Model.NhanVien?.MaNhanVien</p>
+                </div>
+            </div>
+        </div>
+
+        <table class="table table-bordered text-center align-middle mb-4">
+            <thead>
+                <tr>
+                    <th width="5%">STT</th>
+                    <th width="12%">Mã SP</th>
+                    <th width="23%" class="text-left">Tên Hàng Hóa</th>
+                    <th width="5%">SL</th>
+
+                    <th width="25%">Mã Serial Đã Thanh Lý</th>
+                    <th width="15%">Đơn Giá</th>
+                    <th width="15%">Thành Tiền</th>
+                </tr>
+            </thead>
+            <tbody>
+                @{
+                    int stt = 1;
+                }
+                @foreach (var item in Model.ChiTietPhieuThanhLys)
+                {
+                    <tr>
+                        <td>@(stt++)</td>
+                        <td><strong>@item.MaSanPham</strong></td>
+                        <td class="text-left">@item.SanPham?.TenSanPham</td>
+                        <td>@item.SoLuong</td>
+
+                        <td class="text-left">
+                            @if (!string.IsNullOrWhiteSpace(item.DanhSachSerialThanhLy))
+                            {
+                                <span class="font-italic" style="font-size: 0.9em;">@item.DanhSachSerialThanhLy</span>
+                            }
+                        </td>
+                        <td>@item.GiaThanhLy.ToString("N0")</td>
+                        <td class="font-weight-bold">@item.ThanhTien.ToString("N0")</td>
+                    </tr>
+                }
+            </tbody>
+            <tfoot>
+                <tr style="background-color: #f9f9f9 !important;">
+                    <td colspan="6" class="text-right font-weight-bold">TỔNG THU THANH LÝ:</td>
+                    <td class="font-weight-bold text-danger" style="font-size: 1.1em;">@Model.ChiTietPhieuThanhLys.Sum(x => x.ThanhTien).ToString("N0") đ</td>
+                </tr>
+            </tfoot>
+        </table>
+
+        <div class="row text-center signature-box">
+            <div class="col-4">
+                <p class="font-weight-bold mb-0">NGƯỜI LẬP PHIẾU</p>
+                <p class="italic-text mb-4">(Ký, ghi rõ họ tên)</p>
+                <br /><br /><br />
+                <p class="font-weight-bold mb-0">@Model.NhanVien?.TenNhanVien</p>
+            </div>
+            <div class="col-4">
+                <p class="font-weight-bold mb-0">NGƯỜI NHẬN HÀNG</p>
+                <p class="italic-text mb-4">(Ký, ghi rõ họ tên)</p>
+                <br /><br /><br />
+                <p class="font-weight-bold mb-0">@Model.NguoiMua</p>
+            </div>
+            <div class="col-4">
+                <p class="font-weight-bold mb-0">KẾ TOÁN / GIÁM ĐỐC</p>
+                <p class="italic-text mb-4">(Ký, đóng dấu)</p>
+                <br /><br /><br />
+                <p class="font-weight-bold mb-0">.........................................</p>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

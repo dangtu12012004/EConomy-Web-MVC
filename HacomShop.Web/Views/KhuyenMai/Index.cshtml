@@ -1,0 +1,126 @@
+﻿@model IEnumerable<HacomShop.Web.Models.KhuyenMai>
+@{
+    ViewData["Title"] = "Ưu đãi cực hot";
+    var bayGio = DateTime.Now;
+}
+
+<style>
+    .coupon-card {
+        background: #fff;
+        border-radius: 15px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        display: flex;
+        overflow: hidden;
+        margin-bottom: 25px;
+        border-left: 5px dashed #ed1c24;
+        transition: transform 0.3s;
+    }
+    .coupon-card:hover { transform: translateY(-5px); }
+    
+    .coupon-left {
+        background: #fdf2f2;
+        padding: 20px;
+        width: 40%;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        border-right: 2px dashed #ddd;
+        text-align: center;
+    }
+    .coupon-right { padding: 20px; width: 70%; position: relative; }
+    
+    .discount-val { font-size: 28px; font-weight: bold; color: #ed1c24; }
+    .coupon-code {
+        background: #eee;
+        padding: 8px 15px;
+        border-radius: 5px;
+        font-family: 'Courier New', Courier, monospace;
+        font-weight: bold;
+        letter-spacing: 1px;
+        border: 1px dashed #333;
+    }
+    .btn-copy {
+        background: #ed1c24;
+        color: white;
+        border: none;
+        padding: 8px 15px;
+        border-radius: 5px;
+        cursor: pointer;
+    }
+    .btn-copy:hover { background: #333; }
+    .expired { filter: grayscale(1); opacity: 0.7; }
+</style>
+
+<div class="container my-5">
+    <div class="text-center mb-5">
+        <h2 class="font-weight-bold text-uppercase">Mã Giảm Giá Hacom Shop</h2>
+    </div>
+
+    <div class="row">
+        @foreach (var item in Model)
+        {
+            var isExpired = bayGio > item.NgayKetThuc || item.SoLuongDaDung >= item.SoLuongGioiHan;
+            var isPending = bayGio < item.NgayBatDau;
+
+            <div class="col-md-6">
+                <div class="coupon-card @(isExpired ? "expired" : "") shadow-sm">
+                    <div class="coupon-left">
+                        <div class="discount-val">@item.SoTienGiam.ToString("N0") đ</div>
+                        <small class="text-muted">GIẢM TRỰC TIẾP</small>
+                    </div>
+
+                    <div class="coupon-right">
+                        <h5 class="font-weight-bold mb-1">@item.TenChuongTrinh</h5>
+                        <p class="small text-muted mb-2">
+                            <i class="far fa-clock"></i> HSD: @item.NgayKetThuc.ToString("dd/MM/yyyy")
+                        </p>
+                        
+                        @if (isExpired)
+                        {
+                            <span class="badge badge-secondary p-2 mb-2">Đã hết lượt hoặc hết hạn</span>
+                        }
+                        else if (isPending)
+                        {
+                            <span class="badge badge-info p-2 mb-2">Sắp diễn ra (@item.NgayBatDau.ToString("dd/MM"))</span>
+                        }
+                        else
+                        {
+                            <div class="d-flex align-items-center justify-content-between">
+                                <span class="coupon-code" id="code-@item.MaKhuyenMai">@item.MaKhuyenMai</span>
+                                <button class="btn-copy btn-sm font-weight-bold" 
+                                        onclick="copyCode('@item.MaKhuyenMai')">
+                                    SAO CHÉP
+                                </button>
+                            </div>
+                            <div class="progress mt-3" style="height: 5px;">
+                                @{
+                                    var pt = (double)item.SoLuongDaDung / item.SoLuongGioiHan * 100;
+                                }
+                                <div class="progress-bar bg-danger" style="width: @pt%"></div>
+                            </div>
+                            <small class="text-muted mt-1 d-block">Đã dùng @pt.ToString("0")% - Còn lại: @(item.SoLuongGioiHan - item.SoLuongDaDung) mã</small>
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script>
+        function copyCode(code) {
+            navigator.clipboard.writeText(code).then(() => {
+                Swal.fire({
+                    title: 'Đã sao chép!',
+                    text: 'Mã ' + code + ' đã sẵn sàng sử dụng tại trang thanh toán.',
+                    icon: 'success',
+                    timer: 1000,
+                    showConfirmButton: false
+                });
+            });
+        }
+    </script>
+}

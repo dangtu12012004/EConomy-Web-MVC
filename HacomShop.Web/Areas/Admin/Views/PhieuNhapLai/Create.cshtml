@@ -1,0 +1,296 @@
+﻿@model HacomShop.Web.Models.PhieuNhapLai
+@{
+    ViewData["Title"] = "Lập Phiếu Nhập Lại & Hoàn Tiền";
+}
+
+<div class="container-fluid mt-4 mb-5">
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger shadow-sm"><i class="fas fa-exclamation-triangle mr-2"></i> @TempData["ErrorMessage"]</div>
+    }
+
+    <form asp-action="Create" method="post" id="formNhapLai">
+        <div class="row">
+            <div class="col-xl-4 col-lg-5">
+                <div class="card shadow mb-4 border-bottom-danger">
+                    <div class="card-header py-3 bg-light">
+                        <h6 class="m-0 font-weight-bold text-danger"><i class="fas fa-file-invoice-dollar mr-2"></i>THÔNG TIN TRẢ HÀNG</h6>
+                    </div>
+                    <div class="card-body">
+                        <div class="form-group mb-3">
+                            <label class="font-weight-bold">Mã Phiếu</label>
+                            <input type="text" asp-for="MaPhieuNhapLai" class="form-control bg-light font-weight-bold text-danger" value="@ViewBag.MaPhieuTuDong" readonly />
+                        </div>
+                        <div class="form-group mb-3">
+                            <label class="font-weight-bold">Nhân Viên Tiếp Nhận</label>
+                            <div class="input-group">
+                                <div class="input-group-prepend">
+                                    <span class="input-group-text bg-light"><i class="fas fa-user-shield text-success"></i></span>
+                                </div>
+                                <input type="text" class="form-control bg-light font-weight-bold text-primary" value="@ViewBag.TenNhanVien" readonly />
+                            </div>
+                            <small class="text-muted font-italic">Hệ thống tự động ghi nhận tài khoản thao tác.</small>
+                        </div>
+
+                        <hr class="my-4" />
+
+                        <h6 class="font-weight-bold text-primary mb-3">TRA CỨU DỮ LIỆU ĐỔI TRẢ</h6>
+
+                        <div class="form-group mb-3">
+                            <div class="input-group shadow-sm">
+                                <select id="loaiTraCuu" class="form-control bg-light text-primary font-weight-bold" style="max-width: 140px;">
+                                    <option value="SDT">Số Điện Thoại</option>
+                                    <option value="SERIAL">Số Serial</option>
+                                    <option value="MADON">Mã Đơn Hàng</option>
+                                </select>
+                                <input type="text" id="inputTuKhoa" class="form-control border-primary" placeholder="Nhập từ khóa tra cứu..." required />
+                                <div class="input-group-append">
+                                    <button type="button" class="btn btn-primary font-weight-bold" id="btnTraCuu" onclick="traCuuDonHang()">
+                                        Tra Cứu
+                                    </button>
+                                </div>
+                            </div>
+                            <small class="text-muted mt-1" id="msgTraCuu"></small>
+                        </div>
+
+                        <input type="hidden" asp-for="MaDonHang" id="txtMaDonHang" />
+
+                        <div class="form-group mb-3">
+                            <label class="font-weight-bold">Tên Khách Hàng</label>
+                            <input asp-for="TenKhachHang" id="txtTenKhach" class="form-control bg-light" readonly />
+                        </div>
+                        <div class="form-group mb-3">
+                            <label class="font-weight-bold">Số Điện Thoại</label>
+                            <input asp-for="SoDienThoai" id="txtSDT" class="form-control bg-light" readonly />
+                        </div>
+                        <div class="form-group mb-4">
+                            <label class="font-weight-bold">Ghi chú đổi trả</label>
+                            <textarea asp-for="GhiChu" class="form-control" rows="2" placeholder="Tình trạng, lý do trả... (Không bắt buộc)"></textarea>
+                        </div>
+
+                        <div class="bg-light p-3 rounded border text-center mt-4">
+                            <h6 class="font-weight-bold text-muted mb-1">TỔNG TIỀN HOÀN TRẢ KHÁCH</h6>
+                            <h3 class="font-weight-bold text-success m-0" id="lblTongHoanTra">0 đ</h3>
+                            <input type="hidden" asp-for="TongTienHoanTra" id="hfTongTien" value="0" />
+                        </div>
+
+                        <button type="submit" class="btn btn-danger btn-block font-weight-bold mt-4 py-3 shadow-sm" id="btnSubmit" disabled>
+                            <i class="fas fa-save mr-2"></i> LƯU & HOÀN TIỀN
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-xl-8 col-lg-7">
+                <div class="card shadow mb-4">
+                    <div class="card-header py-3 bg-white">
+                        <h6 class="m-0 font-weight-bold text-primary"><i class="fas fa-box-open mr-2"></i>SẢN PHẨM TRONG ĐƠN HÀNG</h6>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-bordered mb-0 align-middle">
+                                <thead class="bg-light text-center text-dark">
+                                    <tr>
+                                        <th width="25%">Sản Phẩm</th>
+                                        <th width="20%">Quét Serial Kiểm Tra</th>
+                                        <th width="10%">Đã Dùng</th>
+                                        <th width="15%">Phí Khấu Trừ</th>
+                                        <th width="20%">Tiền Hoàn Lại</th>
+                                        <th width="10%">Xóa</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tbodySanPham">
+                                    <tr>
+                                        <td colspan="6" class="text-center text-muted py-5">
+                                            Vui lòng nhập Mã Đơn Hàng và bấm Kiểm Tra...
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="p-3 text-muted small">
+                            <i>* Yêu cầu nhân viên <b>quét/nhập đúng Serial</b> trên vỏ hộp sản phẩm để đối chiếu. Nút Lưu sẽ chỉ mở khi Serial khớp với hệ thống. Xóa các sản phẩm khách không trả lại.</i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <script>
+        function traCuuDonHang() {
+            let loai = $('#loaiTraCuu').val();
+            let tuKhoa = $('#inputTuKhoa').val().trim();
+
+            if (!tuKhoa) {
+                alert("Vui lòng nhập từ khóa để tra cứu!");
+                return;
+            }
+
+            $('#btnTraCuu').html('<i class="fas fa-spinner fa-spin"></i>').prop('disabled', true);
+            $('#msgTraCuu').text('Đang truy vết dữ liệu...').removeClass('text-danger text-success').addClass('text-info');
+
+            $.get('/Admin/PhieuNhapLai/TraCuuHangTra', { loaiTraCuu: loai, tuKhoa: tuKhoa }, function (res) {
+                $('#btnTraCuu').html('Tra Cứu').prop('disabled', false);
+
+                if (!res.success) {
+                    $('#msgTraCuu').text(res.message).removeClass('text-info text-success').addClass('text-danger font-weight-bold');
+                    $('#tbodySanPham').html('<tr><td colspan="6" class="text-center text-danger py-4">Lỗi: ' + res.message + '</td></tr>');
+                    $('#txtTenKhach').val('');
+                    $('#txtSDT').val('');
+                    $('#txtMaDonHang').val('');
+                    kiemTraTrangThaiSubmit();
+                    tinhTongPhieu();
+                    return;
+                }
+
+                $('#msgTraCuu').text('Đã tìm thấy các sản phẩm hợp lệ!').removeClass('text-info text-danger').addClass('text-success font-weight-bold');
+                $('#txtTenKhach').val(res.tenKhachHang);
+                $('#txtSDT').val(res.soDienThoai);
+
+                let html = '';
+                res.danhSachSanPham.forEach((item, idx) => {
+                    let serialGoc = item.soSerial ? item.soSerial.toUpperCase() : "";
+
+                    html += `
+                        <tr id="row_${idx}" class="product-row" data-madon="${item.maDonHang}">
+                            <td class="text-left font-weight-bold text-primary">
+                                <input type="hidden" name="ChiTietNhapLais.Index" value="${idx}" />
+
+                                <input type="hidden" name="ChiTietNhapLais[${idx}].MaSanPham" value="${item.maSanPham}" />
+                                <input type="hidden" name="ChiTietNhapLais[${idx}].DonGiaTrenHoaDon" value="${item.donGiaTrenHoaDon}" />
+                                <input type="hidden" name="ChiTietNhapLais[${idx}].NgayMua" value="${item.ngayMua}" />
+                                <input type="hidden" id="expected_${idx}" value="${serialGoc}" />
+
+                                <span class="badge badge-warning text-dark mb-1"><i class="fas fa-shopping-cart"></i> Đơn #${item.maDonHang}</span><br/>
+                                ${item.tenSanPham} <br/>
+                                <small class="text-muted">
+                                Giá mua: ${item.donGiaTrenHoaDon.toLocaleString('vi-VN')} đ <br/>
+                                <span class="text-success"><i class="fas fa-calendar-check mr-1"></i>Ngày nhận: ${item.ngayMuaHienThi}</span>
+                                </small>
+                            </td>
+                            <td>
+                                <div class="input-group input-group-sm mb-1">
+                                    <input type="text" name="ChiTietNhapLais[${idx}].SoSerial" id="scan_${idx}" class="form-control border-primary scan-serial font-weight-bold" placeholder="Quét mã vạch..." oninput="kiemTraSerial(${idx})" autocomplete="off" required />
+                                    <div class="input-group-append">
+                                        <span class="input-group-text" id="icon_${idx}"><i class="fas fa-barcode"></i></span>
+                                    </div>
+                                </div>
+                                <small id="msg_${idx}" class="font-weight-bold text-muted" style="font-size: 11px;">Vui lòng quét Serial</small>
+                            </td>
+                            <td class="text-center">
+                                <input type="hidden" name="ChiTietNhapLais[${idx}].SoNgaySuDung" value="${item.soNgaySuDung}" />
+                                <span class="badge badge-info px-2 py-1">${item.soNgaySuDung} Ngày</span>
+                            </td>
+                            <td class="text-center">
+                                <input type="hidden" name="ChiTietNhapLais[${idx}].PhanTramKhauHao" value="${item.phanTramKhauHao}" />
+                                <span class="text-danger font-weight-bold">-${item.phanTramKhauHao}%</span>
+                            </td>
+                            <td class="text-right">
+                                <input type="hidden" name="ChiTietNhapLais[${idx}].SoTienHoanTra" value="${item.soTienHoanTra}" class="tien-hoan" />
+                                <span class="font-weight-bold text-success" style="font-size: 15px;">${item.soTienHoanTra.toLocaleString('vi-VN')} đ</span>
+                            </td>
+                            <td class="text-center">
+                                <button type="button" class="btn btn-outline-danger btn-sm" onclick="xoaDong(${idx})" title="Không trả SP này">
+                                    <i class="fas fa-times"></i>
+                                </button>
+                            </td>
+                        </tr>
+                    `;
+                });
+
+                $('#tbodySanPham').html(html);
+
+                if(loai === 'SERIAL') {
+                    res.danhSachSanPham.forEach((item, idx) => {
+                        $('#scan_' + idx).val(tuKhoa.toUpperCase());
+                        kiemTraSerial(idx);
+                    });
+                }
+
+                kiemTraTrangThaiSubmit();
+                tinhTongPhieu();
+            });
+        }
+
+        function kiemTraSerial(idx) {
+            let scanned = $('#scan_' + idx).val().trim().toUpperCase();
+            let expected = $('#expected_' + idx).val().trim().toUpperCase();
+
+            if (scanned === '') {
+                $('#icon_' + idx).html('<i class="fas fa-barcode"></i>').removeClass('bg-success bg-danger text-white');
+                $('#msg_' + idx).text('Vui lòng quét Serial').removeClass('text-success text-danger').addClass('text-muted');
+                $('#scan_' + idx).removeClass('is-valid is-invalid');
+            } else if (scanned === expected) {
+                $('#icon_' + idx).html('<i class="fas fa-check"></i>').removeClass('bg-danger').addClass('bg-success text-white');
+                $('#msg_' + idx).text('Khớp Serial hợp lệ!').removeClass('text-muted text-danger').addClass('text-success');
+                $('#scan_' + idx).removeClass('is-invalid').addClass('is-valid');
+            } else {
+                $('#icon_' + idx).html('<i class="fas fa-times"></i>').removeClass('bg-success').addClass('bg-danger text-white');
+                $('#msg_' + idx).text('Sai Serial gốc').removeClass('text-muted text-success').addClass('text-danger');
+                $('#scan_' + idx).removeClass('is-valid').addClass('is-invalid');
+            }
+
+            kiemTraTrangThaiSubmit();
+        }
+
+        // Đã gộp và chỉ giữ 1 bản duy nhất cho hàm này
+        function kiemTraTrangThaiSubmit() {
+            let allValid = true;
+            let hasItems = $('.scan-serial').length > 0;
+            let maDonHangs = new Set();
+
+            $('.scan-serial').each(function() {
+                if (!$(this).hasClass('is-valid')) {
+                    allValid = false;
+                }
+            });
+
+            $('.product-row').each(function() {
+                maDonHangs.add($(this).data('madon'));
+            });
+
+            if (maDonHangs.size > 1) {
+                if ($('#multiOrderWarning').length === 0) {
+                    $('#tbodySanPham').append('<tr id="multiOrderWarning"><td colspan="6" class="text-center bg-warning text-dark font-weight-bold"><i class="fas fa-exclamation-triangle"></i> CẢNH BÁO: Không được trả gộp sản phẩm từ nhiều đơn hàng khác nhau. Vui lòng bấm [X] để tách thành các Phiếu riêng biệt!</td></tr>');
+                }
+                allValid = false;
+                $('#txtMaDonHang').val('');
+            } else if (maDonHangs.size === 1) {
+                $('#multiOrderWarning').remove();
+                $('#txtMaDonHang').val(Array.from(maDonHangs)[0]);
+            } else {
+                $('#multiOrderWarning').remove();
+            }
+
+            if (hasItems && allValid) {
+                $('#btnSubmit').prop('disabled', false);
+            } else {
+                $('#btnSubmit').prop('disabled', true);
+            }
+        }
+
+        // Đã gộp và chỉ giữ 1 bản duy nhất cho hàm này
+        function xoaDong(idx) {
+            $(`#row_${idx}`).remove();
+
+            if ($('#tbodySanPham tr').not('#multiOrderWarning').length === 0) {
+                $('#tbodySanPham').html('<tr><td colspan="6" class="text-center text-muted py-4">Chưa có sản phẩm nào để hoàn trả!</td></tr>');
+            }
+
+            tinhTongPhieu();
+            kiemTraTrangThaiSubmit();
+        }
+
+        function tinhTongPhieu() {
+            let tong = 0;
+            $('.tien-hoan').each(function () {
+                tong += parseFloat($(this).val()) || 0;
+            });
+            $('#lblTongHoanTra').text(tong.toLocaleString('vi-VN') + ' đ');
+            $('#hfTongTien').val(tong);
+        }
+    </script>
+}

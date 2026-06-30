@@ -1,0 +1,158 @@
+﻿@model HacomShop.Web.Models.HoaDonSuaChua
+@{
+    ViewData["Title"] = "In Hóa Đơn Dịch Vụ";
+    Layout = null; // Tắt layout web để in giấy trắng
+}
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <title>Hóa Đơn - @Model.MaHoaDon</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css">
+    <style>
+            body {
+                background-color: #e9ecef;
+                color: #000;
+                font-family: "Times New Roman", Times, serif;
+                font-size: 15px;
+            }
+
+            .print-container {
+                width: 210mm;
+                min-height: 297mm;
+                background: #fff;
+                margin: 20px auto;
+                padding: 20mm;
+                box-shadow: 0 0 10px rgba(0,0,0,0.2);
+            }
+
+            .table-bordered th, .table-bordered td {
+                border: 1px solid #000 !important;
+            }
+
+            .table th {
+                background-color: #f2f2f2 !important;
+                -webkit-print-color-adjust: exact;
+            }
+
+            @@media print {
+                body {
+                    background-color: #fff;
+                    margin: 0;
+                    padding: 0;
+                }
+
+                .print-container {
+                    width: 100%;
+                    margin: 0;
+                    padding: 0;
+                    box-shadow: none;
+                    min-height: auto;
+                }
+
+                .no-print {
+                    display: none !important;
+                }
+            }
+    </style>
+</head>
+<body>
+    <div class="text-center mt-3 mb-2 no-print">
+        <button onclick="window.print()" class="btn btn-success font-weight-bold px-4 py-2 shadow-sm">
+            <i class="fas fa-print mr-2"></i> IN HÓA ĐƠN
+        </button>
+        <a href="/Admin/PhieuSuaChuaDichVu" class="btn btn-secondary ml-2 shadow-sm">Về danh sách</a>
+    </div>
+
+    <div class="print-container">
+        <!-- HEADER CÔNG TY ĐÃ SỬA ĐỊA CHỈ -->
+        <table style="width: 100%; margin-bottom: 25px; border: none;">
+            <tr>
+                <td style="width: 35%; text-align: left; vertical-align: top;">
+                    <img src="~/images/hacom.png" alt="HACOM Logo" style="max-width: 180px; height: auto; margin-bottom: 5px;" />
+                    <p style="font-size: 13px; font-weight: bold; margin: 0; padding-left: 2px;">SINCE 2001</p>
+                </td>
+                <td style="width: 65%; text-align: left; vertical-align: top; line-height: 1.5;">
+                    <h6 style="font-weight: bold; margin: 0 0 5px 0; font-size: 16px;">CÔNG TY CỔ PHẦN ĐẦU TƯ CÔNG NGHỆ HACOM</h6>
+                    <p style="margin: 0;">Đ/c: 131 Lê Thanh Nghị, Hai Bà Trưng, Hà Nội</p>
+                    <p style="margin: 0;">Tel: 1900 1903 - Website: hacom.vn</p>
+                </td>
+            </tr>
+        </table>
+
+        <div style="text-align: center; margin-bottom: 25px;">
+            <h2 style="font-weight: bold; margin-bottom: 5px; color: #d9534f;">HÓA ĐƠN DỊCH VỤ SỬA CHỮA</h2>
+            <p style="margin: 0; font-style: italic;">Ngày @Model.NgayLap.Day tháng @Model.NgayLap.Month năm @Model.NgayLap.Year</p>
+            <p style="margin: 0;">Số HD: <strong>@Model.MaHoaDon</strong> | Mã Phiếu Y/C: <strong>@Model.MaPhieuSuaChua</strong></p>
+        </div>
+
+        <div style="margin-bottom: 20px; line-height: 1.8;">
+            <div style="display: flex; justify-content: space-between;">
+                <div><strong>Khách hàng:</strong> @Model.PhieuSuaChua?.TenKhachHang</div>
+                <div style="width: 250px;"><strong>Số điện thoại:</strong> @Model.PhieuSuaChua?.SoDienThoai</div>
+            </div>
+            <!-- ĐÃ BỔ SUNG SỐ SERIAL -->
+            <div>
+                <strong>Thiết bị sửa chữa:</strong> @Model.PhieuSuaChua?.TenThietBi
+                <span style="font-weight: bold; text-transform: uppercase; margin-left: 10px;">(S/N: @Model.PhieuSuaChua?.Serial)</span>
+            </div>
+            <!-- ĐÃ BỔ SUNG MÀ NHÂN VIÊN -->
+            <div>
+                <strong>Thu ngân:</strong> @Model.NhanVien?.TenNhanVien
+                <span style="font-weight: bold;">(@Model.MaNhanVien)</span>
+            </div>
+        </div>
+
+        <table class="table table-bordered table-sm text-center align-middle" style="font-size: 14px;">
+            <thead>
+                <tr>
+                    <th style="width: 50px;">STT</th>
+                    <th>Nội dung (Linh kiện / Tiền công)</th>
+                    <th style="width: 80px;">Số lượng</th>
+                    <th style="width: 150px;">Đơn giá</th>
+                    <th style="width: 150px;">Thành tiền</th>
+                </tr>
+            </thead>
+            <tbody>
+                @{
+                    int stt = 1;
+                }
+                @foreach (var item in Model.ChiTietHoaDons)
+                {
+                    <tr>
+                        <td>@(stt++)</td>
+                        <td class="text-left font-weight-bold">@item.TenHangMuc</td>
+                        <td>@item.SoLuong</td>
+                        <td class="text-right">@item.DonGia.ToString("N0")</td>
+                        <td class="text-right font-weight-bold">@item.ThanhTien.ToString("N0")</td>
+                    </tr>
+                }
+                <tr>
+                    <td colspan="4" class="text-right font-weight-bold" style="font-size: 16px;">TỔNG CỘNG ĐÃ THANH TOÁN:</td>
+                    <td class="text-right font-weight-bold text-danger" style="font-size: 16px;">@Model.TongTien.ToString("N0") VNĐ</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <div style="margin-top: 15px; font-style: italic; font-size: 14px; text-align: center;">
+            (Cảm ơn Quý khách đã sử dụng dịch vụ của HACOM. Hẹn gặp lại!)
+        </div>
+
+        <table style="width: 100%; margin-top: 40px; text-align: center; border: none;">
+            <tr>
+                <td style="width: 50%;">
+                    <h6 style="font-weight: bold; margin: 0;">Khách hàng / Người nộp tiền</h6>
+                    <p style="font-style: italic; font-size: 13px; margin-bottom: 60px;">(Ký & ghi rõ họ tên)</p>
+                    <p style="margin: 0; font-weight: bold;">@Model.PhieuSuaChua?.TenKhachHang</p>
+                </td>
+                <td style="width: 50%;">
+                    <h6 style="font-weight: bold; margin: 0;">Thu ngân</h6>
+                    <p style="font-style: italic; font-size: 13px; margin-bottom: 60px;">(Ký & ghi rõ họ tên)</p>
+                    <!-- ĐÃ BỔ SUNG MÃ NHÂN VIÊN VÀO CHỮ KÝ -->
+                    <p style="margin: 0; font-weight: bold;">@Model.NhanVien?.TenNhanVien (@Model.MaNhanVien)</p>
+                </td>
+            </tr>
+        </table>
+    </div>
+</body>
+</html>

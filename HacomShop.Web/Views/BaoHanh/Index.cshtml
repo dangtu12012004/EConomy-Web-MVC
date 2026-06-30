@@ -1,0 +1,119 @@
+﻿@model IEnumerable<HacomShop.Web.Models.ViewModels.TraCuuBaoHanhViewModel>
+@{
+    ViewData["Title"] = "Tra cứu thông tin bảo hành";
+}
+
+<div class="container my-5" style="min-height: 50vh;">
+    <div class="row justify-content-center">
+        <div class="col-md-8 text-center">
+            <h2 class="font-weight-bold text-uppercase mb-3" style="color: #ed1b24;">
+                <i class="fa fa-shield mr-2"></i> Tra Cứu Bảo Hành
+            </h2>
+            <p class="text-muted mb-4">Vui lòng nhập Số điện thoại mua hàng hoặc Số Serial (S/N) của sản phẩm để tra cứu thông tin và thời hạn bảo hành.</p>
+
+            <form id="frmTraCuu" asp-controller="BaoHanh" asp-action="Index" method="get" class="mb-5" novalidate>
+                <div class="input-group input-group-lg shadow-sm rounded">
+                    <input type="text" id="txtKeyword" name="keyword" value="@ViewBag.Keyword" class="form-control border-danger" placeholder="Nhập Số điện thoại hoặc Serial..." required>
+                    <div class="input-group-append">
+                        <button class="btn btn-danger font-weight-bold px-4" type="submit" style="background-color: #ed1b24;">
+                            <i class="fa fa-search mr-2"></i> TRA CỨU
+                        </button>
+                    </div>
+                </div>
+                <div id="error-msg" class="text-danger text-left mt-2 font-weight-bold" style="display: none; font-size: 15px;">
+                    <i class="fa fa-exclamation-circle mr-1"></i> Vui lòng nhập Số điện thoại hoặc Serial (S/N) để tra cứu!
+                </div>
+            </form>
+        </div>
+    </div>
+
+    @* Nếu Model != null nghĩa là người dùng đã bấm tìm kiếm *@
+    @if (Model != null)
+    {
+        if (Model.Any())
+        {
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-white border-bottom border-danger">
+                    <h5 class="mb-0 font-weight-bold text-dark"><i class="fa fa-list-alt mr-2 text-danger"></i> KẾT QUẢ TRA CỨU</h5>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover table-bordered mb-0 align-middle text-center">
+                            <thead class="bg-light">
+                                <tr>
+                                    <th class="text-left" width="35%">Tên sản phẩm</th>
+                                    <th>Số Serial (S/N)</th>
+                                    <th>Ngày mua</th>
+                                    <th>Ngày nhận hàng</th>
+                                    <th>Thời hạn</th>
+                                    <th>Hạn bảo hành</th>
+                                    <th>Trạng thái</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in Model)
+                                {
+                                    <tr>
+                                        <td class="text-left font-weight-bold text-primary">@item.TenSanPham</td>
+                                        <td class="text-secondary font-weight-bold">@item.SoSerial</td>
+                                        <td>@item.NgayMua.ToString("dd/MM/yyyy")</td>
+
+                                        <td class="font-weight-bold text-info">
+                                            @(item.NgayNhanHang.HasValue ? item.NgayNhanHang.Value.ToString("dd/MM/yyyy") : "Tại quầy")
+                                        </td>
+
+                                        <td>@item.SoThangBaoHanh tháng</td>
+                                        <td class="font-weight-bold text-dark">@item.NgayHetHan.ToString("dd/MM/yyyy")</td>
+                                        <td>
+                                            @if (item.ConBaoHanh)
+                                            {
+                                                <span class="badge badge-success px-3 py-2"><i class="fa fa-check-circle mr-1"></i> Còn bảo hành</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="badge badge-secondary px-3 py-2"><i class="fa fa-times-circle mr-1"></i> Hết hạn</span>
+                                            }
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        }
+        else
+        {
+            // Trường hợp tìm kiếm nhưng không ra kết quả
+            <div class="alert alert-warning text-center shadow-sm py-4 border-0 rounded">
+                <i class="fa fa-search fa-3x text-warning mb-3"></i>
+                <h5 class="font-weight-bold">KHÔNG TÌM THẤY THÔNG TIN</h5>
+                <p class="mb-0">Hệ thống không tìm thấy lịch sử mua hàng hoặc bảo hành nào khớp với từ khóa <strong>"@ViewBag.Keyword"</strong>.</p>
+                <p class="mb-0 small mt-2">Vui lòng kiểm tra lại Số điện thoại/Serial hoặc liên hệ Hotline 1900 1903 để được hỗ trợ.</p>
+            </div>
+        }
+    }
+</div>
+
+@section Scripts {
+    <script>
+        document.getElementById('frmTraCuu').addEventListener('submit', function (e) {
+            var keyword = document.getElementById('txtKeyword').value.trim();
+
+            // Nếu để trống ô nhập liệu
+            if (keyword === '') {
+                e.preventDefault(); // Ngăn không cho form load lại trang
+                document.getElementById('error-msg').style.display = 'block'; // Hiện dòng chữ đỏ
+                document.getElementById('txtKeyword').style.boxShadow = '0 0 0 0.2rem rgba(220,53,69,.25)'; // Nháy viền đỏ ô input
+            } else {
+                document.getElementById('error-msg').style.display = 'none';
+            }
+        });
+
+        // Tự động tắt báo lỗi khi người dùng bắt đầu gõ phím
+        document.getElementById('txtKeyword').addEventListener('input', function () {
+            document.getElementById('error-msg').style.display = 'none';
+            this.style.boxShadow = 'none';
+        });
+    </script>
+}

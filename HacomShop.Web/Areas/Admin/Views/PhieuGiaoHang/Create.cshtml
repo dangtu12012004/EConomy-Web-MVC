@@ -1,0 +1,54 @@
+﻿@model HacomShop.Web.Models.PhieuGiaoHang
+
+<div class="container-fluid">
+    <div class="card shadow mb-4">
+        <div class="card-header py-3 bg-primary">
+            <h6 class="m-0 font-weight-bold text-white">LẬP PHIẾU GIAO HÀNG #@Model.MaDonHang</h6>
+        </div>
+        <div class="card-body">
+            <form asp-area="Admin" asp-controller="PhieuGiaoHang" asp-action="Create" method="post">
+                <div asp-validation-summary="All" class="text-danger"></div>
+                <input type="hidden" asp-for="MaPhieuGiao" />
+                <input type="hidden" asp-for="MaDonHang" />
+                <input type="hidden" asp-for="LienHeId" />
+
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label class="control-label">Đơn vị vận chuyển</label>
+                            @* Dropdown lấy từ ViewBag.MaDVVC *@
+                            <select asp-for="MaDVVC" class="form-control" asp-items="ViewBag.MaDVVC">
+                                <option value="">-- Chọn đơn vị vận chuyển --</option>
+                            </select>
+                            <span asp-validation-for="MaDVVC" class="text-danger"></span>
+                        </div>
+
+                        <div class="form-group mt-3">
+                            <label asp-for="MaVanDon" class="control-label font-weight-bold"></label>
+                            <input asp-for="MaVanDon" class="form-control" placeholder="Ví dụ: GHN123456" />
+                            <span asp-validation-for="MaVanDon" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label class="control-label">Ngày bàn giao</label>
+                            <input asp-for="NgayGiao" class="form-control" type="datetime-local"
+                                   value="@Model.NgayGiao.ToString("yyyy-MM-ddTHH:mm")" />
+                        </div>
+
+                        <div class="form-group mt-3">
+                            <label asp-for="GhiChu" class="control-label"></label>
+                            <textarea asp-for="GhiChu" class="form-control" rows="2"></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group mt-4">
+                    <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Xác nhận vận chuyển</button>
+                    <a asp-controller="DonHang" asp-action="Details" asp-route-id="@Model.MaDonHang" class="btn btn-secondary">Quay lại</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

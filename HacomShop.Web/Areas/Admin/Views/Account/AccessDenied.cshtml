@@ -1,0 +1,9 @@
+﻿@{
+    Layout = "_Layout"; ViewData["Title"] = "Từ chối truy cập";
+}
+<div class="container-fluid text-center mt-5">
+    <div class="error mx-auto" data-text="403">403</div>
+    <p class="lead text-gray-800 mb-5">Bạn không có quyền truy cập chức năng này.</p>
+    <p class="text-gray-500 mb-0">Vui lòng liên hệ Admin nếu bạn nghĩ đây là một sự nhầm lẫn.</p>
+    <a asp-action="Index" asp-controller="Home" asp-area="Admin">&larr; Quay lại trang chủ</a>
+</div>

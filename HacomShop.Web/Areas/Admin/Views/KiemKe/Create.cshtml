@@ -1,0 +1,168 @@
+﻿@model List<HacomShop.Web.Models.ViewModels.TonKhoHeThongViewModel>
+@{
+    ViewData["Title"] = "Lập Phiếu Kiểm Kê";
+}
+
+<div class="card shadow mb-4 border-bottom-primary">
+    <div class="card-header py-3 bg-primary d-flex justify-content-between align-items-center">
+        <h6 class="m-0 font-weight-bold text-white"><i class="fas fa-clipboard-check"></i> LẬP PHIẾU KIỂM KÊ KHO</h6>
+    </div>
+    <div class="card-body">
+        @if (TempData["ErrorMessage"] != null)
+        {
+            <div class="alert alert-danger alert-dismissible shadow-sm">
+                <i class="fas fa-exclamation-triangle"></i> <strong>Lỗi:</strong> @TempData["ErrorMessage"]
+                <button type="button" class="close" data-dismiss="alert"><span>&times;</span></button>
+            </div>
+        }
+
+        <form asp-area="Admin" asp-controller="KiemKe" asp-action="Create" method="get" class="mb-4 bg-gray-100 p-3 border rounded shadow-sm">
+            <div class="row align-items-end">
+                <div class="col-md-5">
+                    <label class="font-weight-bold text-gray-800">Chọn kho cần kiểm đếm:</label>
+                    <select name="maKho" class="form-control border-left-primary" asp-items="@ViewBag.KhoList" onchange="this.form.submit()">
+                        <option value="">-- Chọn kho --</option>
+                    </select>
+                </div>
+            </div>
+        </form>
+
+        @if (!string.IsNullOrEmpty(ViewBag.MaKhoSelected))
+        {
+            if (Model != null && Model.Count > 0)
+            {
+                <form asp-area="Admin" asp-controller="KiemKe" asp-action="SaveKiemKe" method="post" id="formKiemKe">
+                    <input type="hidden" name="MaKho" value="@ViewBag.MaKhoSelected" />
+                    <input type="hidden" name="MaPhieuKiemKe" value="KK@(DateTime.Now.ToString("ddMMyyHHmm"))" />
+
+                    <div class="alert alert-warning shadow-sm">
+                        <i class="fas fa-info-circle"></i> <strong>Hướng dẫn nghiệp vụ:</strong>
+                        <ul class="mb-0 mt-1">
+                            <li>Nếu <strong>Thiếu hàng:</strong> Quét các mã Serial bị mất vào cột bên cạnh để hệ thống trừ kho.</li>
+                            <li>Nếu <strong>Thừa hàng:</strong> Quét các mã Serial thực tế (nằm trên vỏ hộp) vào cột bên cạnh để nạp bù vào kho.</li>
+                        </ul>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-striped align-middle text-center">
+                            <thead class="bg-dark text-white">
+                                <tr>
+                                    <th>STT</th>
+                                    <th class="text-left">Sản Phẩm</th>
+                                    <th>ĐVT</th>
+                                    <th>SL Hệ Thống</th>
+                                    <th width="120px">SL Đếm Thực Tế</th>
+                                    <th width="80px">Độ Lệch</th>
+                                    <th width="200px">Mã Serial Lệch (Thiếu/Thừa)</th>
+                                    <th>Lý do lệch</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @for (int i = 0; i < Model.Count; i++)
+                                {
+                                    <tr>
+                                        <td>@(i + 1)</td>
+                                        <td class="text-left">
+                                            <span class="font-weight-bold d-block text-dark">@Model[i].MaSanPham</span>
+                                            <small class="text-muted">@Model[i].TenSanPham</small>
+                                            <input type="hidden" name="ChiTietKiemKes[@i].MaSanPham" value="@Model[i].MaSanPham" />
+                                        </td>
+
+                                        <td class="align-middle">
+                                            <span class="badge badge-secondary">@(string.IsNullOrEmpty(Model[i].TenDonViTinhGoc) ? "Cái" : Model[i].TenDonViTinhGoc)</span>
+                                        </td>
+
+                                        <td class="font-weight-bold text-primary h5 align-middle sl-hethong">
+                                            @Model[i].SoLuongHeThong
+                                            <input type="hidden" name="ChiTietKiemKes[@i].SoLuongHeThong" value="@Model[i].SoLuongHeThong" />
+                                        </td>
+
+                                        <td class="align-middle">
+                                            <input type="number" name="ChiTietKiemKes[@i].SoLuongThucTe" class="form-control text-center text-danger font-weight-bold input-sl-thucte" min="0" value="0" required
+                                                   oninvalid="this.setCustomValidity('Số lượng thực tế không được để trống hoặc nhỏ hơn 0!')"
+                                                   oninput="this.setCustomValidity(''); if(this.value < 0) this.value = 0;" />
+                                        </td>
+
+                                        <td class="font-weight-bold align-middle h5 cell-dolech text-muted">
+                                            -@Model[i].SoLuongHeThong
+                                        </td>
+
+                                        <td class="align-middle">
+                                            <input type="text" name="ChiTietKiemKes[@i].DanhSachSerialLoi" class="form-control form-control-sm border-danger input-serial-loi"
+                                                   placeholder="Quét mã bị thiếu..." />
+                                        </td>
+                                        <td class="align-middle">
+                                            <input type="text" name="ChiTietKiemKes[@i].LyDoLech" class="form-control form-control-sm" placeholder="Ghi chú..." />
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="text-right mt-3 border-top pt-3">
+                        <button type="submit" class="btn btn-success btn-lg shadow-sm" id="btnLuuPhieu">
+                            <i class="fas fa-save mr-2"></i> HOÀN TẤT LƯU PHIẾU
+                        </button>
+                    </div>
+                </form>
+            }
+        }
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+
+            // Chạy logic tính toán ngay khi trang vừa load (để cập nhật đúng số lệch ban đầu)
+            $('.input-sl-thucte').each(function() {
+                tinhDoLech(this);
+            });
+
+            // Lắng nghe sự kiện gõ phím khi nhân viên nhập số lượng
+            $('.input-sl-thucte').on('input', function () {
+                tinhDoLech(this);
+            });
+
+            // Hàm xử lý lõi
+            function tinhDoLech(inputElement) {
+                var row = $(inputElement).closest('tr');
+
+                var slHeThong = parseInt(row.find('.sl-hethong').text()) || 0;
+                var slThucTe = parseInt($(inputElement).val()) || 0;
+
+                var doLech = slThucTe - slHeThong;
+
+                var cellDoLech = row.find('.cell-dolech');
+                var inputSerial = row.find('.input-serial-loi');
+
+                // Logic phân nhánh xử lý Độ Lệch & Khóa/Mở ô Serial
+                if (doLech > 0) {
+                    // Lệch thừa (Kho thực tế nhiều hơn phần mềm)
+                    cellDoLech.text('+' + doLech).removeClass('text-danger text-muted').addClass('text-success font-weight-bold');
+                    inputSerial.prop('readonly', false)
+                               .attr('placeholder', 'Quét mã dư thừa...')
+                               .removeClass('border-danger bg-light').addClass('border-success');
+                } else if (doLech < 0) {
+                    // Lệch thiếu (Bị mất hàng)
+                    cellDoLech.text(doLech).removeClass('text-success text-muted').addClass('text-danger font-weight-bold');
+                    inputSerial.prop('readonly', false)
+                               .attr('placeholder', 'Quét mã bị mất...')
+                               .removeClass('border-success bg-light').addClass('border-danger');
+                } else {
+                    // Khớp kho
+                    cellDoLech.text('0').removeClass('text-success text-danger font-weight-bold').addClass('text-muted');
+                    inputSerial.prop('readonly', true).val('')
+                               .attr('placeholder', 'Khớp số lượng')
+                               .removeClass('border-danger border-success').addClass('bg-light');
+                }
+            }
+
+            // Bảo vệ Form: Vô hiệu hóa nút Submit sau khi đã bấm 1 lần để chống lỗi duplicate
+            $('form').on('submit', function() {
+                $('#btnLuuPhieu').html('<i class="fas fa-spinner fa-spin"></i> Đang xử lý...').prop('disabled', true);
+            });
+        });
+    </script>
+}

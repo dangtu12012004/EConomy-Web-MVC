@@ -1,0 +1,317 @@
+﻿@model HacomShop.Web.Models.DonHang
+@{
+    ViewData["Title"] = "Thanh toán đơn hàng";
+    var gioHang = ViewBag.GioHang as List<HacomShop.Web.Models.GioHang>;
+}
+
+<div class="container my-5">
+    <h3 class="font-weight-bold mb-4"><i class="fa fa-truck text-hacom"></i> THÔNG TIN THANH TOÁN & GIAO HÀNG</h3>
+
+    <form asp-action="ThanhToan" method="post" novalidate>
+        <div class="row">
+            <div class="col-md-7">
+                <div class="card shadow-sm border-0 mb-4">
+                    <div class="card-body p-4">
+                        <h5 class="font-weight-bold border-bottom pb-3 mb-4">1. Thông tin người nhận hàng</h5>
+
+                        <div class="form-group mb-3">
+                            <label class="font-weight-bold">Họ và tên người nhận <span class="text-danger">*</span></label>
+                            <input asp-for="TenNguoiNhan" class="form-control form-control-lg" placeholder="Nhập họ tên đầy đủ" />
+                            <span asp-validation-for="TenNguoiNhan" class="text-danger small"></span>
+                        </div>
+
+                        <div class="form-group mb-3">
+                            <label class="font-weight-bold">Số điện thoại liên hệ <span class="text-danger">*</span></label>
+                            <input asp-for="SDTNhan" class="form-control form-control-lg" placeholder="Ví dụ: 0987654321" />
+                            <span asp-validation-for="SDTNhan" class="text-danger small"></span>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="Province" class="font-weight-bold small text-uppercase">Tỉnh / Thành phố <span class="text-danger">*</span></label>
+                                <select id="Province" name="ProvinceID" class="form-control" asp-for="ProvinceID" required>
+                                    <option value="">-- Chọn Tỉnh / Thành phố --</option>
+                                </select>
+                                <span asp-validation-for="ProvinceID" class="text-danger small"></span>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="District" class="font-weight-bold small text-uppercase">Phường / Xã <span class="text-danger">*</span></label>
+                                <select id="District" name="DistrictID" class="form-control" asp-for="DistrictID" required>
+                                    <option value="">-- Chọn Phường / Xã --</option>
+                                </select>
+                                <span asp-validation-for="DistrictID" class="text-danger small"></span>
+                            </div>
+                        </div>
+
+                        <div class="form-group mb-3">
+                            <label class="font-weight-bold small text-uppercase">Địa chỉ chi tiết (Số nhà, tên đường) <span class="text-danger">*</span></label>
+                            <input asp-for="DiaChiChiTiet" class="form-control" placeholder="Ví dụ: 123 Lạch Tray" />
+                            <span asp-validation-for="DiaChiChiTiet" class="text-danger small"></span>
+                        </div>
+
+                        @* Hidden inputs *@
+                        <input type="hidden" id="FullAddress" name="DiaChiNhan" asp-for="DiaChiNhan" />
+                        <input type="hidden" id="inputPhiShip" name="PhiShip" asp-for="PhiShip" value="0" />
+                        <input type="hidden" id="hfTongTienHang" value="@gioHang.Sum(x => x.ThanhTien)" />
+                        <input type="hidden" id="hfSoTienGiam" value="0" />
+
+                        @* ID từ Profile ném sang *@
+                        <input type="hidden" id="hfSavedProvince" value="@Model.ProvinceID" />
+                        <input type="hidden" id="hfSavedDistrict" value="@Model.DistrictID" />
+                    </div>
+                </div>
+
+                <div class="card shadow-sm border-0 mb-4">
+                    <div class="card-body p-4">
+                        <h5 class="font-weight-bold border-bottom pb-3 mb-3">2. Phương thức thanh toán</h5>
+                        <div class="form-group mb-0">
+                            @if (ViewBag.PhuongThucThanhToan != null)
+                            {
+                                foreach (var pt in ViewBag.PhuongThucThanhToan)
+                                {
+                                    bool isVnPay = pt.TenPhuongThuc.Contains("Chuyển khoản") || pt.TenPhuongThuc.Contains("ATM");
+                                    bool isDefault = pt.TenPhuongThuc.Contains("Tiền mặt") || pt.TenPhuongThuc.Contains("COD");
+
+                                    <div class="custom-control custom-radio mb-3 p-3 border rounded payment-item" style="transition: 0.3s;">
+                                        <input type="radio" id="pt_@pt.MaPhuongThuc" name="MaPhuongThuc" value="@pt.MaPhuongThuc"
+                                               class="custom-control-input" @(isDefault ? "checked" : "") required>
+
+                                        <label class="custom-control-label font-weight-bold ml-2 d-flex align-items-center justify-content-between" for="pt_@pt.MaPhuongThuc" style="cursor: pointer; width: 100%;">
+                                            <div class="d-flex align-items-center">
+                                                @if (isVnPay)
+                                                {
+                                                    <i class="fa fa-credit-card mr-2 text-danger" style="font-size: 20px;"></i>
+                                                    <span>Thanh toán qua cổng VNPAY (ATM/Visa/QR)</span>
+                                                }
+                                                else
+                                                {
+                                                    <i class="fa fa-money mr-2 text-danger" style="font-size: 20px;"></i>
+                                                    <span>@pt.TenPhuongThuc</span>
+                                                }
+                                            </div>
+                                        </label>
+                                    </div>
+                                }
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-5">
+                <div class="card shadow-sm border-0 shadow-sm">
+                    <div class="card-body p-4 bg-light">
+                        <h5 class="font-weight-bold border-bottom pb-3 mb-4">3. Tóm tắt đơn hàng</h5>
+
+                        <div style="max-height: 300px; overflow-y: auto;" class="mb-3 pr-2">
+                            @foreach (var item in gioHang)
+                            {
+                                <div class="d-flex justify-content-between align-items-center mb-3">
+                                    <div class="pr-3">
+                                        <div class="font-weight-bold" style="font-size: 14px;">@item.TenSanPham</div>
+                                        <small class="text-muted">SL: @item.SoLuong x @item.Gia.ToString("N0")đ</small>
+                                    </div>
+                                    <div class="font-weight-bold text-nowrap">@item.ThanhTien.ToString("N0") đ</div>
+                                </div>
+                            }
+                        </div>
+
+                        <hr />
+
+                        <div class="form-group mb-4">
+                            <label class="font-weight-bold text-success"><i class="fa fa-ticket"></i> Mã khuyến mãi</label>
+                            <div class="input-group">
+                                <input asp-for="MaKhuyenMai" id="inputMaKM" class="form-control" placeholder="Mã giảm giá..." style="text-transform: uppercase;" />
+                                <div class="input-group-append">
+                                    <button type="button" class="btn btn-dark px-4" id="btnApDungKM">Áp dụng</button>
+                                </div>
+                            </div>
+                            <span id="msgKhuyenMai" class="small font-weight-bold mt-2 d-block"></span>
+                        </div>
+
+                        <div class="d-flex justify-content-between mb-2">
+                            <span class="text-muted">Tạm tính:</span>
+                            <span class="font-weight-bold">@gioHang.Sum(x => x.ThanhTien).ToString("N0") đ</span>
+                        </div>
+
+                        <div class="d-flex justify-content-between mb-2" id="dongTienGiam" style="display:none !important;">
+                            <span class="text-muted">Giảm giá:</span>
+                            <span class="font-weight-bold text-danger" id="soTienGiam">-0 đ</span>
+                        </div>
+
+                        <div class="d-flex justify-content-between mb-4">
+                            <span class="text-muted">Phí vận chuyển:</span>
+                            <span id="labelPhiShip" class="font-weight-bold text-muted">Đang tính...</span>
+                        </div>
+
+                        <div class="p-3 mb-4 rounded" style="background-color: #fdf5f5; border: 1px dashed #ed1b24;">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span class="font-weight-bold text-dark">THÀNH TIỀN:</span>
+                                <h3 class="text-hacom font-weight-bold mb-0" id="tongTienCuoiCung">@gioHang.Sum(x => x.ThanhTien).ToString("N0") đ</h3>
+                            </div>
+                        </div>
+
+                        <button type="submit" id="btnCheckOut" class="btn btn-danger btn-block btn-lg font-weight-bold py-3 text-uppercase" style="background-color: #ed1b24;">
+                            XÁC NHẬN CHỐT ĐƠN HÀNG
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(async function () {
+
+            const savedP = $("#hfSavedProvince").val();
+            const savedD = $("#hfSavedDistrict").val();
+
+            function refreshUI() {
+                if ($.fn.niceSelect) $('select').niceSelect('update');
+            }
+
+            // 1. Load danh sách Tỉnh
+            async function loadProvinces() {
+                const res = await $.get("/DonHang/GetProvinces");
+                const $p = $("#Province");
+                $p.empty().append('<option value="">-- Chọn Tỉnh --</option>');
+
+                res.forEach(item => {
+                    const id = item.code || item.ProvinceID;
+                    const name = item.name || item.ProvinceName;
+                    const selected = (id == savedP) ? "selected" : "";
+                    $p.append(`<option value="${id}" ${selected}>${name}</option>`);
+                });
+                refreshUI();
+            }
+
+                    // 2. Load danh sách Huyện
+        async function loadDistricts(pId, dId) {
+            if (!pId || pId == 0) {
+                $("#District").html('<option value="">-- Chọn Phường / Xã --</option>');
+                refreshUI();
+                return;
+            }
+
+            try {
+                const res = await $.get("/DonHang/GetDistricts", { provinceId: pId });
+                const $d = $("#District");
+                $d.empty().append('<option value="">-- Chọn Phường / Xã --</option>');
+
+                // KIỂM TRA DỮ LIỆU: Nếu API trả về object có chứa districts thì bóc nó ra
+                // Nếu Controller đã trả về Json(res.districts) thì dùng trực tiếp res
+                const data = res.districts ? res.districts : res;
+
+                if (data && Array.isArray(data)) {
+                    data.forEach(item => {
+                        const id = item.code || item.districtID || item.DistrictID;
+                        const name = item.name || item.districtName || item.DistrictName;
+                        const selected = (id == dId) ? "selected" : "";
+                        $d.append(`<option value="${id}" ${selected}>${name}</option>`);
+                    });
+                }
+
+                // Sau khi nạp huyện xong, tính phí ship và vẽ lại UI
+                calculateShipping(pId);
+                refreshUI();
+            } catch (err) {
+                console.error("Lỗi nạp quận huyện:", err);
+            }
+        }
+
+            // 3. Hàm tính phí Ship
+            function calculateShipping(pId) {
+                if (!pId) return;
+                $.get("/DonHang/GetPhiShip", { provinceId: pId }, function (res) {
+                    const fee = res.fee;
+                    $("#inputPhiShip").val(fee);
+                    $("#labelPhiShip").text(fee === 0 ? "Miễn phí" : fee.toLocaleString('vi-VN') + " đ");
+
+                    if (fee === 0) $("#labelPhiShip").removeClass("text-danger").addClass("text-success");
+                    else $("#labelPhiShip").removeClass("text-success").addClass("text-danger");
+
+                    tinhTongCuoiCung();
+                    updateFullAddress();
+                });
+            }
+
+            // --- KHỞI CHẠY TUẦN TỰ ---
+            await loadProvinces();
+            if (savedP && savedP != 0) {
+                await loadDistricts(savedP, savedD);
+            } else {
+                $("#labelPhiShip").text("Chọn địa chỉ...");
+                refreshUI();
+            }
+
+            // Sự kiện đổi Tỉnh
+            $("#Province").change(function () {
+                const pId = $(this).val();
+                loadDistricts(pId, null);
+            });
+
+            // Sự kiện đổi Huyện (để cập nhật chuỗi địa chỉ nhận)
+            $("#District").change(function() {
+                updateFullAddress();
+            });
+
+            // Xử lý Voucher
+            $('#btnApDungKM').click(function () {
+                var ma = $('#inputMaKM').val().trim();
+                if (ma === '') return;
+                $.post('/GioHang/KiemTraMaKhuyenMai', { maKM: ma }, function (res) {
+                    if (res.success) {
+                        $('#hfSoTienGiam').val(res.soTienGiam);
+                        $('#dongTienGiam').attr('style', 'display: flex !important;');
+                        $('#soTienGiam').text('-' + res.soTienGiam.toLocaleString('vi-VN') + ' đ');
+                        $('#msgKhuyenMai').text(res.message).removeClass('text-danger').addClass('text-success');
+                    } else {
+                        $('#hfSoTienGiam').val(0);
+                        $('#dongTienGiam').attr('style', 'display: none !important;');
+                        $('#msgKhuyenMai').text(res.message).removeClass('text-success').addClass('text-danger');
+                    }
+                    tinhTongCuoiCung();
+                });
+            });
+
+            function tinhTongCuoiCung() 
+            {
+                var tienHang = parseInt($('#hfTongTienHang').val()) || 0;
+                var giamGia = parseInt($('#hfSoTienGiam').val()) || 0;
+                var phiShip = parseInt($('#inputPhiShip').val()) || 0;
+
+                // 1. Giảm giá chỉ áp dụng trên tiền hàng (không trừ lẹm vào phí ship)
+                var tienHangSauGiam = tienHang - giamGia;
+    
+                // Nếu giảm giá lớn hơn tiền hàng, tiền hàng sau giảm chỉ trả về 0
+                if (tienHangSauGiam < 0) {
+                    tienHangSauGiam = 0; 
+                }
+
+                // 2. Thành tiền cuối cùng = Tiền hàng (đã giảm tối đa về 0) + Phí ship
+                var tongCuoi = tienHangSauGiam + phiShip;
+
+                // 3. Hiển thị
+                $('#tongTienCuoiCung').text(tongCuoi.toLocaleString('vi-VN') + ' đ');
+            }
+
+            function updateFullAddress() {
+                var soNha = $("#DiaChiChiTiet").val().trim();
+                var quan = $("#District option:selected").val() ? $("#District option:selected").text() : "";
+                var tinh = $("#Province option:selected").val() ? $("#Province option:selected").text() : "";
+
+                var addressParts = [];
+                if (soNha) addressParts.push(soNha);
+                if (quan && quan.indexOf("--") === -1) addressParts.push(quan);
+                if (tinh && tinh.indexOf("--") === -1) addressParts.push(tinh);
+
+                $("#FullAddress").val(addressParts.join(", "));
+            }
+
+            $("#DiaChiChiTiet").on("input", updateFullAddress);
+            $('#inputMaKM').on('input', function() { $(this).val($(this).val().toUpperCase()); });
+        });
+    </script>
+}

@@ -1,0 +1,565 @@
+﻿@model HacomShop.Web.Models.SanPham
+
+@{
+    ViewData["Title"] = Model.TenSanPham;
+}
+
+<style>
+    .qty-box {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+        width: fit-content;
+        height: 44px;
+        overflow: hidden;
+        background: #fff;
+    }
+
+        .qty-box input {
+            width: 50px;
+            height: 38px;
+            text-align: center;
+            border-top: none;
+            border-bottom: none;
+            border-left: 1px solid #ddd;
+            border-right: 1px solid #ddd;
+            font-weight: bold;
+            font-size: 16px;
+        }
+
+    .btn-qty {
+        width: 38px;
+        height: 38px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #333;
+        text-decoration: none !important;
+        font-weight: bold;
+        font-size: 18px;
+        transition: 0.2s;
+        border: none;
+        background: transparent;
+    }
+
+        .btn-qty:hover {
+            background: #f8f9fa;
+            color: #ed1b24;
+        }
+    /* Style bổ sung cho đẹp */
+    .product-card-hover {
+        transition: transform 0.2s, box-shadow 0.2s;
+        border: 1px solid #eee !important;
+    }
+
+        .product-card-hover:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1) !important;
+            border-color: #ed1b24 !important;
+        }
+
+    /* Chia 5 cột trên màn hình lớn */
+    @@media (min-width: 992px) {
+        .col-md-2-4 {
+            flex: 0 0 20%;
+            max-width: 20%;
+        }
+    }
+
+    .main-img-container {
+        height: 450px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #fff;
+    }
+
+    .thumb-item {
+        width: 80px;
+        height: 80px;
+        cursor: pointer;
+        margin-right: 10px;
+        border: 1px solid #ddd;
+        padding: 2px;
+        object-fit: contain;
+    }
+
+        .thumb-item.active {
+            border-color: #ed1b24;
+            box-shadow: 0 0 5px rgba(237,27,36,0.2);
+        }
+
+    .nav-tabs .nav-link {
+        color: #333;
+        font-weight: bold;
+        border: 1px solid #ddd;
+        margin-right: 5px;
+        background: #f8f9fa;
+    }
+
+        .nav-tabs .nav-link.active {
+            background: #ed1b24 !important;
+            color: #fff !important;
+            border-color: #ed1b24;
+        }
+
+    .tab-content {
+        border: 1px solid #ddd;
+        border-top: none;
+        padding: 25px;
+        background: #fff;
+        border-radius: 0 0 8px 8px;
+    }
+
+    .product-description-content img {
+        max-width: 100%;
+        height: auto !important;
+        display: block;
+        margin: 20px auto;
+    }
+</style>
+
+<div class="container my-5">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb bg-white shadow-sm rounded border">
+            <li class="breadcrumb-item"><a href="/" class="text-hacom"><i class="fa fa-home"></i> Trang chủ</a></li>
+
+            @if (Model.LoaiSanPham?.DanhMuc != null)
+            {
+                <li class="breadcrumb-item">
+                    <a asp-controller="SanPham" asp-action="TheoDanhMuc" asp-route-id="@Model.LoaiSanPham.MaDanhMuc" class="text-dark">@Model.LoaiSanPham.DanhMuc.TenDanhMuc</a>
+                </li>
+            }
+
+            @if (Model.LoaiSanPham != null)
+            {
+                <li class="breadcrumb-item">
+                    <a asp-controller="SanPham" asp-action="TheoLoai" asp-route-id="@Model.MaLoaiSanPham" class="text-dark">@Model.LoaiSanPham.TenLoaiSanPham</a>
+                </li>
+            }
+
+            <li class="breadcrumb-item active" aria-current="page">@Model.TenSanPham</li>
+        </ol>
+    </nav>
+
+    <div class="card shadow-sm border-0 mt-3">
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-5 text-center border-right">
+                    <div class="main-img-container border rounded p-3 mb-3">
+                        @if (!string.IsNullOrEmpty(Model.DuongDanAnh))
+                        {
+                            <img id="mainImg" src="~/images/sanpham/@Model.DuongDanAnh" class="img-fluid" alt="@Model.TenSanPham" style="max-height: 400px; object-fit: contain;">
+                        }
+                        else
+                        {
+                            <img id="mainImg" src="https://via.placeholder.com/400x400?text=No+Image" class="img-fluid" alt="No Image">
+                        }
+                    </div>
+                    <div class="thumb-slider d-flex overflow-auto pb-2">
+                        @* Ảnh chính *@
+                        <img src="~/images/sanpham/@Model.DuongDanAnh" class="thumb-item active" onclick="changeImg(this)">
+                        @* Các ảnh phụ từ Collection *@
+                        @foreach (var img in Model.AnhSanPhams)
+                        {
+                            <img src="/images/sanpham/@img.DuongDan" class="thumb-item" onclick="changeImg(this)">
+                        }
+                    </div>
+                </div>
+
+                <div class="col-md-7">
+                    <h3 class="font-weight-bold text-dark">@Model.TenSanPham</h3>
+                    <p class="text-muted mb-2">
+                        Mã SP: <strong>@Model.MaSanPham</strong> |
+                        Thương hiệu: <strong class="text-primary">@(Model.HangSanXuat?.TenHang ?? "Đang cập nhật")</strong>
+                    </p>
+
+                    <hr>
+
+                    <div class="bg-light p-3 rounded mb-4">
+                        @if (Model.GiaSauGiam.HasValue && Model.NgayBatDauKM <= DateTime.Now && Model.NgayKetThucKM >= DateTime.Now)
+                        {
+                            @* Đang trong thời gian khuyến mãi *@
+                            <div class="d-flex align-items-center mb-1">
+                                <span class="text-muted mr-2" style="text-decoration: line-through; font-size: 16px;">
+                                    @Model.GiaNiemYet.ToString("N0") đ
+                                </span>
+                                <span class="badge badge-danger">
+                                    -@(((Model.GiaNiemYet - Model.GiaSauGiam.Value) / Model.GiaNiemYet * 100).ToString("0"))%
+                                </span>
+                            </div>
+                            <h2 class="text-hacom font-weight-bold mb-0">
+                                @Model.GiaSauGiam.Value.ToString("N0") đ
+                            </h2>
+                        }
+                        else
+                        {
+                            @* Không có khuyến mãi hoặc đã hết hạn *@
+                            <h2 class="text-hacom font-weight-bold mb-0">
+                                @Model.GiaNiemYet.ToString("N0") đ
+                            </h2>
+                        }
+                        <small class="text-success"><i class="fa fa-check"></i> Đã bao gồm VAT</small>
+                    </div>
+
+                    <div class="border border-danger rounded mb-4">
+                        <div class="bg-danger text-white px-3 py-2 font-weight-bold">
+                            <i class="fa fa-gift mr-2"></i> KHUYẾN MÃI
+                        </div>
+                        <div class="p-3 bg-white">
+                            <ul class="mb-0 text-dark pl-3">
+                                <li>Tặng Balo Laptop chính hãng trị giá 399.000đ</li>
+                                <li>Tặng Chuột không dây trị giá 150.000đ</li>
+                                <li>Giảm ngay 500.000đ khi thanh toán qua VNPay</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="d-flex align-items-center mb-4">
+                        <div class="mr-4">
+                            @if (Model.SoLuong > 0)
+                            {
+                                <span class="badge badge-success px-3 py-2" style="font-size: 14px;"><i class="fa fa-cubes"></i> Còn hàng (@Model.SoLuong)</span>
+                            }
+                            else
+                            {
+                                <span class="badge badge-danger px-3 py-2" style="font-size: 14px;"><i class="fa fa-phone"></i> Hết hàng</span>
+                            }
+                        </div>
+                    </div>
+
+                    <div class="d-flex align-items-center mb-4">
+                        <div style="min-width: 110px; font-size: 20px;">
+                            <label class="mb-0 font-weight-bold text-dark">Số lượng:</label>
+                        </div>
+
+                        <div class="qty-box mr-3">
+                            <button type="button" class="btn-qty" id="sub">-</button>
+                            <input type="number" id="qty-input" value="1" min="1" max="@Model.SoLuong" />
+                            <button type="button" class="btn-qty" id="add">+</button>
+                        </div>
+
+                        <button type="button" id="btn-add-to-cart"
+                                class="btn btn-lg btn-danger font-weight-bold flex-grow-1"
+                                style="background-color: #ed1b24; height: 45px;"
+                            @Html.Raw(Model.SoLuong <= 0 ? "disabled" : "")>
+                            <i class="fa fa-shopping-cart mr-2"></i>
+                            @(Model.SoLuong <= 0 ? "HẾT HÀNG" : "THÊM VÀO GIỎ HÀNG")
+                        </button>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container mb-5">
+    <ul class="nav nav-tabs border-0" id="productTab" role="tablist">
+        <li class="nav-item"><a class="nav-link active py-3 px-4" data-toggle="tab" href="#desc">MÔ TẢ SẢN PHẨM</a></li>
+        <li class="nav-item"><a class="nav-link py-3 px-4" data-toggle="tab" href="#spec">THÔNG SỐ KỸ THUẬT</a></li>
+        <li class="nav-item"><a class="nav-link py-3 px-4" data-toggle="tab" href="#review">ĐÁNH GIÁ (@Model.DanhGias.Count)</a></li>
+    </ul>
+    <div class="tab-content shadow-sm">
+        <div class="tab-pane fade show active" id="desc">
+            <div class="product-description-content">
+                @if (!string.IsNullOrEmpty(Model.MoTaSanPham))
+                {
+                    @Html.Raw(Model.MoTaSanPham)
+                }
+                else
+                {
+
+                    <p class="text-muted italic">Nội dung đang được cập nhật...</p>
+                }
+            </div>
+        </div>
+        <div class="tab-pane fade" id="spec">
+            <table class="table table-striped table-bordered mb-0">
+                <tbody>
+                    @foreach (var spec in Model.ThongSoKyThuats)
+                    {
+                        <tr>
+                            <td width="30%" class="bg-light font-weight-bold text-dark">@spec.TenThongSo</td>
+                            <td>@spec.GiaTri</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <div class="tab-pane fade" id="review">
+            <div class="row">
+                <div class="col-md-6 border-right">
+                    <h5 class="font-weight-bold mb-4 text-uppercase">Khách hàng nhận xét</h5>
+                    @if (Model.DanhGias != null && Model.DanhGias.Any())
+                    {
+                        @foreach (var r in Model.DanhGias.OrderByDescending(x => x.NgayDanhGia))
+                        {
+                            <div class="mb-4 border-bottom pb-3">
+                                <div class="d-flex justify-content-between">
+                                    <strong class="text-primary">@r.HoTen</strong>
+                                    <small class="text-muted">@r.NgayDanhGia.ToString("dd/MM/yyyy")</small>
+                                </div>
+                                <div class="text-warning my-1">
+                                    @for (int i = 0; i < r.Sao; i++)
+                                    {
+                                        <i class="fa fa-star"></i>
+                                    }
+                                </div>
+                                <p class="text-dark">@r.NoiDung</p>
+
+                                @if (!string.IsNullOrEmpty(r.PhanHoiCuaShop))
+                                {
+                                    <div class="mt-2 p-3 bg-light rounded shadow-sm" style="border-left: 4px solid #ed1b24;">
+                                        <div class="d-flex justify-content-between align-items-center mb-1">
+                                            <strong style="color: #ed1b24; font-size: 14px;">
+                                                <i class="fas fa-user-shield mr-1"></i> Phản hồi từ HACOM
+                                            </strong>
+                                            @if (r.NgayPhanHoi.HasValue)
+                                            {
+                                                <small class="text-muted">@r.NgayPhanHoi.Value.ToString("dd/MM/yyyy HH:mm")</small>
+                                            }
+                                        </div>
+                                        <p class="mb-0 text-dark" style="font-size: 14px;">@r.PhanHoiCuaShop</p>
+                                    </div>
+                                }
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <p class="text-muted italic">Chưa có đánh giá nào cho sản phẩm này.</p>
+                    }
+                </div>
+                <div class="col-md-6 pl-md-5">
+                    <h5 class="font-weight-bold mb-3 text-uppercase">Gửi đánh giá của bạn</h5>
+
+                    @if (!User.Identity.IsAuthenticated)
+                    {
+                        <div class="alert alert-warning border-0 shadow-sm p-4 text-center">
+                            <i class="fas fa-user-lock fa-3x mb-3 text-warning"></i>
+                            <p class="font-weight-bold">Vui lòng đăng nhập để đánh giá sản phẩm này!</p>
+                            <a href="/dang-nhap?returnUrl=@Context.Request.Path" class="btn btn-primary px-4">
+                                <i class="fas fa-sign-in-alt mr-1"></i> Đăng nhập ngay
+                            </a>
+                        </div>
+                    }
+                    else if (ViewBag.HasPurchased == false)
+                    {
+                        <div class="alert alert-info border-0 shadow-sm p-4 text-center">
+                            <p class="font-weight-bold">Bạn chưa mua sản phẩm này!</p>
+                            <small class="d-block text-muted">Chỉ những khách hàng đã mua và nhận hàng thành công mới có thể để lại đánh giá.</small>
+                        </div>
+                    }
+                    else
+                    {
+                        <form asp-controller="SanPham" asp-action="SendReview" method="post" class="bg-light p-3 rounded border">
+                            <input type="hidden" name="maSp" value="@Model.MaSanPham" />
+                            <div class="form-group">
+                                <label class="small font-weight-bold">Họ tên:</label>
+                                <input name="hoTen" class="form-control" value="@User.Identity.Name" readonly />
+                            </div>
+                            <div class="form-group">
+                                <label class="small font-weight-bold">Đánh giá sao:</label>
+                                <select name="sao" class="form-control text-warning font-weight-bold">
+                                    <option value="5">★★★★★ (Tuyệt vời)</option>
+                                    <option value="4">★★★★☆ (Tốt)</option>
+                                    <option value="3">★★★☆☆ (Bình thường)</option>
+                                    <option value="2">★★☆☆☆ (Kém)</option>
+                                    <option value="1">★☆☆☆☆ (Rất tệ)</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="small font-weight-bold">Nội dung đánh giá:</label>
+                                <textarea name="noiDung" class="form-control" rows="4" placeholder="Chia sẻ trải nghiệm của bạn về sản phẩm..." required></textarea>
+                            </div>
+                            <button type="submit" class="btn btn-danger btn-block font-weight-bold py-2">
+                                GỬI ĐÁNH GIÁ
+                            </button>
+                        </form>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container mb-5">
+    <div class="d-flex justify-content-between align-items-center mb-3 border-bottom pb-2">
+        <h4 class="font-weight-bold text-uppercase mb-0" style="color: #1a1464;">Sản phẩm tương tự</h4>
+        <a asp-action="TheoLoai" asp-route-id="@Model.MaLoaiSanPham" class="text-hacom font-weight-bold small">Xem tất cả <i class="fa fa-angle-right"></i></a>
+    </div>
+
+    <div class="row">
+        @if (ViewBag.SimilarProducts != null)
+        {
+            @foreach (var item in (IEnumerable<HacomShop.Web.Models.SanPham>)ViewBag.SimilarProducts)
+            {
+                <div class="col-md-2-4 col-6 mb-4">
+                    <div class="card h-100 border-0 shadow-sm product-card-hover">
+                        <a asp-action="Details" asp-route-id="@item.MaSanPham" class="text-decoration-none">
+                            <div class="p-3">
+                                @if (!string.IsNullOrEmpty(item.DuongDanAnh))
+                                {
+                                    <img src="~/images/sanpham/@item.DuongDanAnh" class="card-img-top img-fluid" alt="@item.TenSanPham" style="height: 160px; object-fit: contain;">
+                                }
+                                else
+                                {
+                                    <img src="https://via.placeholder.com/200" class="card-img-top img-fluid" alt="No image">
+                                }
+                            </div>
+                            <div class="card-body p-2 text-center">
+                                <h6 class="card-title text-dark font-weight-bold mb-3" style="height: 40px; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.4; font-size: 15px;">
+                                    @item.TenSanPham
+                                </h6>
+
+                                <div class="product-price">
+                                    <p class="text-muted mb-0" style="text-decoration: line-through; font-size: 13px;">
+                                        @((item.GiaNiemYet * 1.1m).ToString("N0")) đ
+                                    </p>
+                                    <p class="text-hacom font-weight-bold mb-0" style="font-size: 16px;">
+                                        @item.GiaNiemYet.ToString("N0") đ
+                                    </p>
+                                </div>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+            }
+        }
+        else
+        {
+            <div class="col-12">
+                <p class="text-muted italic">Không có sản phẩm tương tự nào.</p>
+            </div>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function changeImg(element) {
+            $('#mainImg').attr('src', element.src);
+            $('.thumb-item').removeClass('active');
+            $(element).addClass('active');
+        }
+
+        $(document).ready(function () {
+            var hasFeedback = '@(TempData["Error"] != null || TempData["Success"] != null ? "true" : "false")';
+            if (hasFeedback === "true") {
+                $('.nav-tabs a[href="#review"]').tab('show');
+            }
+
+            const stockLimit = parseInt('@Model.SoLuong');
+            const input = $('#qty-input');
+
+            // Cấu hình Toast thông báo
+            const Toast = Swal.mixin({
+                toast: true,
+                position: 'top-end',
+                showConfirmButton: false,
+                timer: 1500,
+                didOpen: (toast) => {
+                    toast.addEventListener('mouseenter', Swal.stopTimer)
+                    toast.addEventListener('mouseleave', Swal.resumeTimer)
+                }
+            });
+
+            function toastMessage(icon, title) {
+                Toast.fire({ icon: icon, title: title });
+            }
+
+            // 1. Tăng số lượng (+)
+            $('#add').on('click', function() {
+                let currentVal = parseInt(input.val()) || 0;
+                if (currentVal < stockLimit) {
+                    input.val(currentVal + 1);
+                } else {
+                    toastMessage('warning', 'Đã đạt giới hạn tồn kho!');
+                }
+            });
+
+            // 2. Giảm số lượng (-)
+            $('#sub').on('click', function() {
+                let currentVal = parseInt(input.val()) || 0;
+                if (currentVal > 1) {
+                    input.val(currentVal - 1);
+                }
+            });
+
+            // 3. Tự nhập số
+            input.on('change', function() {
+                let val = parseInt($(this).val());
+                if (isNaN(val) || val < 1) {
+                    $(this).val(1);
+                    toastMessage('warning', 'Số lượng tối thiểu là 1');
+                }
+                else if (val > stockLimit) {
+                    $(this).val(stockLimit);
+                    toastMessage('warning', 'Chỉ còn ' + stockLimit + ' sản phẩm trong kho');
+                }
+            });
+
+            // =======================================================
+            // 4. XỬ LÝ AJAX THÊM VÀO GIỎ HÀNG NGAY TẠI ĐÂY (ĐỘC LẬP)
+            // =======================================================
+            $('#btn-add-to-cart').on('click', function (e) {
+                e.preventDefault();
+                var qty = parseInt(input.val());
+
+                if (stockLimit <= 0) {
+                    Swal.fire('Hết hàng', 'Sản phẩm này hiện đang hết hàng!', 'warning');
+                    return;
+                }
+
+                if(isNaN(qty) || qty > stockLimit || qty < 1) {
+                    Swal.fire('Lỗi', 'Vui lòng kiểm tra lại số lượng!', 'error');
+                    return;
+                }
+
+                // Viết AJAX thẳng ở đây để đảm bảo độ tin cậy 100%
+                $.ajax({
+                    url: '@Url.Action("ThemVaoGio", "GioHang")',
+                    type: 'POST',
+                    data: {
+                        id: '@Model.MaSanPham',
+                        soluong: qty
+                    },
+                    success: function (res) {
+                        if (res.success) {
+                            // Cập nhật số đỏ trên icon (Tác động vào _Layout)
+                            $('#cart-counter').text(res.totalItems);
+                            if (res.totalItems > 0) {
+                                $('#cart-counter').show();
+                            }
+                            $('#cart-counter').fadeOut(100).fadeIn(100).fadeOut(100).fadeIn(100);
+
+                            // Báo thành công
+                            Swal.fire({
+                                icon: 'success',
+                                title: 'Thành công',
+                                text: 'Đã thêm sản phẩm vào giỏ!',
+                                showConfirmButton: false,
+                                timer: 1500
+                            });
+                        } else {
+                            // Báo lỗi từ máy chủ (VD: quá tồn kho)
+                            Swal.fire({
+                                icon: 'error',
+                                title: 'Không thể thêm',
+                                text: res.message,
+                                confirmButtonColor: '#ed1b24'
+                            });
+                        }
+                    },
+                    error: function () {
+                        Swal.fire('Lỗi mạng', 'Không thể kết nối tới máy chủ!', 'error');
+                    }
+                });
+            });
+
+        });
+    </script>
+}

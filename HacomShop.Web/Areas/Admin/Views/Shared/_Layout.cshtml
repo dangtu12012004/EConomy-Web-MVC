@@ -1,0 +1,274 @@
+﻿@using HacomShop.Web.Common
+@using Microsoft.EntityFrameworkCore
+@using System.Security.Claims
+@inject HacomShop.Web.Data.HacomDbContext _context
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <title>@ViewData["Title"] - Quản lý HACOM</title>
+    <link href="~/vendor/fontawesome-free/css/all.min.css" rel="stylesheet" type="text/css">
+    <link href="https://fonts.googleapis.com/css?family=Nunito:200,200i,300,300i,400,400i,600,600i,700,700i,800,800i,900,900i" rel="stylesheet">
+    <link href="~/css/sb-admin-2.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
+    <link href="~/css/site.css" rel="stylesheet" asp-append-version="true" />
+    @RenderSection("Styles", required: false)
+</head>
+
+<body id="page-top">
+    @{
+        // Lấy Id của tài khoản đang đăng nhập hiện tại
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+        // Kiểm tra quyền cực kỳ ngắn gọn
+        bool quyenAdmin = Authorizer.HasPermission(_context, userId, "Admin");
+        bool showKinhDoanh = Authorizer.HasPermission(_context, userId, "BanHang");
+        bool showKho = Authorizer.HasPermission(_context, userId, "Kho");
+        bool showKyThuat = Authorizer.HasPermission(_context, userId, "KyThuat");
+        bool showBaoCao = Authorizer.HasPermission(_context, userId, "BaoCao");
+    }
+
+    <div id="wrapper" class="d-flex min-vh-100">
+
+        <ul class="navbar-nav bg-gradient-primary sidebar sidebar-dark accordion" id="accordionSidebar">
+            <a class="sidebar-brand d-flex align-items-center justify-content-center" asp-area="Admin" asp-controller="Home" asp-action="Index">
+                <div class="sidebar-brand-text mx-2">
+                    <img src="~/images/hacom.png" alt="Hacom Logo" style="max-height: 40px; width: auto;" />
+                </div>
+            </a>
+
+            <hr class="sidebar-divider my-0">
+            <li class="nav-item active">
+                <a class="nav-link" asp-area="Admin" asp-controller="Home" asp-action="Index">
+                    <i class="fas fa-fw fa-tachometer-alt"></i>
+                    <span>TỔNG QUAN</span>
+                </a>
+            </li>
+
+            @if (showKinhDoanh)
+            {
+                <hr class="sidebar-divider">
+                <div class="sidebar-heading">Bán Hàng & Giao Vận</div>
+                <li class="nav-item">
+                    <a class="nav-link collapsed" href="#" data-toggle="collapse" data-target="#collapseBanHang">
+                        <i class="fas fa-fw fa-bullhorn"></i>
+                        <span>Kinh doanh & Vận hành</span>
+                    </a>
+                    <div id="collapseBanHang" class="collapse" data-parent="#accordionSidebar">
+                        <div class="bg-white py-2 collapse-inner rounded">
+                            <a class="collapse-item" asp-area="Admin" asp-controller="DonHang" asp-action="Index">Quản lý Đơn hàng</a>
+                            <a class="collapse-item" asp-area="Admin" asp-controller="HoaDon" asp-action="Index">Quản lý Hóa Đơn</a>
+                            <a class="collapse-item" asp-area="Admin" asp-controller="DonViVanChuyen" asp-action="Index">Đơn vị Vận chuyển</a>
+                            <a class="collapse-item" asp-area="Admin" asp-controller="DanhGiaSanPham" asp-action="Index">Quản lý Đánh giá</a>
+                        </div>
+                    </div>
+                </li>
+            }
+
+            @if (showKho)
+            {
+                <hr class="sidebar-divider">
+                <div class="sidebar-heading">Kho & Vật Tư</div>
+                <li class="nav-item">
+                    <a class="nav-link collapsed" href="#" data-toggle="collapse" data-target="#collapseKho">
+                        <i class="fas fa-fw fa-warehouse"></i>
+                        <span>Nghiệp vụ Kho bãi</span>
+                    </a>
+                    <div id="collapseKho" class="collapse" data-parent="#accordionSidebar">
+                        <div class="bg-white py-2 collapse-inner rounded">
+                            <a class="collapse-item" asp-area="Admin" asp-controller="PhieuNhapKho" asp-action="Index">Nhập kho</a>
+                            <a class="collapse-item" asp-area="Admin" asp-controller="PhieuXuatKho" asp-action="Index">Xuất kho</a>
+                            <a class="collapse-item" asp-area="Admin" asp-controller="KiemKe" asp-action="Index">Kiểm kê tồn kho</a>
+                            <a class="collapse-item" asp-area="Admin" asp-controller="ThanhLy" asp-action="Index">Thanh lý hàng hỏng</a>
+                            <a class="collapse-item" asp-area="Admin" asp-controller="PhieuNhapLai" asp-action="Index">Nhập lại hàng từ Khách</a>
+                            <div class="collapse-divider"></div>
+                            <h6 class="collapse-header">Thiết lập nguồn:</h6>
+                            <a class="collapse-item" asp-area="Admin" asp-controller="Kho" asp-action="Index">Cơ sở Kho bãi</a>
+                            <a class="collapse-item" asp-area="Admin" asp-controller="NhaCungCap" asp-action="Index">Nhà Cung Cấp</a>
+                        </div>
+                    </div>
+                </li>
+            }
+
+            @* 👉 ĐÃ TÁCH KHỐI DỮ LIỆU SẢN PHẨM RA (CHO PHÉP KHO HOẶC ADMIN ĐỀU THẤY) *@
+            @if (quyenAdmin || showKho)
+            {
+                <hr class="sidebar-divider">
+                <div class="sidebar-heading">Dữ liệu Sản phẩm</div>
+
+                <li class="nav-item">
+                    <a class="nav-link collapsed" href="#" data-toggle="collapse" data-target="#collapseAdminSanPham">
+                        <i class="fas fa-fw fa-laptop"></i>
+                        <span>Dữ liệu SP</span>
+                    </a>
+                    <div id="collapseAdminSanPham" class="collapse" data-parent="#accordionSidebar">
+                        <div class="bg-white py-2 collapse-inner rounded">
+                            <a class="collapse-item" asp-area="Admin" asp-controller="SanPham" asp-action="Index">Danh sách Sản phẩm</a>
+                            <a class="collapse-item" asp-area="Admin" asp-controller="SanPham" asp-action="PriceHistory">Lịch sử sửa giá</a>
+                            <a class="collapse-item" asp-area="Admin" asp-controller="DanhMuc" asp-action="Index">Danh mục SP</a>
+                            <a class="collapse-item" asp-area="Admin" asp-controller="LoaiSanPham" asp-action="Index">Loại Vật tư</a>
+                            <a class="collapse-item" asp-area="Admin" asp-controller="HangSanXuat" asp-action="Index">Hãng (Brand)</a>
+                            <a class="collapse-item" asp-area="Admin" asp-controller="DonViTinh" asp-action="Index">Đơn vị Tính</a>
+                        </div>
+                    </div>
+                </li>
+            }
+
+            @if (showKyThuat)
+            {
+                <hr class="sidebar-divider">
+                <div class="sidebar-heading">Phòng Kỹ Thuật</div>
+                <li class="nav-item">
+                    <a class="nav-link collapsed" href="#" data-toggle="collapse" data-target="#collapseKyThuat">
+                        <i class="fas fa-fw fa-tools"></i>
+                        <span>Bảo hành & Sửa chữa</span>
+                    </a>
+                    <div id="collapseKyThuat" class="collapse" data-parent="#accordionSidebar">
+                        <div class="bg-white py-2 collapse-inner rounded">
+                            <a class="collapse-item" asp-area="Admin" asp-controller="TiepNhanBaoHanh" asp-action="Index">Tiếp nhận Bảo hành</a>
+                            <a class="collapse-item" asp-area="Admin" asp-controller="PhieuSuaChuaDichVu" asp-action="Index">Sửa chữa Dịch vụ</a>
+                            <a class="collapse-item" asp-area="Admin" asp-controller="PhieuXuatTraBaoHanh" asp-action="Index">Xuất trả Khách</a>
+                            <a class="collapse-item" asp-area="Admin" asp-controller="BaoHanh" asp-action="Index">Tra cứu Lịch sử</a>
+                        </div>
+                    </div>
+                </li>
+            }
+
+            @if (showBaoCao)
+            {
+                <hr class="sidebar-divider">
+                <div class="sidebar-heading">Kế toán & Tài chính</div>
+                <li class="nav-item">
+                    <a class="nav-link" asp-area="Admin" asp-controller="BaoCao" asp-action="Index">
+                        <i class="fas fa-fw fa-chart-pie"></i>
+                        <span>Báo cáo Thống kê</span>
+                    </a>
+                </li>
+            }
+
+            @* 👉 CÁC QUYỀN HỆ THỐNG VÀ NHÂN SỰ CHỈ DÀNH RIÊNG CHO ADMIN *@
+            @if (quyenAdmin)
+            {
+                <hr class="sidebar-divider">
+                <div class="sidebar-heading">Quản trị Cấp cao (Admin)</div>
+
+                <li class="nav-item">
+                    <a class="nav-link collapsed" href="#" data-toggle="collapse" data-target="#collapseAdminMarketing">
+                        <i class="fas fa-fw fa-bullhorn"></i>
+                        <span>Marketing & Quảng cáo</span>
+                    </a>
+                    <div id="collapseAdminMarketing" class="collapse" data-parent="#accordionSidebar">
+                        <div class="bg-white py-2 collapse-inner rounded">
+                            <a class="collapse-item" asp-area="Admin" asp-controller="KhuyenMai" asp-action="Index">Mã Khuyến mãi</a>
+                            <a class="collapse-item" asp-area="Admin" asp-controller="Slider" asp-action="Index">Banner Slider</a>
+                        </div>
+                    </div>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link collapsed" href="#" data-toggle="collapse" data-target="#collapseAdminHeThong">
+                        <i class="fas fa-fw fa-user-shield"></i>
+                        <span>Nhân sự và Hệ thống</span>
+                    </a>
+                    <div id="collapseAdminHeThong" class="collapse" data-parent="#accordionSidebar">
+                        <div class="bg-white py-2 collapse-inner rounded">
+                            <a class="collapse-item" asp-area="Admin" asp-controller="NhanVien" asp-action="Index">Hồ sơ Nhân viên</a>
+                            <a class="collapse-item" asp-area="Admin" asp-controller="ChucVu" asp-action="Index">Nhóm Chức vụ</a>
+                            <a class="collapse-item" asp-area="Admin" asp-controller="Permission" asp-action="Index">Phân quyền</a>
+                            <a class="collapse-item" asp-area="Admin" asp-controller="LienHe" asp-action="Index">Quản lý Liên Hệ</a>
+                            <a class="collapse-item" asp-area="Admin" asp-controller="Customer" asp-action="Index">Quản lý Khách hàng</a>
+                            <a class="collapse-item" asp-area="Admin" asp-controller="HeThong" asp-action="Index">Sao lưu & Phục hồi dữ liệu</a>
+                        </div>
+                    </div>
+                </li>
+            }
+
+            <hr class="sidebar-divider d-none d-md-block">
+            <div class="text-center d-none d-md-inline">
+                <button class="rounded-circle border-0" id="sidebarToggle"></button>
+            </div>
+        </ul>
+
+        <div id="content-wrapper" class="d-flex flex-column w-100 flex-grow-1">
+            <div id="content" class="flex-grow-1">
+                <nav class="navbar navbar-expand navbar-light bg-white topbar mb-4 static-top shadow">
+                    <button id="sidebarToggleTop" class="btn btn-link d-md-none rounded-circle mr-3">
+                        <i class="fa fa-bars"></i>
+                    </button>
+                    <ul class="navbar-nav ml-auto">
+                        @await Component.InvokeAsync("AdminNotification")
+                        <li class="nav-item dropdown no-arrow">
+                            <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button" data-toggle="dropdown">
+                                <span class="mr-2 d-none d-lg-inline text-gray-600 font-weight-bold">
+                                    @(User.Identity?.Name ?? "Tài khoản")
+                                </span>
+                                <img class="img-profile rounded-circle" src="~/img/undraw_profile.svg">
+                            </a>
+                            <div class="dropdown-menu dropdown-menu-right shadow animated--grow-in">
+                                <a class="dropdown-item" asp-area="Admin" asp-controller="Account" asp-action="Profile">
+                                    <i class="fas fa-user fa-sm fa-fw mr-2 text-gray-400"></i> Hồ sơ cá nhân
+                                </a>
+                                <div class="dropdown-divider"></div>
+                                <a class="dropdown-item" href="#" data-toggle="modal" data-target="#logoutModal">
+                                    <i class="fas fa-sign-out-alt fa-sm fa-fw mr-2 text-gray-400"></i> Đăng xuất
+                                </a>
+                            </div>
+                        </li>
+                    </ul>
+                </nav>
+
+                <div class="container-fluid mb-5">
+                    @RenderBody()
+                </div>
+            </div>
+
+            <footer class="bg-white sticky-footer shadow-sm mt-auto border-top">
+                <div class="container my-auto">
+                    <div class="copyright text-center my-auto font-weight-bold text-muted">
+                        <span>Hệ thống Quản lý HACOM &copy; Phát triển bởi Ly Huyền Tú - KPM63ĐH @DateTime.Now.Year</span>
+                    </div>
+                </div>
+            </footer>
+        </div>
+    </div>
+
+    <a class="scroll-to-top rounded" href="#page-top"><i class="fas fa-angle-up"></i></a>
+
+    <div class="modal fade" id="logoutModal" tabindex="-1" role="dialog">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header bg-danger text-white">
+                    <h5 class="modal-title">Xác nhận đăng xuất</h5>
+                    <button class="close text-white" type="button" data-dismiss="modal"><span>×</span></button>
+                </div>
+                <div class="modal-body">Bạn có chắc chắn muốn thoát khỏi phiên làm việc hiện tại?</div>
+                <div class="modal-footer">
+                    <button class="btn btn-secondary" type="button" data-dismiss="modal">Hủy</button>
+                    <a class="btn btn-danger" asp-area="Admin" asp-controller="Account" asp-action="Logout">Đăng xuất</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="~/vendor/jquery/jquery.min.js"></script>
+    <script src="~/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+    <script src="~/vendor/jquery-easing/jquery.easing.min.js"></script>
+    <script src="~/js/sb-admin-2.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <script>
+        $(document).ready(function () {
+        window.setTimeout(function () {
+        $(".alert").fadeTo(500, 0).slideUp(500, function () {
+        $(this).remove();
+        });
+        }, 2000);
+        });
+    </script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

@@ -1,0 +1,139 @@
+﻿@model IEnumerable<HacomShop.Web.ViewModels.NhanVienUserViewModel>
+@{
+    Layout = "_Layout";
+    ViewData["Title"] = "Hồ sơ nhân viên hệ thống";
+}
+
+<div class="container-fluid pt-4">
+    <div class="card shadow border-0">
+        <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center p-3">
+            <h5 class="mb-0"><i class="fas fa-users-cog mr-2"></i> QUẢN LÝ HỒ SƠ NHÂN VIÊN HỆ THỐNG</h5>
+            <a href="/Admin/Account/Create" class="btn btn-light text-primary font-weight-bold shadow-sm">
+                <i class="fas fa-user-plus mr-1"></i> Thêm tài khoản mới
+            </a>
+        </div>
+        <div class="card-body">
+            
+            @* --- FORM LỌC CHỨC VỤ --- *@
+            <form method="get" asp-action="Index" class="mb-4 bg-light p-3 rounded">
+                <div class="form-row align-items-center">
+                    <div class="col-md-4 my-1">
+                        <div class="input-group">
+                            <div class="input-group-prepend">
+                                <span class="input-group-text bg-white"><i class="fas fa-filter text-muted"></i></span>
+                            </div>
+                            <select name="maChucVu" class="form-control">
+                                <option value="">-- Tất cả chức vụ --</option>
+                                @if (ViewBag.ChucVuList != null)
+                                {
+                                    foreach (var role in ViewBag.ChucVuList)
+                                    {
+                                        if (string.Equals(role.TenChucVu, ViewBag.CurrentMaChucVu, StringComparison.OrdinalIgnoreCase))
+                                        {
+                                            <option value="@role.TenChucVu" selected="selected">@role.TenChucVu</option>
+                                        }
+                                        else
+                                        {
+                                            <option value="@role.TenChucVu">@role.TenChucVu</option>
+                                        }
+                                    }
+                                }
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-md-4 my-1">
+                        <button type="submit" class="btn btn-primary px-4 shadow-sm">
+                            <i class="fas fa-bullseye mr-1"></i> Lọc dữ liệu
+                        </button>
+                        <a href="@Url.Action("Index", "NhanVien")" class="btn btn-secondary px-3 ml-1 shadow-sm">
+                            <i class="fas fa-sync-alt mr-1"></i> Làm mới
+                        </a>
+                    </div>
+                </div>
+            </form>
+
+            @* --- BẢNG HIỂN THỊ CO GIÃN TỰ NHIÊN THEO BOOTSTRAP --- *@
+            <div class="table-responsive">
+                <table class="table table-bordered table-hover text-center align-middle">
+                    <thead class="bg-light text-dark font-weight-bold">
+                        <tr>
+                            <th>STT</th>
+                            <th>Tên đăng nhập</th>
+                            <th>Họ và tên</th>
+                            <th>Số điện thoại</th>
+                            <th>Email</th>
+                            <th>Chức vụ</th>
+                            <th>Quyền hệ thống</th>
+                            <th>Hành động</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model == null || !Model.Any())
+                        {
+                            <tr>
+                                <td colspan="8" class="text-muted p-4">Không tìm thấy tài khoản nhân sự nào phù hợp.</td>
+                            </tr>
+                        }
+                        else
+                        {
+                            int stt = 1;
+                            foreach (var item in Model)
+                            {
+                                <tr>
+                                    <td>@(stt++)</td>
+                                    <td class="text-primary font-weight-bold">@item.Username</td>
+                                    <td>@item.FullName</td>
+                                    <td>@item.PhoneNumber</td>
+                                    
+                                    @* Sử dụng text-break để Email tự xuống dòng khi chạm biên, tránh đẩy tràn bảng *@
+                                    <td class="text-break small">@item.Email</td>
+                                    
+                                    <td class="text-success font-weight-bold">@item.ChucVu</td>
+                                    
+                                    <td>
+                                        <span class="badge badge-info p-2 font-weight-bold">
+                                            @item.QuyenHeThong
+                                        </span>
+                                    </td>
+                                    
+                                    @* Thêm text-nowrap để nút Sửa và form Khóa luôn nằm thẳng hàng ngang *@
+                                    <td class="text-nowrap">
+                                        <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-warning btn-sm shadow-sm text-dark font-weight-bold mr-1" title="Sửa thông tin">
+                                            <i class="fas fa-edit"></i> Sửa
+                                        </a>
+                                        
+                                        @* Thay đổi thuộc tính và thêm asp-antiforgery="true" *@
+                                        <form asp-area="Admin"
+                                              asp-controller="NhanVien"
+                                              asp-action="ToggleLock"
+                                              asp-route-id="@item.Id"
+                                              method="post"
+                                              asp-antiforgery="true"
+                                              style="display:inline;"
+                                              onsubmit="return confirm('Bạn có chắc chắn muốn thay đổi trạng thái hoạt động của tài khoản này?');">
+
+                                            @if (item.LockoutEnabled)
+                                            {
+                                                @* Tài khoản thực sự ĐANG BỊ KHÓA -> Hiện nút màu xanh để mở khóa *@
+                                                <button type="submit" class="btn btn-success btn-sm shadow-sm font-weight-bold" title="Mở khóa tài khoản này">
+                                                    <i class="fas fa-unlock mr-1"></i> Mở khóa
+                                                </button>
+                                            }
+                                            else
+                                            {
+                                                @* Tài khoản thực sự ĐANG HOẠT ĐỘNG -> Hiện nút đỏ để khóa *@
+                                                <button type="submit" class="btn btn-danger btn-sm shadow-sm font-weight-bold" title="Khóa tài khoản này">
+                                                    <i class="fas fa-user-slash mr-1"></i> Khóa
+                                                </button>
+                                            }
+                                        </form>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

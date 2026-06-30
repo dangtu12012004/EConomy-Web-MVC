@@ -1,0 +1,98 @@
+﻿@model HacomShop.Web.Common.PageResult<HacomShop.Web.Models.PhieuNhapLai>
+@{
+    ViewData["Title"] = "Quản lý Phiếu Nhập Lại Hàng";
+}
+<div class="card shadow mb-4 border-0">
+    <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between bg-white border-bottom border-danger">
+        <h6 class="m-0 font-weight-bold text-danger text-uppercase"><i class="fas fa-undo-alt mr-2"></i> DANH SÁCH KHÁCH TRẢ HÀNG & HOÀN TIỀN</h6>
+        <a asp-action="Create" class="btn btn-danger btn-sm shadow-sm font-weight-bold">
+            <i class="fas fa-plus"></i> Lập Phiếu Nhập Lại
+        </a>
+    </div>
+
+    <div class="card-body p-0">
+        @if (TempData["SuccessMessage"] != null)
+        {
+            <div class="alert alert-success shadow-sm m-3">
+                <i class="fas fa-check-circle"></i> @TempData["SuccessMessage"]
+            </div>
+        }
+        @if (TempData["ErrorMessage"] != null)
+        {
+            <div class="alert alert-danger shadow-sm m-3">
+                <i class="fas fa-exclamation-triangle"></i> @TempData["ErrorMessage"]
+            </div>
+        }
+
+        <div class="px-3 py-3 border-bottom bg-light">
+            <form asp-action="Index" method="get" class="m-0">
+                <div class="row gx-2 align-items-center">
+                    <div class="col-md-5 mb-2 mb-md-0">
+                        <div class="input-group shadow-sm">
+                            <input type="text" name="searchString" value="@ViewBag.CurrentSearchString" class="form-control border-danger" placeholder="Tìm Mã phiếu, Đơn gốc, Tên KH, SĐT..." />
+                            <div class="input-group-append">
+                                <span class="input-group-text bg-danger text-white border-danger"><i class="fas fa-search"></i></span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-7">
+                        <button class="btn btn-danger font-weight-bold shadow-sm mr-1" type="submit"><i class="fas fa-filter"></i> Tìm kiếm</button>
+                        <a asp-action="Index" class="btn btn-outline-secondary shadow-sm" title="Xóa bộ lọc"><i class="fas fa-sync-alt"></i> Làm mới</a>
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        <div class="table-responsive p-3">
+            <table class="table table-bordered table-hover text-center align-middle">
+                <thead class="bg-light text-dark">
+                    <tr>
+                        <th>Mã Phiếu</th>
+                        <th>Ngày Nhập Lại</th>
+                        <th>Đơn Gốc</th>
+                        <th class="text-left">Khách Hàng</th>
+                        <th>SĐT</th>
+                        <th>Nhân Viên Xử Lý</th>
+                        <th class="text-right">Tổng Hoàn Trả</th>
+                        <th>Hành Động</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model != null && Model.Items.Any())
+                    {
+                        foreach (var item in Model.Items)
+                        {
+                            <tr>
+                                <td class="font-weight-bold text-danger">@item.MaPhieuNhapLai</td>
+                                <td>@item.NgayLapPhieu.ToString("dd/MM/yyyy HH:mm")</td>
+                                <td class="font-weight-bold">#@item.MaDonHang</td>
+                                <td class="text-left font-weight-bold">@item.TenKhachHang</td>
+                                <td>@item.SoDienThoai</td>
+
+                                <td>
+                                    <span class="badge badge-light border border-secondary text-dark p-2">
+                                        <i class="fas fa-user-tag text-info mr-1"></i> @item.NhanVien?.TenNhanVien
+                                    </span>
+                                </td>
+
+                                <td class="text-right font-weight-bold text-success">@item.TongTienHoanTra.ToString("N0") đ</td>
+                                <td>
+                                    <a asp-action="Details" asp-route-id="@item.MaPhieuNhapLai" class="btn btn-sm btn-info shadow-sm mr-1" title="Xem chi tiết">
+                                        <i class="fas fa-eye"></i>
+                                    </a>
+                                    <a asp-action="Details" asp-route-id="@item.MaPhieuNhapLai" class="btn btn-sm btn-secondary shadow-sm" target="_blank" title="In Phiếu">
+                                        <i class="fas fa-print"></i> In
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr><td colspan="8" class="text-center text-muted py-5">Chưa có phiếu nhập lại nào.</td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

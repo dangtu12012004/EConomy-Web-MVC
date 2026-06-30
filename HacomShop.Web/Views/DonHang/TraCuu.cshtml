@@ -1,0 +1,41 @@
+﻿@{
+    ViewData["Title"] = "Tra cứu đơn hàng cá nhân";
+}
+
+<div class="container my-5">
+    <div class="row justify-content-center">
+        <div class="col-md-5">
+            <div class="card shadow border-0">
+                <div class="card-body p-5">
+                    <div class="text-center mb-4">
+                        <div class="icon-box mb-3" style="font-size: 3rem; color: #ed1c24;">
+                            <i class="fas fa-search-location"></i>
+                        </div>
+                        <h3 class="font-weight-bold">Tra cứu nhanh</h3>
+                        <p class="text-muted">Nhập mã đơn hàng để xem trạng thái xử lý</p>
+                    </div>
+
+                    <form asp-action="TraCuu" method="post">
+                        <div class="form-group mb-4">
+                            <label class="font-weight-bold small text-uppercase">Mã đơn hàng của bạn</label>
+                            <input type="text" name="maDonHang"
+                                   class="form-control form-control-lg border-danger"
+                                   placeholder="Ví dụ: 10025" required />
+                        </div>
+                        
+                        <button type="submit" class="btn btn-danger btn-block btn-lg font-weight-bold shadow"
+                                style="background-color: #ed1c24;">
+                            XEM TRẠNG THÁI
+                        </button>
+                    </form>
+
+                    <div class="text-center mt-4">
+                        <a asp-action="HistoryOrder" asp-controller="Account" class="text-muted small">
+                          Xem toàn bộ lịch sử mua hàng
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

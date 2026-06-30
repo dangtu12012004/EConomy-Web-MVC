@@ -1,0 +1,182 @@
+﻿@model HacomShop.Web.Models.PhieuKiemKe
+@{
+    Layout = null; // Tắt giao diện Admin chung
+    // Tính toán số liệu tổng quan để hiển thị ở cuối bảng
+    int tongHeThong = Model.ChiTietKiemKes.Sum(x => x.SoLuongHeThong);
+    int tongThucTe = Model.ChiTietKiemKes.Sum(x => x.SoLuongThucTe);
+    int tongChenhLech = Model.ChiTietKiemKes.Sum(x => x.DoLech);
+}
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <title>In Phiếu Kiểm Kê - @Model.MaPhieuKiemKe</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css">
+    <style>
+        body { font-family: "Times New Roman", Times, serif; font-size: 15px; color: #000; background: #fff; line-height: 1.5; }
+        .print-container { width: 100%; max-width: 900px; margin: 0 auto; padding: 20px; }
+        
+        /* Chỉnh bảng biểu sắc nét hơn */
+        .table-bordered th, .table-bordered td { border: 1px solid #000 !important; padding: 6px; vertical-align: middle;}
+        .table th { background-color: #e9ecef !important; -webkit-print-color-adjust: exact; text-align: center; font-weight: bold; }
+        
+        .header-title { font-size: 24px; font-weight: bold; margin-top: 15px; letter-spacing: 1px; }
+        .signature-box { margin-top: 50px; page-break-inside: avoid; }
+        .italic-text { font-style: italic; color: #555; }
+        .info-block { background-color: #f8f9fa !important; border: 1px dashed #000; padding: 12px; margin-bottom: 20px; -webkit-print-color-adjust: exact; }
+
+        @@media print {
+            .no-print { display: none !important; }
+            body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+            @@page { size: A4 portrait; margin: 15mm; }
+        }
+    </style>
+</head>
+<body onload="window.print()">
+    <div class="print-container">
+        
+        <div class="text-right mb-3 no-print">
+            <button onclick="window.print()" class="btn btn-primary shadow-sm font-weight-bold px-4">🖨️ In Phiếu</button>
+            <button onclick="window.close()" class="btn btn-secondary shadow-sm px-4">Đóng</button>
+        </div>
+
+        <div class="row">
+            <div class="col-7">
+                <h5 class="font-weight-bold text-uppercase mb-1">CÔNG TY CỔ PHẦN ĐẦU TƯ CÔNG NGHỆ HACOM</h5>
+                <p class="mb-0"><strong>Trụ sở:</strong> 131 Lê Thanh Nghị, Hai Bà Trưng, Hà Nội</p>
+                <p class="mb-0"><strong>Điện thoại:</strong> 1900 1903 - <strong>Website:</strong> hacom.vn</p>
+            </div>
+            <div class="col-5 text-right">
+                <p class="mb-0"><strong>Mã phiếu:</strong> <span class="font-weight-bold" style="font-size: 1.1em;">@Model.MaPhieuKiemKe</span></p>
+                <p class="mb-0"><strong>Ngày kiểm kê:</strong> @Model.NgayKiemKe.ToString("dd/MM/yyyy HH:mm")</p>
+                <p class="mb-0 italic-text small">Giờ in phiếu: @DateTime.Now.ToString("dd/MM/yyyy HH:mm")</p>
+            </div>
+        </div>
+
+        <hr style="border-top: 2px solid #000; margin: 15px 0;" />
+
+        <div class="text-center mb-4">
+            <h2 class="header-title text-uppercase">BIÊN BẢN KIỂM KÊ KHO HÀNG</h2>
+            <p class="mb-0 italic-text">
+                Trạng thái hệ thống: @(Model.TrangThai == 1 ? "Bản nháp / Chưa cân bằng" : "Đã chốt cân bằng dữ liệu kho")
+            </p>
+        </div>
+
+        <div class="info-block">
+            <div class="row">
+                <div class="col-6">
+                    <p class="mb-2"><strong>Kho thực hiện kiểm kê:</strong> @Model.Kho?.TenKho</p>
+                </div>
+                <div class="col-6" style="border-left: 1px dashed #666;">
+                    <p class="mb-2"><strong>Nhân viên kiểm kê:</strong> @Model.NhanVien?.TenNhanVien</p>
+                    <p class="mb-0"><strong>Mã số nhân viên:</strong> @Model.NhanVien?.MaNhanVien</p>
+                </div>
+            </div>
+            @if (!string.IsNullOrEmpty(Model.GhiChu))
+            {
+                <div class="row mt-2 pt-2" style="border-top: 1px dashed #ccc;">
+                    <div class="col-12">
+                        <p class="mb-0"><strong>Nội dung / Ghi chú đợt kiểm kê:</strong> @Model.GhiChu</p>
+                    </div>
+                </div>
+            }
+        </div>
+
+        <table class="table table-bordered text-center align-middle mb-4">
+            <thead>
+                <tr>
+                    <th width="5%">STT</th>
+                    <th width="10%">Mã SP</th>
+                    <th width="28%" class="text-left">Tên Hàng Hóa</th>
+                    <th width="7%">ĐVT</th>
+                    <th width="10%">Sổ Sách</th>
+                    <th width="10%">Thực Tế</th>
+                    <th width="10%">Độ Lệch</th>
+
+                    <th width="20%">Mã Serial Lỗi (Nếu có)</th>
+                </tr>
+            </thead>
+            <tbody>
+                @{
+                    int stt = 1;
+                }
+                @foreach (var item in Model.ChiTietKiemKes)
+                {
+                    <tr>
+                        <td>@(stt++)</td>
+                        <td><strong>@item.MaSanPham</strong></td>
+                        <td class="text-left">@item.SanPham?.TenSanPham</td>
+                        <td>@(item.SanPham?.DonViTinh?.TenDonViTinh ?? "Cái")</td>
+                        <td>@item.SoLuongHeThong</td>
+                        <td><strong>@item.SoLuongThucTe</strong></td>
+                        <td class="font-weight-bold">
+                            @if (item.DoLech > 0)
+                            {
+                                <span>+@item.DoLech</span>
+                            }
+                            else if (item.DoLech < 0)
+                            {
+
+                                <span>@item.DoLech</span>
+                            }
+                            else
+                            {
+
+                                <span class="text-muted">0</span>
+                            }
+                        </td>
+
+                        <td class="text-left">
+                            @if (!string.IsNullOrWhiteSpace(item.DanhSachSerialLoi))
+                            {
+                                <span class="font-italic">@item.DanhSachSerialLoi</span>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+            <tfoot>
+                <tr class="font-weight-bold" style="background-color: #f9f9f9 !important;">
+                    <td colspan="4" class="text-right">TỔNG CỘNG SỐ LƯỢNG:</td>
+                    <td>@tongHeThong</td>
+                    <td>@tongThucTe</td>
+                    <td>
+                        @if (tongChenhLech > 0)
+                        {
+                            <span>+@tongChenhLech</span>
+                        }
+                        else
+                        {
+
+                            <span>@tongChenhLech</span>
+                        }
+                    </td>
+                    <td></td>
+                </tr>
+            </tfoot>
+        </table>
+
+        <div class="row text-center signature-box">
+            <div class="col-4">
+                <p class="font-weight-bold mb-0">NGƯỜI LẬP PHIẾU</p>
+                <p class="italic-text mb-4">(Ký, ghi rõ họ tên)</p>
+                <br /><br /><br />
+                <p class="font-weight-bold mb-0">@Model.NhanVien?.TenNhanVien</p>
+                <p class="small text-muted mb-0">Mã số: @Model.NhanVien?.MaNhanVien</p>
+            </div>
+            <div class="col-4">
+                <p class="font-weight-bold mb-0">THỦ KHO ĐẠI DIỆN</p>
+                <p class="italic-text mb-4">(Ký, ghi rõ họ tên)</p>
+                <br /><br /><br />
+                <p class="font-weight-bold mb-0">.........................................</p>
+            </div>
+            <div class="col-4">
+                <p class="font-weight-bold mb-0">BAN GIÁM ĐỐC / KẾ TOÁN</p>
+                <p class="italic-text mb-4">(Ký, đóng dấu)</p>
+                <br /><br /><br />
+                <p class="font-weight-bold mb-0">.........................................</p>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

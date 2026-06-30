@@ -1,0 +1,388 @@
+﻿@using System.Security.Claims
+@using HacomShop.Web.Common
+@using Microsoft.EntityFrameworkCore
+@inject HacomShop.Web.Data.HacomDbContext _context
+
+@{
+    ViewData["Title"] = "Bảng điều khiển HACOM";
+
+    // =========================================================================================
+    // LOGIC KIỂM TRA QUYỀN ĐỂ ẨN/HIỆN GIAO DIỆN TỰ ĐỘNG
+    // =========================================================================================
+    // Lấy Id của tài khoản đang đăng nhập hiện tại
+    var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+    // Kiểm tra quyền cực kỳ ngắn gọn
+    bool quyenAdmin = Authorizer.HasPermission(_context, userId, "Admin");
+    bool showKinhDoanh = Authorizer.HasPermission(_context, userId, "BanHang");
+    bool showKho = Authorizer.HasPermission(_context, userId, "Kho");
+    bool showKyThuat = Authorizer.HasPermission(_context, userId, "KyThuat");
+    bool showBaoCao = Authorizer.HasPermission(_context, userId, "BaoCao");
+}
+
+<div class="d-sm-flex align-items-center justify-content-between mb-4">
+    <h1 class="h3 mb-0 text-gray-800 font-weight-bold">
+        <i class="fas fa-tachometer-alt text-primary mr-2"></i> TỔNG QUAN HỆ THỐNG
+    </h1>
+    <div class="text-right d-none d-sm-block">
+        <span class="text-muted small font-weight-bold">Cập nhật: @DateTime.Now.ToString("dd/MM/yyyy HH:mm")</span>
+    </div>
+</div>
+
+@*CHỈ NHÂN VIÊN KẾ TOÁN/ADMIN MỚI THẤY KHỐI NÀY *@
+@if (showBaoCao && ViewBag.TongDonHang != null)
+{
+    <div class="row mb-5">
+        <div class="col-xl-3 col-md-6 mb-3">
+            <div class="card border-left-success shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-success text-uppercase mb-1">Tổng Doanh Thu</div>
+                            @{
+                                decimal tongDoanhThu = (ViewBag.DoanhThuBanHang ?? 0) + (ViewBag.DoanhThuDichVu ?? 0);
+                            }
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">@tongDoanhThu.ToString("N0") đ</div>
+                        </div>
+                        <div class="col-auto"><i class="fas fa-dollar-sign fa-2x text-gray-300"></i></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6 mb-3">
+            <div class="card border-left-primary shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">Đơn Hàng (Tổng)</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">@ViewBag.TongDonHang</div>
+                        </div>
+                        <div class="col-auto"><i class="fas fa-shopping-cart fa-2x text-gray-300"></i></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6 mb-3">
+            <div class="card border-left-warning shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">Đang xử lý Bảo Hành</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">@ViewBag.DangBaoHanh</div>
+                        </div>
+                        <div class="col-auto"><i class="fas fa-shield-alt fa-2x text-gray-300"></i></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6 mb-3">
+            <div class="card border-left-danger shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-danger text-uppercase mb-1">Máy Sửa Dịch Vụ</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">@ViewBag.DangSuaChua</div>
+                        </div>
+                        <div class="col-auto"><i class="fas fa-tools fa-2x text-gray-300"></i></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@* 👉 NHÓM BÁN HÀNG *@
+@if (showKinhDoanh)
+{
+    <h5 class="h6 mb-3 text-primary font-weight-bold border-bottom pb-2"><i class="fas fa-bullhorn mr-2"></i> KINH DOANH & GIAO VẬN</h5>
+    <div class="row mb-4">
+        <div class="col-xl-3 col-md-6 mb-3">
+            <a href="/Admin/DonHang/Index" class="text-decoration-none">
+                <div class="card border-left-primary shadow h-100 py-2 menu-card bg-primary text-white">
+                    <div class="card-body d-flex align-items-center justify-content-between">
+                        <span class="font-weight-bold">Quản lý Đơn hàng</span><i class="fas fa-clipboard-list fa-2x text-white-50"></i>
+                    </div>
+                </div>
+            </a>
+        </div>
+        <div class="col-xl-3 col-md-6 mb-3">
+            <a href="/Admin/DonViVanChuyen/Index" class="text-decoration-none">
+                <div class="card border-left-primary shadow h-100 py-2 menu-card">
+                    <div class="card-body d-flex align-items-center justify-content-between">
+                        <span class="font-weight-bold text-primary">Đơn vị Vận chuyển</span><i class="fas fa-truck fa-2x text-gray-300"></i>
+                    </div>
+                </div>
+            </a>
+        </div>
+    </div>
+}
+
+@* 👉 NHÓM KHO BÃI *@
+@if (showKho)
+{
+    <h5 class="h6 mb-3 text-success font-weight-bold border-bottom pb-2"><i class="fas fa-warehouse mr-2"></i> KHO BÃI & NGUỒN HÀNG</h5>
+    <div class="row mb-4">
+        <div class="col-xl-2 col-md-4 mb-3">
+            <a href="/Admin/PhieuNhapKho/Index" class="text-decoration-none">
+                <div class="card border-left-success shadow h-100 py-2 menu-card bg-success text-white">
+                    <div class="card-body d-flex flex-column align-items-center justify-content-center text-center">
+                        <i class="fas fa-file-import fa-2x text-white-50 mb-2"></i><span class="font-weight-bold small">Nhập Kho</span>
+                    </div>
+                </div>
+            </a>
+        </div>
+        <div class="col-xl-2 col-md-4 mb-3">
+            <a href="/Admin/PhieuXuatKho/Index" class="text-decoration-none">
+                <div class="card border-left-warning shadow h-100 py-2 menu-card bg-warning text-white">
+                    <div class="card-body d-flex flex-column align-items-center justify-content-center text-center">
+                        <i class="fas fa-shipping-fast fa-2x text-white-50 mb-2"></i><span class="font-weight-bold text-dark small">Xuất Kho</span>
+                    </div>
+                </div>
+            </a>
+        </div>
+        <div class="col-xl-2 col-md-4 mb-3">
+            <a href="/Admin/KiemKe/Index" class="text-decoration-none">
+                <div class="card border-left-success shadow h-100 py-2 menu-card">
+                    <div class="card-body d-flex flex-column align-items-center justify-content-center text-center">
+                        <i class="fas fa-boxes fa-2x text-gray-300 mb-2"></i><span class="font-weight-bold text-success small">Kiểm kê tồn</span>
+                    </div>
+                </div>
+            </a>
+        </div>
+        <div class="col-xl-2 col-md-4 mb-3">
+            <a href="/Admin/ThanhLy/Index" class="text-decoration-none">
+                <div class="card border-left-success shadow h-100 py-2 menu-card">
+                    <div class="card-body d-flex flex-column align-items-center justify-content-center text-center">
+                        <i class="fas fa-trash-restore fa-2x text-gray-300 mb-2"></i><span class="font-weight-bold text-success small">Thanh lý kho</span>
+                    </div>
+                </div>
+            </a>
+        </div>
+        <div class="col-xl-2 col-md-4 mb-3">
+            <a href="/Admin/PhieuNhapLai/Index" class="text-decoration-none">
+                <div class="card border-left-success shadow h-100 py-2 menu-card">
+                    <div class="card-body d-flex flex-column align-items-center justify-content-center text-center">
+                        <i class="fas fa-file-import fa-2x text-gray-300 mb-2"></i><span class="font-weight-bold text-success small">Nhập lại sản phẩm</span>
+                    </div>
+                </div>
+            </a>
+        </div>
+        <div class="col-xl-2 col-md-4 mb-3">
+            <a href="/Admin/Kho/Index" class="text-decoration-none">
+                <div class="card border-left-success shadow h-100 py-2 menu-card">
+                    <div class="card-body d-flex flex-column align-items-center justify-content-center text-center">
+                        <i class="fas fa-building fa-2x text-gray-300 mb-2"></i><span class="font-weight-bold text-success small">Cơ sở Kho bãi</span>
+                    </div>
+                </div>
+            </a>
+        </div>
+        <div class="col-xl-2 col-md-4 mb-3">
+            <a href="/Admin/NhaCungCap/Index" class="text-decoration-none">
+                <div class="card border-left-success shadow h-100 py-2 menu-card">
+                    <div class="card-body d-flex flex-column align-items-center justify-content-center text-center">
+                        <i class="fas fa-handshake fa-2x text-gray-300 mb-2"></i><span class="font-weight-bold text-success small">Nhà Cung Cấp</span>
+                    </div>
+                </div>
+            </a>
+        </div>
+    </div>
+}
+
+@* 👉 ĐÃ SỬA: NHÓM DỮ LIỆU SẢN PHẨM (ADMIN VÀ KHO ĐỀU THẤY ĐƯỢC) *@
+@if (quyenAdmin || showKho)
+{
+    <h5 class="h6 mb-3 text-info font-weight-bold border-bottom pb-2">
+        <i class="fas fa-laptop mr-2"></i> DỮ LIỆU SẢN PHẨM
+    </h5>
+    <div class="row mb-4">
+        <div class="col-xl-4 col-md-6 mb-3">
+            <a href="/Admin/SanPham/Index" class="text-decoration-none">
+                <div class="card border-left-info shadow h-100 py-2 menu-card bg-info text-white">
+                    <div class="card-body d-flex align-items-center justify-content-between">
+                        <span class="font-weight-bold">Quản lý Sản Phẩm</span><i class="fas fa-laptop fa-2x text-white-50"></i>
+                    </div>
+                </div>
+            </a>
+        </div>
+        <div class="col-xl-2 col-md-6 mb-3">
+            <a href="/Admin/DanhMuc/Index" class="text-decoration-none">
+                <div class="card border-left-info shadow h-100 py-2 menu-card">
+                    <div class="card-body d-flex align-items-center justify-content-between">
+                        <span class="font-weight-bold text-info small">Danh Mục</span><i class="fas fa-layer-group text-gray-300"></i>
+                    </div>
+                </div>
+            </a>
+        </div>
+        <div class="col-xl-2 col-md-6 mb-3">
+            <a href="/Admin/LoaiSanPham/Index" class="text-decoration-none">
+                <div class="card border-left-info shadow h-100 py-2 menu-card">
+                    <div class="card-body d-flex align-items-center justify-content-between">
+                        <span class="font-weight-bold text-info small">Loại Vật Tư</span><i class="fas fa-tags text-gray-300"></i>
+                    </div>
+                </div>
+            </a>
+        </div>
+        <div class="col-xl-2 col-md-6 mb-3">
+            <a href="/Admin/HangSanXuat/Index" class="text-decoration-none">
+                <div class="card border-left-info shadow h-100 py-2 menu-card">
+                    <div class="card-body d-flex align-items-center justify-content-between">
+                        <span class="font-weight-bold text-info small">Hãng (Brand)</span><i class="fas fa-copyright text-gray-300"></i>
+                    </div>
+                </div>
+            </a>
+        </div>
+        <div class="col-xl-2 col-md-6 mb-3">
+            <a href="/Admin/DonViTinh/Index" class="text-decoration-none">
+                <div class="card border-left-info shadow h-100 py-2 menu-card">
+                    <div class="card-body d-flex align-items-center justify-content-between">
+                        <span class="font-weight-bold text-info small">Đơn Vị Tính</span><i class="fas fa-ruler text-gray-300"></i>
+                    </div>
+                </div>
+            </a>
+        </div>
+    </div>
+}
+
+@* 👉 CHỈ ADMIN QUẢN LÝ (NHÂN SỰ, PHÂN QUYỀN, QUẢNG CÁO) *@
+@if (quyenAdmin)
+{
+    <h5 class="h6 mb-3 text-secondary font-weight-bold border-bottom pb-2">
+        <i class="fas fa-user-shield mr-2"></i> PHÂN QUYỀN & HỒ SƠ NHÂN VIÊN
+    </h5>
+    <div class="row mb-4">
+        <div class="col-xl-2 col-md-6 mb-3">
+            <a href="/Admin/NhanVien/Index" class="text-decoration-none">
+                <div class="card border-left-secondary shadow h-100 py-2 menu-card">
+                    <div class="card-body d-flex align-items-center justify-content-between">
+                        <span class="font-weight-bold text-secondary small">Hồ sơ Nhân viên</span><i class="fas fa-users text-gray-300"></i>
+                    </div>
+                </div>
+            </a>
+        </div>
+        <div class="col-xl-2 col-md-6 mb-3">
+            <a href="/Admin/ChucVu/Index" class="text-decoration-none">
+                <div class="card border-left-secondary shadow h-100 py-2 menu-card">
+                    <div class="card-body d-flex align-items-center justify-content-between">
+                        <span class="font-weight-bold text-secondary small">Nhóm Chức vụ</span><i class="fas fa-user-shield text-gray-300"></i>
+                    </div>
+                </div>
+            </a>
+        </div>
+        <div class="col-xl-3 col-md-6 mb-3">
+            <a href="/Admin/Permission/Index" class="text-decoration-none">
+                <div class="card border-left-secondary shadow h-100 py-2 menu-card">
+                    <div class="card-body d-flex align-items-center justify-content-between">
+                        <span class="font-weight-bold text-secondary small">Phân quyền</span><i class="fas fa-key fa-2x text-gray-300"></i>
+                    </div>
+                </div>
+            </a>
+        </div>
+        <div class="col-xl-2 col-md-6 mb-3">
+            <a href="/Admin/LienHe/Index" class="text-decoration-none">
+                <div class="card border-left-secondary shadow h-100 py-2 menu-card">
+                    <div class="card-body d-flex align-items-center justify-content-between">
+                        <span class="font-weight-bold text-secondary small">Quản lý Liên Hệ</span><i class="fas fa-phone text-gray-300"></i>
+                    </div>
+                </div>
+            </a>
+        </div>
+    </div>
+
+    <h5 class="h6 mb-3 text-secondary font-weight-bold border-bottom pb-2">
+        <i class="fas fa-ad mr-2"></i> QUẢNG CÁO VÀ KHUYẾN MÃI
+    </h5>
+    <div class="row mb-4">
+        <div class="col-xl-3 col-md-6 mb-3">
+            <a href="/Admin/KhuyenMai/Index" class="text-decoration-none">
+                <div class="card border-left-primary shadow h-100 py-2 menu-card">
+                    <div class="card-body d-flex align-items-center justify-content-between">
+                        <span class="font-weight-bold text-primary">Mã Khuyến mãi</span><i class="fas fa-tags fa-2x text-gray-300"></i>
+                    </div>
+                </div>
+            </a>
+        </div>
+        <div class="col-xl-3 col-md-6 mb-3">
+            <a href="/Admin/Slider/Index" class="text-decoration-none">
+                <div class="card border-left-primary shadow h-100 py-2 menu-card">
+                    <div class="card-body d-flex align-items-center justify-content-between">
+                        <span class="font-weight-bold text-primary">Banner Slider</span><i class="fas fa-images fa-2x text-gray-300"></i>
+                    </div>
+                </div>
+            </a>
+        </div>
+    </div>
+}
+
+@* 👉 NHÓM KỸ THUẬT *@
+@if (showKyThuat)
+{
+    <h5 class="h6 mb-3 text-warning font-weight-bold border-bottom pb-2"><i class="fas fa-tools mr-2"></i> KỸ THUẬT & BẢO HÀNH</h5>
+    <div class="row mb-4">
+        <div class="col-xl-3 col-md-6 mb-3">
+            <a href="/Admin/TiepNhanBaoHanh/Index" class="text-decoration-none">
+                <div class="card border-left-warning shadow h-100 py-2 menu-card bg-warning text-white">
+                    <div class="card-body d-flex align-items-center justify-content-between">
+                        <span class="font-weight-bold text-dark">Tiếp nhận BH</span><i class="fas fa-hands-helping fa-2x text-white-50"></i>
+                    </div>
+                </div>
+            </a>
+        </div>
+        <div class="col-xl-3 col-md-6 mb-3">
+            <a href="/Admin/PhieuSuaChuaDichVu/Index" class="text-decoration-none">
+                <div class="card border-left-warning shadow h-100 py-2 menu-card">
+                    <div class="card-body d-flex align-items-center justify-content-between">
+                        <span class="font-weight-bold text-warning">Sửa chữa Dịch vụ</span><i class="fas fa-wrench fa-2x text-gray-300"></i>
+                    </div>
+                </div>
+            </a>
+        </div>
+        <div class="col-xl-3 col-md-6 mb-3">
+            <a href="/Admin/PhieuXuatTraBaoHanh/Index" class="text-decoration-none">
+                <div class="card border-left-warning shadow h-100 py-2 menu-card">
+                    <div class="card-body d-flex align-items-center justify-content-between">
+                        <span class="font-weight-bold text-warning">Xuất trả Khách</span><i class="fas fa-box-open fa-2x text-gray-300"></i>
+                    </div>
+                </div>
+            </a>
+        </div>
+        <div class="col-xl-3 col-md-6 mb-3">
+            <a href="/Admin/BaoHanh/Index" class="text-decoration-none">
+                <div class="card border-left-warning shadow h-100 py-2 menu-card">
+                    <div class="card-body d-flex align-items-center justify-content-between">
+                        <span class="font-weight-bold text-warning">Tra cứu Lịch sử</span><i class="fas fa-history fa-2x text-gray-300"></i>
+                    </div>
+                </div>
+            </a>
+        </div>
+    </div>
+}
+
+@* 👉 NHÓM BÁO CÁO (KẾ TOÁN / ADMIN) *@
+@if (showBaoCao)
+{
+    <h5 class="h6 mb-3 text-secondary font-weight-bold border-bottom pb-2"><i class="fas fa-cogs mr-2"></i> HỆ THỐNG & TÀI CHÍNH</h5>
+    <div class="row mb-5">
+        <div class="col-xl-3 col-md-6 mb-3">
+            <a href="/Admin/BaoCao/Index" class="text-decoration-none">
+                <div class="card border-left-danger shadow h-100 py-2 menu-card bg-danger text-white">
+                    <div class="card-body d-flex align-items-center justify-content-between">
+                        <span class="font-weight-bold">Báo Cáo Thống Kê</span><i class="fas fa-chart-pie fa-2x text-white-50"></i>
+                    </div>
+                </div>
+            </a>
+        </div>
+    </div>
+}
+
+<style>
+    .menu-card {
+        transition: all 0.2s ease-in-out;
+        border-radius: 0.5rem;
+    }
+
+        .menu-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 .5rem 1.5rem rgba(0,0,0,.15) !important;
+            cursor: pointer;
+        }
+</style>

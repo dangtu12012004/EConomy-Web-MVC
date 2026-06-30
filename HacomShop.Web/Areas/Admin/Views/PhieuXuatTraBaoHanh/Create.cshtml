@@ -1,0 +1,202 @@
+﻿@model HacomShop.Web.Models.PhieuXuatTraBaoHanh
+@{
+    ViewData["Title"] = "Lập Phiếu Xuất Trả Bảo Hành";
+}
+<div class="container-fluid mt-4 mb-5">
+    <div class="card shadow border-bottom-primary">
+        <div class="card-header bg-primary text-white py-3">
+            <h5 class="m-0 font-weight-bold"><i class="fas fa-file-export mr-2"></i> LẬP PHIẾU XUẤT TRẢ BẢO HÀNH</h5>
+        </div>
+
+        <div class="card-body p-4">
+            @if (TempData["ErrorMessage"] != null)
+            {
+                <div class="alert alert-danger shadow-sm alert-dismissible fade show">
+                    <i class="fas fa-exclamation-triangle"></i> @TempData["ErrorMessage"]
+                    <button type="button" class="close" data-dismiss="alert">
+                        <span>&times;</span>
+                    </button>
+                </div>
+            }
+
+            <form asp-action="Create" method="post" id="formXuatTra">
+                <input type="hidden" asp-for="MaPhieuTiepNhan" />
+                <input type="hidden" asp-for="MaNhanVien" />
+
+                <div class="row mb-4">
+                    <div class="col-md-6 border-right pr-4">
+                        <h6 class="font-weight-bold text-primary border-bottom border-primary pb-2 mb-3">THÔNG TIN PHIẾU</h6>
+                        <div class="form-group row">
+                            <label class="col-sm-4 col-form-label font-weight-bold">Mã phiếu xuất trả:</label>
+                            <div class="col-sm-8">
+                                <input asp-for="MaPhieuXuatTra" class="form-control bg-light text-primary font-weight-bold" readonly />
+                            </div>
+                        </div>
+                        <div class="form-group row">
+                            <label class="col-sm-4 col-form-label font-weight-bold">Diễn giải / Lỗi:</label>
+                            <div class="col-sm-8">
+                                <textarea asp-for="DienGiai" class="form-control" rows="2" placeholder="VD: màn bị Sọc, kèm vỏ + chân đế..."></textarea>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6 pl-4">
+                        <h6 class="font-weight-bold text-success border-bottom border-success pb-2 mb-3">THÔNG TIN NGƯỜI NHẬN</h6>
+                        <div class="form-group row">
+                            <label class="col-sm-4 col-form-label font-weight-bold">Họ tên người nhận <span class="text-danger">*</span></label>
+                            <div class="col-sm-8">
+                                <input asp-for="NguoiNhan" class="form-control border-left-success" required placeholder="Nhập tên người lấy máy..."
+                                       oninvalid="this.setCustomValidity('Vui lòng nhập tên người nhận!')"
+                                       oninput="this.setCustomValidity('')" />
+                            </div>
+                        </div>
+                        <div class="form-group row">
+                            <label class="col-sm-4 col-form-label font-weight-bold">Số điện thoại <span class="text-danger">*</span></label>
+                            <div class="col-sm-8">
+                                <input asp-for="SoDienThoaiNhan" class="form-control border-left-success" required placeholder="Nhập số điện thoại..."
+                                       maxlength="10" pattern="[0-9]{10}"
+                                       oninvalid="this.setCustomValidity('Số điện thoại phải bao gồm đúng 10 chữ số!')"
+                                       oninput="this.setCustomValidity(''); this.value = this.value.replace(/[^0-9]/g, '');" />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <h6 class="font-weight-bold text-dark border-bottom pb-2 mb-3 mt-4">BẢNG KÊ CHI TIẾT SẢN PHẨM TRẢ KHÁCH</h6>
+                <div class="table-responsive">
+                    <table class="table table-bordered text-center align-middle">
+                        <thead class="thead-light">
+                            <tr>
+                                <th rowspan="2" class="align-middle" width="50px">STT</th>
+                                <th colspan="2" class="bg-secondary text-white border-secondary">THIẾT BỊ NHẬN LÚC ĐẦU (CŨ)</th>
+                                <th colspan="2" class="bg-success text-white border-success">THIẾT BỊ TRẢ KHÁCH (MỚI/ĐÃ SỬA)</th>
+                                <th rowspan="2" class="align-middle" width="200px">Ghi chú</th>
+                            </tr>
+                            <tr class="bg-light">
+                                <th width="20%">Mã Sản phẩm</th>
+                                <th width="15%">Serial Cũ</th>
+                                <th width="20%">Sản phẩm trả</th>
+                                <th width="15%">Serial Mới <span class="text-danger">*</span></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @{
+                                var chiTietList = Model.ChiTietPhieuXuatTras.ToList();
+                            }
+                            @for (int i = 0; i < chiTietList.Count; i++)
+                            {
+                                <tr>
+                                    <td class="align-middle font-weight-bold">@(i + 1)</td>
+
+                                    <td class="text-left align-middle bg-light">
+                                        <input type="hidden" name="ChiTietPhieuXuatTras[@i].MaSanPhamCu" value="@chiTietList[i].MaSanPhamCu" />
+                                        <span class="font-weight-bold text-dark">@chiTietList[i].MaSanPhamCu</span>
+                                    </td>
+                                    <td class="align-middle bg-light">
+                                        <input type="hidden" class="hidden-serial-cu" name="ChiTietPhieuXuatTras[@i].SerialCu" value="@chiTietList[i].SerialCu" />
+                                        <span class="text-danger font-weight-bold">@chiTietList[i].SerialCu</span>
+                                    </td>
+
+                                    <td class="align-middle">
+                                        <select name="ChiTietPhieuXuatTras[@i].MaSanPhamMoi" class="form-control form-control-sm border-left-success" required
+                                                oninvalid="this.setCustomValidity('Vui lòng chọn sản phẩm trả khách!')"
+                                                oninput="this.setCustomValidity('')">
+                                            <option value="">-- Chọn sản phẩm --</option>
+                                            @foreach (var sp in (SelectList)ViewBag.SanPhamList)
+                                            {
+                                                if (sp.Value == chiTietList[i].MaSanPhamMoi)
+                                                {
+                                                    <option value="@sp.Value" selected>@sp.Text</option>
+                                                }
+                                                else
+                                                {
+                                                    <option value="@sp.Value">@sp.Text</option>
+                                                }
+                                            }
+                                        </select>
+                                    </td>
+                                    <td class="align-middle">
+                                        <input type="text" name="ChiTietPhieuXuatTras[@i].SerialMoi" class="form-control form-control-sm text-success font-weight-bold input-serial-moi" placeholder="Nhập/Tít Serial..." required autocomplete="off"
+                                               oninvalid="this.setCustomValidity('Vui lòng nhập mã Serial của sản phẩm trả khách!')"
+                                               oninput="this.setCustomValidity('')" />
+                                        <small class="text-muted status-text mt-1 d-block"></small>
+                                    </td>
+
+                                    <td class="align-middle">
+                                        <input type="text" name="ChiTietPhieuXuatTras[@i].GhiChu" class="form-control form-control-sm" placeholder="Ghi chú thêm..." />
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="alert alert-warning mt-3 small shadow-sm">
+                    <i class="fas fa-exclamation-triangle mr-1"></i> <strong>Lưu ý:</strong> Quý khách kiểm tra kỹ thông số, cấu hình, tình trạng, số lượng hàng hóa đầy đủ khi nhận lại hàng (linh kiện, phụ kiện đi kèm, đĩa cài, sách, vỏ hộp,... nếu có).
+                </div>
+
+                <hr class="mt-4 mb-4" />
+                <div class="d-flex justify-content-end">
+                    <a asp-action="Index" asp-controller="TiepNhanBaoHanh" class="btn btn-outline-secondary font-weight-bold mr-2 px-4 shadow-sm">Hủy bỏ</a>
+                    <button type="submit" id="btnSubmit" class="btn btn-primary font-weight-bold btn-lg shadow-sm px-5">
+                        <i class="fas fa-check-circle mr-2"></i> HOÀN TẤT & XUẤT TRẢ
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            // Lắng nghe sự kiện gõ vào ô Serial Mới
+            $('.input-serial-moi').on('input', function () {
+                var row = $(this).closest('tr');
+                var serialMoi = $(this).val().trim().toUpperCase();
+                var serialCu = row.find('.hidden-serial-cu').val().trim().toUpperCase();
+                var statusText = row.find('.status-text');
+
+                // Xóa các class cũ
+                $(this).removeClass('is-valid is-invalid text-success text-warning border-success border-warning');
+
+                if (serialMoi === '') {
+                    statusText.text('');
+                    return;
+                }
+
+                if (serialMoi === serialCu) {
+                    // Trả lại máy cũ đã sửa
+                    $(this).addClass('is-valid text-warning border-warning');
+                    statusText.html('<span class="text-warning"><i class="fas fa-tools"></i> Trả máy đã sửa</span>');
+                } else {
+                    // Đổi máy mới
+                    $(this).addClass('is-valid text-success border-success');
+                    statusText.html('<span class="text-success"><i class="fas fa-exchange-alt"></i> Đổi máy mới/khác</span>');
+                }
+            });
+
+            // Cảnh báo chốt Form đẹp hơn bằng SweetAlert2 thay vì alert mặc định
+            $('#formXuatTra').on('submit', function (e) {
+                e.preventDefault();
+                var form = this;
+
+                Swal.fire({
+                    title: 'Xác nhận xuất trả?',
+                    text: "Thao tác này sẽ cập nhật kho, chuyển trạng thái Serial và đóng Phiếu Tiếp Nhận bảo hành. Không thể hoàn tác!",
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonColor: '#3085d6',
+                    cancelButtonColor: '#d33',
+                    confirmButtonText: 'Đồng ý xuất trả',
+                    cancelButtonText: 'Hủy'
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        $('#btnSubmit').html('<i class="fas fa-spinner fa-spin"></i> Đang xử lý...').prop('disabled', true);
+                        form.submit();
+                    }
+                });
+            });
+        });
+    </script>
+}

@@ -1,0 +1,55 @@
+html {
+  font-size: 14px;
+}
+
+@media (min-width: 768px) {
+  html {
+    font-size: 16px;
+  }
+}
+
+.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
+  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
+}
+
+html {
+  position: relative;
+  min-height: 100%;
+}
+
+body {
+  margin-bottom: 60px;
+}
+
+.form-floating > .form-control-plaintext::placeholder, .form-floating > .form-control::placeholder {
+  color: var(--bs-secondary-color);
+  text-align: end;
+}
+
+.form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
+  text-align: start;
+}
+/* Class bọc ngoài nút bấm để canh tọa độ */
+.btn-has-badge {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+}
+
+/* Chấm đỏ chứa số thả nổi ở góc phải trên cùng */
+.badge-notify {
+    position: absolute;
+    top: -8px;
+    right: -8px;
+    background-color: #ed1c24; /* Màu đỏ Hacom */
+    color: white;
+    font-size: 0.75rem;
+    font-weight: bold;
+    padding: 3px 6px;
+    border-radius: 50%;
+    border: 2px solid white; /* Viền trắng để tách biệt với nền */
+    box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+    min-width: 20px;
+    text-align: center;
+    line-height: 1;
+}

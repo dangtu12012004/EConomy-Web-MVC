@@ -1,0 +1,53 @@
+﻿@model HacomShop.Web.Models.ContactSetting
+
+@{
+    ViewData["Title"] = "Cấu hình trang liên hệ";
+}
+
+<div class="container-fluid">
+    <div class="card shadow mb-4">
+        <div class="card-header py-3">
+            <h6 class="m-0 font-weight-bold text-primary">CHỈNH SỬA THÔNG TIN HIỂN THỊ</h6>
+        </div>
+        <div class="card-body">
+            @if (TempData["Msg"] != null)
+            {
+                <div class="alert alert-success">@TempData["Msg"]</div>
+            }
+
+            <form asp-action="EditSetting" method="post">
+                <div class="form-group">
+                    <label>Địa chỉ trụ sở</label>
+                    <input asp-for="Address" class="form-control" />
+                </div>
+                <div class="row">
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            <label>Hotline</label>
+                            <input asp-for="Hotline" class="form-control" />
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            <label>Email hỗ trợ</label>
+                            <input asp-for="Email" class="form-control" />
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            <label class="font-weight-bold">Giờ làm việc</label>
+                            <input asp-for="WorkingHours" class="form-control" placeholder="VD: 08h00 - 21h30 (Cả tuần)" />
+                            <span asp-validation-for="WorkingHours" class="text-danger"></span>
+                        </div>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Link Google Map (iframe src)</label>
+                    <textarea asp-for="GoogleMapUrl" class="form-control" rows="3"></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary">LƯU THAY ĐỔI</button>
+                <a asp-area="Admin" asp-action="Index" class="btn btn-secondary">Quay lại danh sách</a>
+            </form>
+        </div>
+    </div>
+</div>

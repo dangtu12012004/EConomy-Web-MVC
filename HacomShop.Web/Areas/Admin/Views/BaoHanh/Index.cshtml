@@ -1,0 +1,96 @@
+﻿@model List<HacomShop.Web.Models.ViewModels.TraCuuBaoHanhViewModel>
+@{
+    ViewData["Title"] = "Quản lý Bảo hành";
+}
+
+<div class="card shadow mb-4">
+    <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+        <h6 class="m-0 font-weight-bold text-primary">TRA CỨU THÔNG TIN BẢO HÀNH CHO KỸ THUẬT VIÊN</h6>
+    </div>
+    <div class="card-body">
+
+        <form asp-area="Admin" asp-controller="BaoHanh" asp-action="Index" method="get" class="mb-4">
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="input-group">
+                        <input type="text" name="keyword" value="@ViewBag.Keyword" class="form-control" placeholder="Nhập SĐT khách hàng hoặc Số Serial..." required>
+                        <div class="input-group-append">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-search"></i> Tìm kiếm
+                            </button>
+                        </div>
+                    </div>
+                    <small class="text-muted mt-2 d-block">Có thể quét mã vạch Serial trực tiếp vào ô này.</small>
+                </div>
+            </div>
+        </form>
+
+        @if (Model != null && Model.Count > 0)
+        {
+            <div class="table-responsive">
+                <table class="table table-bordered table-hover align-middle">
+                    <thead class="thead-light text-center">
+                        <tr>
+                            <th>Mã Đơn hàng đã mua</th>
+                            <th>Thông tin Khách Hàng</th>
+                            <th>Sản Phẩm</th>
+                            <th>Số Serial</th>
+                            <th>Ngày Mua</th>
+                            <th>Ngày Nhận</th>
+                            <th>Ngày Hết Hạn</th>
+                            <th>Trạng Thái</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+                                <td class="text-center font-weight-bold text-info align-middle">
+                                    @item.MaPhieuXuat
+                                </td>
+                                <td>
+                                    <p class="mb-1"><b><i class="fas fa-user"></i> @item.HoTenKhachHang</b></p>
+                                    <p class="mb-1"><i class="fas fa-phone-alt"></i> @item.SoDienThoai</p>
+                                    <small class="text-muted"><i class="fas fa-map-marker-alt"></i> @item.DiaChi</small>
+                                </td>
+                                <td class="align-middle">@item.TenSanPham</td>
+                                <td class="text-center align-middle">
+                                    <span class="badge badge-dark p-2">@item.SoSerial</span>
+                                </td>
+                                <td class="text-center align-middle">@item.NgayMua.ToString("dd/MM/yyyy")</td>
+
+                                <td class="text-center align-middle font-weight-bold text-primary">
+                                    @(item.NgayNhanHang.HasValue ? item.NgayNhanHang.Value.ToString("dd/MM/yyyy") : "Tại quầy")
+                                </td>
+
+                                <td class="text-center align-middle font-weight-bold text-danger">@item.NgayHetHan.ToString("dd/MM/yyyy")</td>
+                                <td class="text-center align-middle">
+                                    @if (item.ConBaoHanh)
+                                    {
+                                        <span class="badge badge-success p-2"><i class="fas fa-check-circle"></i> Còn Hạn</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge badge-danger p-2"><i class="fas fa-times-circle"></i> Hết Hạn</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else if (!string.IsNullOrEmpty(ViewBag.Keyword))
+        {
+            <div class="alert alert-warning border-left-warning shadow">
+                <div class="d-flex align-items-center">
+                    <i class="fas fa-exclamation-triangle fa-2x mr-3"></i>
+                    <div>
+                        <strong>Không tìm thấy kết quả!</strong><br />
+                        Không có dữ liệu bảo hành nào khớp với từ khóa "<b>@ViewBag.Keyword</b>".
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>

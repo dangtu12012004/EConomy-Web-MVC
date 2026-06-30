@@ -1,0 +1,362 @@
+﻿@model HacomShop.Web.Models.PhieuTiepNhan
+@{
+    ViewData["Title"] = "Lập Phiếu Tiếp Nhận";
+}
+
+<div class="card shadow mb-4 border-bottom-primary">
+    <div class="card-header py-3 bg-primary d-flex justify-content-between align-items-center">
+        <h6 class="m-0 font-weight-bold text-white"><i class="fas fa-tools"></i> LẬP PHIẾU TIẾP NHẬN YÊU CẦU</h6>
+    </div>
+    <div class="card-body">
+
+        @if (TempData["ErrorMessage"] != null)
+        {
+            <div class="alert alert-danger shadow-sm alert-dismissible fade show">
+                <i class="fas fa-exclamation-triangle"></i> @TempData["ErrorMessage"]
+                <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+        }
+
+        <div class="card bg-light mb-4 shadow-sm border-left-info">
+            <div class="card-body">
+                <h5 class="font-weight-bold text-info mb-3"><i class="fas fa-search-dollar"></i> Tra cứu lịch sử mua hàng</h5>
+                <div class="input-group mb-3">
+                    <input type="text" id="txtTraCuuSDT" class="form-control form-control-lg border-info" placeholder="Nhập số điện thoại khách hàng...">
+                    <div class="input-group-append">
+                        <button id="btnTraCuu" class="btn btn-info px-4" type="button">
+                            <i class="fas fa-search"></i> Tìm kiếm
+                        </button>
+                    </div>
+                </div>
+
+                <div id="ketQuaTraCuu" class="table-responsive" style="display: none;">
+                    <table class="table table-bordered table-sm table-hover text-center align-middle mb-0 mt-2 bg-white">
+                        <thead class="bg-info text-white">
+                            <tr>
+                                <th>Ngày Mua</th>
+                                <th>Ngày Nhận</th>
+                                <th>Khách Hàng</th>
+                                <th>Tên Sản Phẩm</th>
+                                <th>Serial</th>
+                                <th>Hạn Bảo Hành</th>
+                                <th>Trạng Thái</th>
+                                <th>Thao tác</th>
+                            </tr>
+                        </thead>
+                        <tbody id="bangDuLieuTraCuu">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <hr class="mb-4" />
+
+        <form asp-action="Create" method="post">
+            <input type="hidden" name="MaPhieuTiepNhan" value="@ViewBag.MaPhieuTuDong" />
+
+            <div class="row mb-4 bg-gray-100 p-3 border rounded mx-0">
+                <div class="col-md-6">
+                    <label class="font-weight-bold text-gray-800">Mã phiếu tiếp nhận:</label>
+                    <input type="text" class="form-control text-primary font-weight-bold bg-white" value="@ViewBag.MaPhieuTuDong" disabled />
+                </div>
+                <div class="col-md-6">
+                    <label class="font-weight-bold text-gray-800">Hình thức xử lý:</label>
+                    <select name="HinhThucXuLy" class="form-control border-left-primary">
+                        <option value="1">Xử lý tại CH/CN</option>
+                        <option value="2">Xử lý từ xa</option>
+                        <option value="3">Xử lý tại nhà</option>
+                    </select>
+                </div>
+            </div>
+
+            <h5 class="font-weight-bold text-dark mb-3 border-bottom border-primary pb-2">Thông tin khách hàng</h5>
+            <div class="row mb-4">
+                <div class="col-md-4">
+                    <label class="font-weight-bold text-gray-800">Khách hàng hẹn gặp <span class="text-danger">*</span></label>
+                    <input type="text" name="TenKhachHang" id="formTenKhach" class="form-control border-left-warning" required placeholder="Nhập tên khách..."
+                           oninvalid="this.setCustomValidity('Vui lòng nhập tên khách hàng!')"
+                           oninput="this.setCustomValidity('')" value="@Model?.TenKhachHang" />
+                </div>
+                <div class="col-md-4">
+                    <label class="font-weight-bold text-gray-800">Số điện thoại <span class="text-danger">*</span></label>
+                    <input type="text" name="SoDienThoai" id="formSDT" class="form-control border-left-warning" required placeholder="Nhập số điện thoại..."
+                           maxlength="10" pattern="[0-9]{10}"
+                           oninvalid="this.setCustomValidity('Số điện thoại phải bao gồm đúng 10 chữ số!')"
+                           oninput="this.setCustomValidity(''); this.value = this.value.replace(/[^0-9]/g, '');" value="@Model?.SoDienThoai" />
+                </div>
+                <div class="col-md-4">
+                    <label class="font-weight-bold text-gray-800">Địa chỉ</label>
+                    <input type="text" name="DiaChi" id="formDiaChi" class="form-control" placeholder="Xã/Phường, Quận/Huyện..." value="@Model?.DiaChi" />
+                </div>
+            </div>
+
+            <div class="d-flex justify-content-between align-items-center mb-2 border-bottom border-success pb-2 mt-5">
+                <h5 class="font-weight-bold text-dark mb-0">Thông tin sản phẩm cần bảo hành</h5>
+                <button type="button" id="btnThemDong" class="btn btn-sm btn-success font-weight-bold shadow-sm">
+                    <i class="fas fa-plus"></i> Thêm sản phẩm
+                </button>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-bordered table-sm text-center align-middle mb-1" id="tblChiTiet">
+                    <thead class="bg-gray-200">
+                        <tr>
+                            <th width="250px">Serial <span class="text-danger">*</span></th>
+                            <th>Tên sản phẩm</th>
+                            <th>Tình trạng ban đầu</th>
+                            <th width="50px">Xóa</th>
+                        </tr>
+                    </thead>
+                    <tbody id="dsSanPham">
+                        @if (Model != null && Model.ChiTietTiepNhans != null && Model.ChiTietTiepNhans.Any())
+                        {
+                            var chiTietList = Model.ChiTietTiepNhans.ToList();
+                            for (int i = 0; i < chiTietList.Count; i++)
+                            {
+                                <tr>
+                                    <td>
+                                        <input type="text" name="ChiTietTiepNhans[@i].Serial" class="form-control input-serial font-weight-bold text-primary" data-index="@i" value="@chiTietList[i].Serial" placeholder="Nhập mã Serial..." required
+                                               oninvalid="this.setCustomValidity('Vui lòng nhập mã Serial của sản phẩm!')"
+                                               oninput="this.setCustomValidity('')" />
+                                    </td>
+                                    <td>
+                                        <select name="ChiTietTiepNhans[@i].MaSanPham" class="form-control select-sanpham bg-light" data-index="@i" asp-items="ViewBag.DanhSachSanPham" required
+                                                oninvalid="this.setCustomValidity('Vui lòng chọn sản phẩm bảo hành!')"
+                                                oninput="this.setCustomValidity('')">
+                                            <option value="">-- Chọn sản phẩm --</option>
+                                            @if (!string.IsNullOrEmpty(chiTietList[i].MaSanPham))
+                                            {
+                                                <option value="@chiTietList[i].MaSanPham" selected>@chiTietList[i].MaSanPham</option>
+                                            }
+                                        </select>
+                                    </td>
+                                    <td>
+                                        <input type="text" name="ChiTietTiepNhans[@i].TinhTrangBanDau" class="form-control" value="@chiTietList[i].TinhTrangBanDau" placeholder="Mô tả lỗi..." />
+                                    </td>
+                                    <td>
+                                        <button type="button" class="btn btn-danger btn-sm btn-xoa-dong" title="Xóa dòng này"><i class="fas fa-times"></i></button>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td>
+                                    <input type="text" name="ChiTietTiepNhans[0].Serial" class="form-control input-serial font-weight-bold text-primary" data-index="0" placeholder="Nhập mã Serial..." required
+                                           oninvalid="this.setCustomValidity('Vui lòng nhập mã Serial của sản phẩm!')"
+                                           oninput="this.setCustomValidity('')" />
+                                </td>
+                                <td>
+                                    <select name="ChiTietTiepNhans[0].MaSanPham" class="form-control select-sanpham bg-light" data-index="0" asp-items="ViewBag.DanhSachSanPham" required
+                                            oninvalid="this.setCustomValidity('Vui lòng chọn sản phẩm bảo hành!')"
+                                            oninput="this.setCustomValidity('')">
+                                        <option value="">-- Chọn sản phẩm --</option>
+                                    </select>
+                                </td>
+                                <td>
+                                    <input type="text" name="ChiTietTiepNhans[0].TinhTrangBanDau" class="form-control" placeholder="Mô tả lỗi..." />
+                                </td>
+                                <td>
+                                    <button type="button" class="btn btn-danger btn-sm btn-xoa-dong" title="Xóa dòng này"><i class="fas fa-times"></i></button>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="form-group mt-4">
+                <label class="font-weight-bold text-gray-800">Ghi chú (Tình trạng vỏ hộp, phụ kiện đi kèm...):</label>
+                <textarea name="GhiChu" class="form-control" rows="2" placeholder="Ví dụ: Kèm sạc, vỏ xước nhẹ...">@Model?.GhiChu</textarea>
+            </div>
+
+            <div class="text-right mt-4">
+                <button type="submit" class="btn btn-primary btn-lg shadow-sm font-weight-bold px-5">
+                    <i class="fas fa-save mr-2"></i> LƯU PHIẾU & CHUYỂN KỸ THUẬT
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+
+            // Cập nhật lại logic biến đếm số thứ tự dựa trên dữ liệu cũ (nếu có)
+            let rowIdx = @(Model?.ChiTietTiepNhans?.Count ?? 1);
+
+            // Hàm đánh lại index cho các input name
+            function reindexRows() {
+                $('#dsSanPham tr').each(function (index, tr) {
+                    $(tr).find('.input-serial').attr('name', `ChiTietTiepNhans[${index}].Serial`).attr('data-index', index);
+                    $(tr).find('.select-sanpham').attr('name', `ChiTietTiepNhans[${index}].MaSanPham`).attr('data-index', index);
+                    $(tr).find('input[name*=".TinhTrangBanDau"]').attr('name', `ChiTietTiepNhans[${index}].TinhTrangBanDau`);
+                });
+            }
+
+            // Thêm dòng mới
+            $('#btnThemDong').click(function () {
+                var newRow = $('#dsSanPham tr:first').clone();
+                newRow.find('input').val('');
+                newRow.find('select').val('');
+                newRow.find('.input-serial').removeClass('is-valid is-invalid text-success');
+                newRow.find('.select-sanpham').removeClass('is-valid is-invalid');
+
+                // Xóa option "selected" cứng (nếu có do clone từ dòng bị lỗi)
+                newRow.find('.select-sanpham option').removeAttr('selected');
+
+                $('#dsSanPham').append(newRow);
+                reindexRows();
+                rowIdx++;
+            });
+
+            // Xóa dòng
+            $(document).on('click', '.btn-xoa-dong', function () {
+                if ($('#dsSanPham tr').length > 1) {
+                    $(this).closest('tr').remove();
+                    reindexRows();
+                } else {
+                    Swal.fire('Cảnh báo', 'Phiếu tiếp nhận phải có ít nhất 1 sản phẩm!', 'warning');
+                }
+            });
+
+            // Gõ Serial tự động chọn Tên Sản Phẩm
+            $(document).on('change', '.input-serial', function () {
+                var inputSerial = $(this);
+                var serialValue = inputSerial.val();
+                var index = inputSerial.attr('data-index');
+                var dropdownSanPham = $('.select-sanpham[data-index="' + index + '"]');
+
+                if (serialValue) {
+                    $.ajax({
+                        url: '/Admin/TiepNhanBaoHanh/GetProductBySerial',
+                        type: 'GET',
+                        data: { serial: serialValue },
+                        success: function (response) {
+                            if (response.success) {
+                                dropdownSanPham.val(response.maSanPham).trigger('input');
+                                dropdownSanPham.removeClass('is-invalid').addClass('is-valid');
+                                inputSerial.trigger('input').removeClass('is-invalid').addClass('is-valid text-success');
+                            } else {
+                                Swal.fire('Lỗi', response.message, 'error');
+                                dropdownSanPham.val('').trigger('input');
+                                dropdownSanPham.removeClass('is-valid').addClass('is-invalid');
+                                inputSerial.removeClass('is-valid text-success').addClass('is-invalid');
+                            }
+                        },
+                        error: function () {
+                            Swal.fire('Lỗi mạng', 'Không thể kết nối đến máy chủ!', 'error');
+                        }
+                    });
+                } else {
+                    dropdownSanPham.val('').trigger('input');
+                    dropdownSanPham.removeClass('is-valid is-invalid');
+                    inputSerial.removeClass('is-valid is-invalid text-success');
+                }
+            });
+
+            // Tra cứu lịch sử
+            $('#btnTraCuu').click(function () {
+                var sdt = $('#txtTraCuuSDT').val();
+                if (!sdt) {
+                    Swal.fire('Cảnh báo', 'Vui lòng nhập số điện thoại để tra cứu!', 'warning');
+                    return;
+                }
+
+                var btn = $(this);
+                var originalText = btn.html();
+                btn.html('<i class="fas fa-spinner fa-spin"></i> Đang tìm...');
+                btn.prop('disabled', true);
+
+                $.ajax({
+                    url: '/Admin/TiepNhanBaoHanh/TraCuuLichSuMua',
+                    type: 'GET',
+                    data: { sdt: sdt },
+                    success: function (response) {
+                        btn.html(originalText);
+                        btn.prop('disabled', false);
+
+                        if (response.success) {
+                            $('#ketQuaTraCuu').slideDown();
+                            var tbody = $('#bangDuLieuTraCuu');
+                            tbody.empty();
+
+                            $.each(response.data, function (index, item) {
+                                var tr = $('<tr></tr>');
+
+                                // Bọc an toàn dữ liệu để tránh undefined
+                                tr.append('<td>' + (item.ngayMua || '') + '</td>');
+                                tr.append('<td class="text-info font-weight-bold">' + (item.ngayNhanHang || '') + '</td>');
+                                tr.append('<td class="text-left font-weight-bold text-dark">' + (item.tenKhachHang || '') + '</td>');
+                                tr.append('<td class="text-left">' + (item.tenSanPham || '') + '</td>');
+                                tr.append('<td class="text-primary font-weight-bold">' + (item.serial || 'Chưa có mã') + '</td>');
+                                tr.append('<td>' + (item.hanBaoHanh || 'Không rõ') + '</td>');
+
+                                // Xử lý logic trạng thái xanh/đỏ an toàn
+                                var trangThai = item.trangThaiBaoHanh || "";
+                                if (trangThai.includes("Hết hạn")) {
+                                    tr.append('<td class="text-danger font-weight-bold"><i class="fas fa-times-circle"></i> ' + trangThai + '</td>');
+                                } else {
+                                    tr.append('<td class="text-success font-weight-bold"><i class="fas fa-check-circle"></i> ' + trangThai + '</td>');
+                                }
+
+                                var btnChon = $('<button type="button" class="btn btn-sm btn-info shadow-sm"><i class="fas fa-check-circle"></i> Chọn</button>');
+
+                                btnChon.click(function() {
+                                    $('#formTenKhach').val(item.tenKhachHang).trigger('input');
+                                    $('#formSDT').val(item.soDienThoai).trigger('input');
+                                    $('#formDiaChi').val(item.diaChi);
+
+                                    var emptyRow = $('#dsSanPham tr').filter(function() {
+                                        return $(this).find('.input-serial').val() === '';
+                                    }).first();
+
+                                    if (emptyRow.length === 0) {
+                                        $('#btnThemDong').click();
+                                        emptyRow = $('#dsSanPham tr:last');
+                                    }
+
+                                    emptyRow.find('.input-serial').val(item.serial).trigger('input').removeClass('is-invalid').addClass('is-valid text-success');
+                                    emptyRow.find('.select-sanpham').val(item.maSanPham).trigger('input').removeClass('is-invalid').addClass('is-valid');
+
+                                    $('html, body').animate({ scrollTop: emptyRow.offset().top - 100 }, 500);
+                                    Swal.fire({
+                                        position: 'top-end',
+                                        icon: 'success',
+                                        title: 'Đã thêm sản phẩm vào form',
+                                        showConfirmButton: false,
+                                        timer: 1000
+                                    });
+                                });
+
+                                var tdThaoTac = $('<td></td>').append(btnChon);
+                                tr.append(tdThaoTac);
+                                tbody.append(tr);
+                            });
+                        } else {
+                            $('#ketQuaTraCuu').slideUp();
+                            Swal.fire({
+                              title: 'Không tìm thấy!',
+                              text: response.message + " Bạn có thể nhập tay thông tin bên dưới.",
+                              icon: 'info',
+                              confirmButtonText: 'Đồng ý'
+                            });
+                            $('#formSDT').val(sdt).trigger('input');
+                        }
+                    },
+                    error: function () {
+                        btn.html(originalText);
+                        btn.prop('disabled', false);
+                        Swal.fire('Lỗi', 'Có lỗi kết nối hệ thống!', 'error');
+                    }
+                });
+            });
+
+        });
+    </script>
+}

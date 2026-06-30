@@ -1,0 +1,119 @@
+﻿@model HacomShop.Web.Models.PhieuSuaChuaDichVu
+@{
+    ViewData["Title"] = "Tiếp Nhận Sửa Chữa Dịch Vụ";
+}
+<div class="container-fluid mt-4 mb-5">
+    <div class="card shadow border-0 border-bottom-warning">
+        <div class="card-header bg-warning py-3 d-flex flex-row align-items-center justify-content-between">
+            <h5 class="m-0 font-weight-bold text-dark"><i class="fas fa-tools mr-2"></i> TIẾP NHẬN THIẾT BỊ SỬA CHỮA (DỊCH VỤ)</h5>
+        </div>
+
+        <div class="card-body p-4">
+            @if (TempData["ErrorMessage"] != null)
+            {
+                <div class="alert alert-danger shadow-sm">
+                    <i class="fas fa-exclamation-circle mr-1"></i> @TempData["ErrorMessage"]
+                </div>
+            }
+
+            <form asp-action="Create" method="post">
+                <input type="hidden" asp-for="MaPhieuSuaChua" />
+                <input type="hidden" asp-for="TongTienDuKien" />
+
+                <div class="row">
+                    <div class="col-md-6 border-right pr-4">
+                        <h6 class="font-weight-bold text-primary border-bottom pb-2 mb-3">1. THÔNG TIN KHÁCH HÀNG</h6>
+
+                        <div class="form-group row">
+                            <label class="col-sm-4 col-form-label font-weight-bold text-dark">Họ và tên <span class="text-danger">*</span></label>
+                            <div class="col-sm-8">
+                                <input asp-for="TenKhachHang" class="form-control" placeholder="Nhập tên khách hàng..." required
+                                       oninvalid="this.setCustomValidity('Vui lòng nhập tên khách hàng!')"
+                                       oninput="this.setCustomValidity('')" />
+                                <span asp-validation-for="TenKhachHang" class="text-danger small"></span>
+                            </div>
+                        </div>
+
+                        <div class="form-group row">
+                            <label class="col-sm-4 col-form-label font-weight-bold text-dark">Số điện thoại <span class="text-danger">*</span></label>
+                            <div class="col-sm-8">
+                                <input asp-for="SoDienThoai" class="form-control" placeholder="VD: 0985... (Dùng để tra cứu)" required
+                                       maxlength="10" pattern="[0-9]{10}"
+                                       oninvalid="this.setCustomValidity('Số điện thoại phải bao gồm đúng 10 chữ số!')"
+                                       oninput="this.setCustomValidity(''); this.value = this.value.replace(/[^0-9]/g, '');" />
+                                <span asp-validation-for="SoDienThoai" class="text-danger small"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6 pl-4">
+                        <h6 class="font-weight-bold text-success border-bottom pb-2 mb-3">2. THÔNG TIN THIẾT BỊ</h6>
+
+                        <div class="form-group row">
+                            <label class="col-sm-4 col-form-label font-weight-bold text-dark">Mã phiếu sửa:</label>
+                            <div class="col-sm-8">
+                                <input value="@Model.MaPhieuSuaChua" class="form-control bg-light text-danger font-weight-bold" readonly />
+                            </div>
+                        </div>
+
+                        <div class="form-group row">
+                            <label class="col-sm-4 col-form-label font-weight-bold text-dark">Tên thiết bị <span class="text-danger">*</span></label>
+                            <div class="col-sm-8">
+                                <input asp-for="TenThietBi" class="form-control" placeholder="VD: Laptop Dell, PC Build, Mainboard..." required
+                                       oninvalid="this.setCustomValidity('Vui lòng nhập tên thiết bị!')"
+                                       oninput="this.setCustomValidity('')" />
+                                <span asp-validation-for="TenThietBi" class="text-danger small"></span>
+                            </div>
+                        </div>
+
+                        <div class="form-group row">
+                            <label class="col-sm-4 col-form-label font-weight-bold text-dark">Serial (Nếu có)</label>
+                            <div class="col-sm-8">
+                                <input asp-for="Serial" class="form-control" placeholder="Nhập mã Serial để dễ quản lý..." />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row mt-3">
+                    <div class="col-12">
+                        <h6 class="font-weight-bold text-danger border-bottom pb-2 mb-3">3. TÌNH TRẠNG & YÊU CẦU</h6>
+                        <div class="form-group">
+                            <label class="font-weight-bold text-dark">Lý do lập phiếu / Mô tả lỗi chi tiết <span class="text-danger">*</span></label>
+                            <textarea asp-for="LyDoLapPhieu" class="form-control" rows="3" placeholder="Ghi nhận tình trạng máy lúc nhận: VD: Máy bật không lên nguồn, vỡ vỏ góc trái, khách yêu cầu vệ sinh tra keo tản nhiệt..." required
+                                      oninvalid="this.setCustomValidity('Vui lòng nhập lý do lập phiếu / mô tả lỗi!')"
+                                      oninput="this.setCustomValidity('')"></textarea>
+                            <span asp-validation-for="LyDoLapPhieu" class="text-danger small"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row mt-3">
+                    <div class="col-md-8">
+                        <div class="alert alert-info small shadow-sm mb-0">
+                            <i class="fas fa-info-circle mr-1"></i> <strong>Quy trình:</strong> Sau khi tiếp nhận, thiết bị sẽ chuyển cho Kỹ thuật viên kiểm tra. Trạng thái: <strong>"Chờ báo giá"</strong>.
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="alert alert-secondary text-right small shadow-sm mb-0">
+                            <i class="fas fa-user-shield text-success"></i> NV Tiếp nhận: <strong>@User.Identity.Name</strong>
+                        </div>
+                    </div>
+                </div>
+
+                <hr class="mt-4 mb-4" />
+                <div class="d-flex justify-content-end">
+                    <button type="submit" class="btn btn-warning font-weight-bold btn-lg shadow-sm text-dark">
+                        <i class="fas fa-save mr-2"></i> LƯU PHIẾU TIẾP NHẬN
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

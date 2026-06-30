@@ -1,0 +1,194 @@
+﻿@model HacomShop.Web.Models.PhieuSuaChuaDichVu
+@{
+    ViewData["Title"] = "Xử lý & Báo giá";
+}
+
+<div class="container-fluid mt-4 mb-5">
+    <div class="d-sm-flex align-items-center justify-content-between mb-4">
+        <h1 class="h3 mb-0 text-gray-800"><i class="fas fa-file-invoice-dollar text-primary mr-2"></i> BÁO GIÁ SỬA CHỮA</h1>
+        <div>
+            <a asp-action="Print" asp-route-id="@Model.MaPhieuSuaChua" target="_blank" class="btn btn-sm btn-info shadow-sm mr-2">
+                <i class="fas fa-print mr-1"></i> In Phiếu
+            </a>
+            <a asp-action="Index" class="btn btn-sm btn-secondary shadow-sm"><i class="fas fa-arrow-left mr-1"></i> Quay lại</a>
+        </div>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success shadow-sm"><i class="fas fa-check-circle mr-2"></i> @TempData["SuccessMessage"]</div>
+    }
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger shadow-sm"><i class="fas fa-exclamation-triangle mr-2"></i> @TempData["ErrorMessage"]</div>
+    }
+
+    <div class="row">
+        <div class="col-xl-4 col-lg-5">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3 bg-dark">
+                    <h6 class="m-0 font-weight-bold text-white">Thông Tin Yêu Cầu</h6>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <small class="text-muted text-uppercase font-weight-bold">Mã Phiếu / Trạng Thái</small>
+                        <h5 class="font-weight-bold text-danger mb-1">@Model.MaPhieuSuaChua</h5>
+                        @if (Model.TrangThai == 1)
+                        {
+                            <span class="badge badge-warning">Chờ báo giá</span>
+                        }
+                        else if (Model.TrangThai == 2)
+                        {
+                            <span class="badge badge-primary">Đang tiến hành sửa</span>
+                        }
+                        else if (Model.TrangThai == 3)
+                        {
+                            <span class="badge badge-danger">Khách từ chối sửa</span>
+                        }
+                        else if (Model.TrangThai == 4)
+                        {
+                            <div class="alert alert-success text-center mt-3">
+                                <strong><i class="fas fa-check-circle"></i> ĐÃ HOÀN THÀNH SỬA CHỮA</strong>
+                            </div>
+                            <form asp-controller="HoaDonSuaChua" asp-action="Create" method="post" onsubmit="return confirm('Xác nhận thu tiền và xuất hóa đơn cho phiếu này?');">
+                                <input type="hidden" name="id" value="@Model.MaPhieuSuaChua" />
+                                <button type="submit" class="btn btn-warning btn-block font-weight-bold btn-lg mt-2 text-dark shadow-sm">
+                                    <i class="fas fa-file-invoice-dollar mr-2"></i> THANH TOÁN & IN HÓA ĐƠN
+                                </button>
+                            </form>
+                        }
+                        else if (Model.TrangThai == 5)
+                        {
+                            <div class="alert alert-success text-center mt-3 p-2 shadow-sm">
+                                <strong><i class="fas fa-check-double"></i> ĐÃ THANH TOÁN & BÀN GIAO</strong>
+                            </div>
+                            <a asp-action="XemHoaDon" asp-route-id="@Model.MaPhieuSuaChua" target="_blank" class="btn btn-dark btn-block font-weight-bold btn-lg mt-2 shadow-sm">
+                                <i class="fas fa-print mr-2"></i> IN LẠI HÓA ĐƠN
+                            </a>
+                        }
+                    </div>
+                    <hr>
+                    <p class="mb-1"><strong>Khách hàng:</strong> @Model.TenKhachHang</p>
+                    <p class="mb-1"><strong>SĐT:</strong> @Model.SoDienThoai</p>
+                    <p class="mb-1 text-primary"><strong>Người tiếp nhận:</strong> <i class="fas fa-user-tag"></i> @Model.NhanVien?.TenNhanVien</p>
+                    <p class="mb-1"><strong>Thiết bị:</strong> @Model.TenThietBi</p>
+                    <p class="mb-1" style="white-space: pre-line;"><strong>Lý do nhận:</strong> @Model.LyDoLapPhieu</p>
+                    <hr>
+                    <h5 class="text-center font-weight-bold">TỔNG DỰ KIẾN</h5>
+                    <h2 class="text-center text-danger font-weight-bold">@Model.TongTienDuKien.ToString("N0") đ</h2>
+
+                    <div class="mt-4">
+                        @if (Model.TrangThai == 1)
+                        {
+                            <form asp-action="ChuyenTrangThai" method="post" class="d-inline">
+                                <input type="hidden" name="idPhieu" value="@Model.MaPhieuSuaChua" />
+                                <input type="hidden" name="trangThai" value="2" />
+                                <button type="submit" class="btn btn-primary btn-block mb-2 font-weight-bold"><i class="fas fa-thumbs-up mr-2"></i> KHÁCH ĐỒNG Ý SỬA</button>
+                            </form>
+                            <form asp-action="ChuyenTrangThai" method="post" class="d-inline">
+                                <input type="hidden" name="idPhieu" value="@Model.MaPhieuSuaChua" />
+                                <input type="hidden" name="trangThai" value="3" />
+                                <button type="submit" class="btn btn-outline-danger btn-block"><i class="fas fa-times mr-2"></i> KHÁCH TỪ CHỐI</button>
+                            </form>
+                        }
+                        else if (Model.TrangThai == 2)
+                        {
+                            <form asp-action="ChuyenTrangThai" method="post" class="d-inline">
+                                <input type="hidden" name="idPhieu" value="@Model.MaPhieuSuaChua" />
+                                <input type="hidden" name="trangThai" value="4" />
+                                <button type="submit" class="btn btn-success btn-block mb-2 font-weight-bold"><i class="fas fa-check-circle mr-2"></i> XÁC NHẬN HOÀN THÀNH</button>
+                            </form>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-8 col-lg-7">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3 bg-primary">
+                    <h6 class="m-0 font-weight-bold text-white">Chi Tiết Báo Giá (Linh kiện / Tiền công)</h6>
+                </div>
+                <div class="card-body">
+                    @if (Model.TrangThai == 1 || Model.TrangThai == 2)
+                    {
+                        <form asp-action="ThemChiTiet" method="post" class="bg-light p-3 border rounded mb-4">
+                            <input type="hidden" name="MaPhieuSuaChua" value="@Model.MaPhieuSuaChua" />
+                            <div class="row align-items-end">
+                                <div class="col-md-5">
+                                    <label class="font-weight-bold small">Tên hạng mục <span class="text-danger">*</span></label>
+                                    <input type="text" name="TenHangMuc" class="form-control" placeholder="VD: Thay màn hình, Cài Win..." required
+                                           oninvalid="this.setCustomValidity('Vui lòng nhập tên hạng mục!')"
+                                           oninput="this.setCustomValidity('')" />
+                                </div>
+                                <div class="col-md-2">
+                                    <label class="font-weight-bold small">Số lượng</label>
+                                    <input type="number" name="SoLuong" class="form-control text-center" value="1" min="1" required
+                                           oninvalid="this.setCustomValidity('Số lượng phải từ 1 trở lên!')"
+                                           oninput="this.setCustomValidity(''); if(this.value < 1 && this.value !== '') this.value = 1;" />
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="font-weight-bold small">Đơn giá (VND)</label>
+                                    <input type="number" name="DonGia" class="form-control" min="0" required
+                                           oninvalid="this.setCustomValidity('Đơn giá không được để trống và không được là số âm!')"
+                                           oninput="this.setCustomValidity(''); if(this.value < 0) this.value = 0;" />
+                                </div>
+                                <div class="col-md-2">
+                                    <button type="submit" class="btn btn-success btn-block"><i class="fas fa-plus"></i> Thêm</button>
+                                </div>
+                            </div>
+                        </form>
+                    }
+
+                    <div class="table-responsive">
+                        <table class="table table-bordered text-center align-middle">
+                            <thead class="thead-light">
+                                <tr>
+                                    <th>STT</th>
+                                    <th>Hạng mục</th>
+                                    <th>SL</th>
+                                    <th>Đơn giá</th>
+                                    <th>Thành tiền</th>
+                                    @if (Model.TrangThai == 1 || Model.TrangThai == 2)
+                                    {
+                                        <th>Xóa</th>
+                                    }
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @if (Model.ChiTietSuaChuas != null && Model.ChiTietSuaChuas.Any())
+                                {
+                                    int stt = 1;
+                                    foreach (var item in Model.ChiTietSuaChuas)
+                                    {
+                                        <tr>
+                                            <td>@(stt++)</td>
+                                            <td class="text-left font-weight-bold">@item.TenHangMuc</td>
+                                            <td>@item.SoLuong</td>
+                                            <td>@item.DonGia.ToString("N0")</td>
+                                            <td class="text-danger font-weight-bold">@item.ThanhTien.ToString("N0")</td>
+                                            @if (Model.TrangThai == 1 || Model.TrangThai == 2)
+                                            {
+                                                <td>
+                                                    <form asp-action="XoaChiTiet" method="post" onsubmit="return confirm('Bạn có chắc muốn xóa hạng mục này?');">
+                                                        <input type="hidden" name="idChiTiet" value="@item.Id" />
+                                                        <input type="hidden" name="idPhieu" value="@Model.MaPhieuSuaChua" />
+                                                        <button type="submit" class="btn btn-danger btn-sm"><i class="fas fa-trash"></i></button>
+                                                    </form>
+                                                </td>
+                                            }
+                                        </tr>
+                                    }
+                                }
+                                else
+                                {
+                                    <tr><td colspan="6" class="text-muted font-italic">Chưa có hạng mục báo giá nào.</td></tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

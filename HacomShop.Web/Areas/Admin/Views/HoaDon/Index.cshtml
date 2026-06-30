@@ -1,0 +1,73 @@
+﻿@model IEnumerable<HacomShop.Web.Models.HoaDon>
+@{
+    ViewData["Title"] = "Quản lý Hóa Đơn Chứng Từ";
+}
+
+<div class="card shadow mb-4 border-bottom-primary">
+    <div class="card-header py-3 bg-primary d-flex justify-content-between align-items-center">
+        <h6 class="m-0 font-weight-bold text-white"><i class="fas fa-file-invoice-dollar mr-2"></i> DANH SÁCH HÓA ĐƠN ĐÃ XUẤT</h6>
+    </div>
+    <div class="card-body">
+
+        <form method="get" asp-action="Index" class="row mb-4 bg-light p-3 border rounded mx-0">
+            <div class="col-md-5 mb-2 mb-md-0">
+                <input type="text" name="searchString" value="@ViewBag.CurrentSearchString" class="form-control border-left-primary shadow-sm" placeholder="Tìm theo Mã HĐ, Mã ĐH, Tên Khách...">
+            </div>
+            <div class="col-md-4">
+                <button type="submit" class="btn btn-primary shadow-sm mr-2"><i class="fas fa-search"></i> Tìm kiếm</button>
+                <a asp-action="Index" class="btn btn-secondary shadow-sm">Khôi phục</a>
+            </div>
+        </form>
+
+        <div class="table-responsive">
+            <table class="table table-bordered table-hover align-middle text-center">
+                <thead class="bg-dark text-white font-weight-bold">
+                    <tr>
+                        <th width="15%">Mã HĐ</th>
+                        <th width="25%" class="text-left">Khách hàng</th>
+                        <th width="15%">Ngày lập</th>
+                        <th width="20%">Nhân viên thu ngân</th>
+                        <th width="15%">Tổng thu</th>
+                        <th width="10%">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model != null && Model.Any())
+                    {
+                        foreach (var item in Model)
+                        {
+                            <tr>
+                                <td class="font-weight-bold text-primary align-middle">@item.MaHoaDon</td>
+                                <td class="text-left align-middle">
+                                    <span class="font-weight-bold">@item.DonHang?.TenNguoiNhan</span> <br />
+                                    <small class="text-muted"><i class="fas fa-shopping-cart"></i> Từ ĐH: #@item.MaDonHang</small>
+                                </td>
+                                <td class="align-middle">@item.NgayLap.ToString("dd/MM/yyyy")<br /><small class="text-muted">@item.NgayLap.ToString("HH:mm")</small></td>
+                                <td class="align-middle">
+                                    @item.NhanVien?.TenNhanVien <br />
+                                    <span class="badge badge-secondary"><i class="fas fa-user-tag"></i> @item.MaNhanVien</span>
+                                </td>
+                                <td class="font-weight-bold text-danger align-middle">@item.ThanhTien.ToString("N0") đ</td>
+                                <td class="align-middle">
+                                    <a asp-action="Details" asp-route-id="@item.MaHoaDon" class="btn btn-sm btn-info text-white shadow-sm" title="Xem & In Hóa đơn">
+                                        <i class="fas fa-print"></i> Xem bản in
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="6" class="text-center text-muted py-5">
+                                <i class="fas fa-receipt fa-3x mb-3 opacity-50"></i>
+                                <h5>Không tìm thấy dữ liệu hóa đơn!</h5>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+</div>

@@ -1,0 +1,278 @@
+﻿@model IEnumerable<ChiTietDonHang>
+@{
+    var donHang = Model.FirstOrDefault()?.DonHang;
+    decimal tongTien = 0;
+    int status = donHang?.TrangThai ?? 0;
+}
+
+<style>
+    body {
+        background-color: #f8f9fa;
+    }
+
+    .card {
+        border: none;
+        border-radius: 12px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+    }
+
+    .img-cart {
+        width: 70px;
+        height: 70px;
+        object-fit: contain;
+        border-radius: 8px;
+        background: #fff;
+    }
+
+    .info-label {
+        color: #6c757d;
+        font-size: 13px;
+        text-transform: uppercase;
+    }
+
+    .info-value {
+        font-weight: 700;
+        color: #212529;
+    }
+
+    .text-hacom {
+        color: #ed1c24;
+    }
+
+    /* Custom Alert Styles */
+    .status-banner {
+        padding: 20px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        margin-bottom: 0 !important;
+    }
+
+    .status-container {
+        margin-bottom: 25px; /* Chỉ giữ khoảng cách giữa khối Status và khối Sản phẩm */
+    }
+</style>
+
+<div class="container py-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <a asp-controller="Account" asp-action="HistoryOrder" class="text-decoration-none text-muted">
+                <i class="fa fa-chevron-left small"></i> Quay lại lịch sử
+            </a>
+            <h3 class="font-weight-bold mt-2">Chi tiết đơn hàng <span class="text-hacom">#@donHang?.MaDonHang</span></h3>
+            <p class="text-muted">Ngày đặt: @donHang?.NgayTao.ToString("dd/MM/yyyy HH:mm")</p>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card shadow-sm mb-4">
+                <div class="card-body p-0">
+                    @switch (status)
+                    {
+                        case 0:
+                            <div class="status-banner bg-light border text-dark">
+                                <i class="fa fa-clock fa-2x mr-3 text-secondary"></i>
+                                <div><h5 class="mb-0 font-weight-bold">Chờ xử lý</h5><small>Đơn hàng đang chờ nhân viên kiểm tra.</small></div>
+                            </div>
+                            break;
+                        case 1:
+                            <div class="status-banner bg-aliceblue border border-primary text-primary" style="background-color: #f0f8ff;">
+                                <div>
+                                    <h5 class="mb-0 font-weight-bold">Đã xác nhận</h5>
+                                    <small>Đơn hàng đã được duyệt @(!string.IsNullOrEmpty(donHang?.NhanVienXuLy) ? $"bởi nhân viên {donHang.NhanVienXuLy}" : "") và đang chuẩn bị hàng.</small>
+                                </div>
+                            </div>
+                            break;
+                        case 2:
+                            <div class="status-banner bg-info text-white">
+                                <div>
+                                    <h5 class="mb-0 font-weight-bold">Đang giao hàng</h5>
+                                    <small>Đơn hàng đang trên đường đến tay bạn @(!string.IsNullOrEmpty(donHang?.NhanVienXuLy) ? $"(Phụ trách: {donHang.NhanVienXuLy})" : "").</small>
+                                </div>
+                            </div>
+                            break;
+                        case 3:
+                            <div class="status-banner bg-success text-white">
+                                <div><h5 class="mb-0 font-weight-bold">Giao hàng thành công</h5><small>Cảm ơn bạn đã tin tưởng mua sắm tại Hacom Shop!</small></div>
+                            </div>
+                            break;
+                        case 5:
+                            // Tính toán thời gian hết hạn (Ngày tạo + 24 giờ)
+                            var ngayTao = donHang?.NgayTao ?? DateTime.Now;
+                            var ngayHetHan = ngayTao.AddHours(24);
+                            var thoiGianConLai = ngayHetHan - DateTime.Now;
+
+                            <div class="status-banner bg-warning text-dark">
+                                <i class="fa fa-exclamation-triangle fa-2x mr-3"></i>
+                                <div class="flex-grow-1">
+                                    <h5 class="mb-0 font-weight-bold">Chờ thanh toán</h5>
+                                    @if (thoiGianConLai.TotalSeconds > 0)
+                                    {
+                                        <small>
+                                            Đơn hàng sẽ bị hủy sau:
+                                            <span id="countdown" class="badge badge-danger font-weight-bold p-1"
+                                                  data-expire="@ngayHetHan.ToString("yyyy-MM-ddTHH:mm:ss")">
+                                                --:--:--
+                                            </span>
+                                        </small>
+                                    }
+                                    else
+                                    {
+                                        <small class="text-danger font-weight-bold">Đã hết thời gian thanh toán.</small>
+                                    }
+                                </div>
+                                @if (thoiGianConLai.TotalSeconds > 0)
+                                {
+                                    <a href="/GioHang/RePaymentVnpay?orderId=@donHang?.MaDonHang" class="btn btn-danger font-weight-bold ml-2">Thanh toán ngay</a>
+                                }
+                            </div>
+                            break;
+                        case 4:
+                            <div class="status-banner bg-danger text-white">
+                                <div><h5 class="mb-0 font-weight-bold">Đơn hàng đã hủy</h5><small>Đơn hàng không còn hiệu lực.</small></div>
+                            </div>
+                            break;
+                        case 6:
+                            <div class="status-banner bg-light border text-dark">
+                                <div><h5 class="mb-0 font-weight-bold">Đã hoàn hàng</h5><small>Đơn hàng đã được hoàn trả.</small></div>
+                            </div>
+                            break;
+                    }
+                </div>
+            </div>
+
+            <div class="card shadow-sm">
+                <div class="card-header bg-white border-bottom py-3">
+                    <h5 class="mb-0">Danh sách sản phẩm</h5>
+                </div>
+                <div class="card-body p-0">
+                    <table class="table mb-0">
+                        <thead>
+                            <tr>
+                                <th class="pl-4">Sản phẩm</th>
+                                <th class="text-center">Số lượng</th>
+                                <th class="text-right pr-4">Thành tiền</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model)
+                            {
+                                var thanhTien = item.DonGia * item.SoLuong;
+                                tongTien += thanhTien;
+                                <tr>
+                                    <td class="pl-4">
+                                        <div class="d-flex align-items-center">
+                                            <img src="~/images/sanpham/@item.SanPham?.DuongDanAnh" class="img-cart mr-3" alt="product">
+                                            <div>
+                                                <div class="info-value">@item.SanPham?.TenSanPham</div>
+                                                <small class="text-muted">Đơn giá: @item.DonGia.ToString("N0")đ</small>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="text-center info-value">@item.SoLuong</td>
+                                    <td class="text-right pr-4 info-value text-danger">@thanhTien.ToString("N0")đ</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-white border-bottom">
+                    <h5 class="mb-0">Thông tin người nhận</h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <div class="info-label">Người nhận</div>
+                        <div class="info-value text-uppercase">@donHang?.TenNguoiNhan</div>
+                    </div>
+                    <div class="mb-3">
+                        <div class="info-label">Địa chỉ</div>
+                        <div class="info-value">@donHang?.DiaChiNhan</div>
+                    </div>
+                    <div>
+                        <div class="info-label">Số điện thoại</div>
+                        <div class="info-value">@donHang?.SDTNhan</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h5 class="mb-3">Tổng cộng</h5>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Tạm tính</span>
+                        <span>@tongTien.ToString("N0")đ</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Phí vận chuyển</span>
+                        @if (donHang?.PhiShip == 0)
+                        {
+                            <span class="text-success font-weight-bold">Miễn phí</span>
+                        }
+                        else
+                        {
+                            <span class="font-weight-bold">@donHang?.PhiShip.ToString("N0") đ</span>
+                        }
+                    </div>
+
+                    @if (donHang?.SoTienGiam > 0)
+                    {
+                        <div class="d-flex justify-content-between mb-2 text-danger">
+                            <span class="text-muted">Giảm giá:</span>
+                            <span class="font-weight-bold">-@donHang.SoTienGiam.ToString("N0") đ</span>
+                        </div>
+                    }
+
+                    <hr class="bg-white">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="h5 mb-0">Thành tiền</span>
+                        <span class="h3 font-weight-bold mb-0">@donHang?.ThanhTien.ToString("N0")đ</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function startCountdown() {
+            const countdownElement = document.getElementById('countdown');
+            if (!countdownElement) return;
+
+            const expireDate = new Date(countdownElement.getAttribute('data-expire')).getTime();
+
+            const x = setInterval(function() {
+                const now = new Date().getTime();
+                const distance = expireDate - now;
+
+                if (distance < 0) {
+                    clearInterval(x);
+                    countdownElement.innerHTML = "HẾT HẠN";
+                    // Tùy chọn: Tải lại trang để cập nhật trạng thái đơn hàng bị hủy
+                    // window.location.reload();
+                    return;
+                }
+
+                const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+                const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+
+                // Định dạng hiển thị 00:00:00
+                const hDisplay = hours < 10 ? "0" + hours : hours;
+                const mDisplay = minutes < 10 ? "0" + minutes : minutes;
+                const sDisplay = seconds < 10 ? "0" + seconds : seconds;
+
+                countdownElement.innerHTML = hDisplay + ":" + mDisplay + ":" + sDisplay;
+            }, 1000);
+        }
+
+        // Khởi chạy đếm ngược khi trang load xong
+        document.addEventListener('DOMContentLoaded', startCountdown);
+    </script>
+}

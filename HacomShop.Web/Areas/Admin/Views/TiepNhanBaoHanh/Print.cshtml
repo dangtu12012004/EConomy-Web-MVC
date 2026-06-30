@@ -1,0 +1,114 @@
+﻿@model HacomShop.Web.Models.PhieuTiepNhan
+@{
+    Layout = null; 
+}
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <title>In Phiếu Tiếp Nhận - @Model.MaPhieuTiepNhan</title>
+    <style>
+        body { 
+            color: #000; 
+            font-family: Arial, sans-serif; 
+            background-color: #fff; 
+            font-size: 13px; 
+            line-height: 1.4;
+            margin: 0;
+            padding: 0;
+        }
+        .print-container { max-width: 100%; padding: 15mm; }
+        .row { display: flex; flex-wrap: wrap; margin-bottom: 15px; }
+        .col-6 { width: 50%; }
+        .text-right { text-align: right; }
+        .text-center { text-align: center; }
+        .font-weight-bold { font-weight: bold; }
+        .text-uppercase { text-transform: uppercase; }
+        .mb-0 { margin-bottom: 0; }
+        .mb-1 { margin-bottom: 5px; }
+        
+        table { width: 100%; border-collapse: collapse; margin-bottom: 15px; }
+        th, td { border: 1px solid #000; padding: 6px; text-align: center; }
+        th { font-weight: bold; }
+        .text-left { text-align: left; }
+
+        @@media print {
+            .no-print { display: none !important; }
+            @@page { size: A4 portrait; margin: 10mm; }
+        }
+    </style>
+</head>
+<body onload="window.print();">
+    <div class="print-container">
+        
+        <div class="row" style="border-bottom: 2px solid #000; padding-bottom: 10px;">
+            <div class="col-6">
+                <h4 class="font-weight-bold text-uppercase mb-1" style="margin-top: 0;">CÔNG TY CỔ PHẦN HACOM</h4>
+                <p class="mb-0">Đ/c: Số 123 Đường Cầu Giấy, TP. Hà Nội</p>
+                <p class="mb-0">Hotline: 1900 1903 - Web: hacom.vn</p>
+            </div>
+            <div class="col-6 text-right">
+                <h4 class="font-weight-bold mb-1" style="margin-top: 0;">PHIẾU TIẾP NHẬN</h4>
+                <p class="mb-0">Mã: <strong>@Model.MaPhieuTiepNhan</strong></p>
+                <p class="mb-0">Ngày lập: @Model.NgayTiepNhan.ToString("dd/MM/yyyy HH:mm")</p>
+            </div>
+        </div>
+
+        <div style="margin-top: 15px; margin-bottom: 15px;">
+            <h4 class="font-weight-bold text-uppercase mb-1" style="font-size: 13px;">I. Thông tin khách hàng</h4>
+            <div class="row" style="margin-bottom: 0;">
+                <div class="col-6"><p class="mb-1">Tên khách: <strong>@Model.TenKhachHang</strong></p></div>
+                <div class="col-6 text-right"><p class="mb-1">Số điện thoại: <strong>@Model.SoDienThoai</strong></p></div>
+            </div>
+            <p class="mb-1">Địa chỉ: @Model.DiaChi</p>
+        </div>
+
+        <div>
+            <h4 class="font-weight-bold text-uppercase mb-1" style="font-size: 13px;">II. Sản phẩm tiếp nhận</h4>
+            <table>
+                <thead>
+                    <tr>
+                        <th style="width: 5%;">STT</th>
+                        <th style="width: 40%;">Tên Sản Phẩm</th>
+                        <th style="width: 25%;">Serial (S/N)</th>
+                        <th style="width: 30%;">Tình trạng (Lỗi)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @{ int stt = 1; }
+                    @foreach (var item in Model.ChiTietTiepNhans)
+                    {
+                        <tr>
+                            <td>@(stt++)</td>
+                            <td class="text-left font-weight-bold">@(item.SanPham?.TenSanPham ?? item.MaSanPham)</td>
+                            <td>@item.Serial</td>
+                            <td class="text-left">@item.TinhTrangBanDau</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <div style="margin-bottom: 30px;">
+            <p class="mb-0"><strong>Ghi chú phụ kiện:</strong> @(string.IsNullOrEmpty(Model.GhiChu) ? "Không có" : Model.GhiChu)</p>
+        </div>
+
+        <div class="row text-center mt-4" style="page-break-inside: avoid;">
+            <div class="col-6">
+                <p class="font-weight-bold mb-0">KHÁCH HÀNG</p>
+                <p style="font-style: italic;">(Ký & ghi rõ họ tên)</p>
+            </div>
+            <div class="col-6">
+                <p class="font-weight-bold mb-0">NHÂN VIÊN NHẬN MÁY</p>
+                <p style="font-style: italic;">(Ký & ghi rõ họ tên)</p>
+                <br /><br /><br />
+                <p class="font-weight-bold">@(Model.NhanVien?.TenNhanVien ?? "Không xác định")</p>
+            </div>
+        </div>
+        
+        <div class="text-center no-print" style="margin-top: 50px;">
+             <button onclick="window.close();" style="padding: 8px 16px;">Đóng trang in</button>
+        </div>
+    </div>
+</body>
+</html>

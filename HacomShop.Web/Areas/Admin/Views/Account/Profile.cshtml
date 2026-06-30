@@ -1,0 +1,66 @@
+﻿@model HacomShop.Web.Models.ViewModels.AdminProfileViewModel
+@{
+    ViewData["Title"] = "Thông tin cá nhân";
+    Layout = "_Layout"; // Hoặc tên Layout Admin của bạn
+}
+
+<div class="container-fluid">
+    <div class="row page-titles mb-4">
+        <div class="col-md-5 align-self-center">
+            <h3 class="text-primary"><i class="fas fa-user-circle"></i> Hồ sơ quản trị viên</h3>
+        </div>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow border-0" style="border-radius: 15px;">
+                <div class="card-header bg-primary text-white p-4" style="border-radius: 15px 15px 0 0;">
+                    <div class="d-flex align-items-center">
+                        <div class="bg-light rounded-circle p-3 mr-3">
+                            <i class="fas fa-user-shield fa-3x text-primary"></i>
+                        </div>
+                        <div>
+                            <h4 class="mb-0 text-white">@Model.FullName</h4>
+                            <span class="badge badge-warning text-dark">@Model.RoleName</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body p-5">
+                    <div class="row">
+                        <div class="col-md-6 mb-4">
+                            <label class="text-muted small font-weight-bold uppercase">Tên đăng nhập</label>
+                            <p class="h5 border-bottom pb-2">@Model.Username</p>
+                        </div>
+                        <div class="col-md-6 mb-4">
+                            <label class="text-muted small font-weight-bold uppercase">Địa chỉ Email</label>
+                            <p class="h5 border-bottom pb-2">@Model.Email</p>
+                        </div>
+                        <div class="col-md-6 mb-4">
+                            <label class="text-muted small font-weight-bold uppercase">Số điện thoại</label>
+                            <p class="h5 border-bottom pb-2">@(Model.PhoneNumber ?? "Chưa cập nhật")</p>
+                        </div>
+                        <div class="col-md-6 mb-4">
+                            <label class="text-muted small font-weight-bold uppercase">Địa chỉ công tác</label>
+                            <p class="h5 border-bottom pb-2">@(Model.Address ?? "Chưa cập nhật")</p>
+                        </div>
+                    </div>
+
+                    <div class="mt-4">
+                        <a asp-action="EditProfile" class="btn btn-primary shadow-sm mr-2">
+                            <i class="fas fa-edit"></i> Chỉnh sửa thông tin
+                        </a>
+                        <a asp-area="Admin" asp-controller="Account" asp-action="ChangePassword" class="btn btn-outline-secondary shadow-sm">
+    <i class="fas fa-key"></i> Đổi mật khẩu
+</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .uppercase { text-transform: uppercase; letter-spacing: 1px; }
+    .card { transition: 0.3s; }
+    .card:hover { transform: translateY(-5px); }
+</style>

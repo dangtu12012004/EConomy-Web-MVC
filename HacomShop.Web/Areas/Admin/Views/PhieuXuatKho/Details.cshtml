@@ -1,0 +1,160 @@
+﻿@model HacomShop.Web.Models.PhieuXuatKho
+@{
+    ViewData["Title"] = "Phiếu Xuất Kho " + Model.MaPhieuXuat;
+    Layout = "~/Areas/Admin/Views/Shared/_Layout.cshtml"; 
+}
+
+<div class="container-fluid mt-4 mb-5">
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success">@TempData["SuccessMessage"]</div>
+    }
+
+    <div class="mb-4 text-center no-print">
+        <button onclick="window.print()" class="btn btn-success btn-lg font-weight-bold shadow mr-2">
+            <i class="fas fa-print"></i> IN PHIẾU XUẤT KHO
+        </button>
+        <a asp-action="Index" class="btn btn-secondary btn-lg font-weight-bold shadow">
+            <i class="fas fa-arrow-left"></i> VỀ DANH SÁCH
+        </a>
+    </div>
+
+    <div class="card shadow border-0" style="max-width: 900px; margin: 0 auto; color: black !important; font-family: 'Times New Roman', Times, serif;">
+        <div class="card-body p-5 print-area">
+            
+            <div class="row mb-3">
+                <div class="col-7">
+                    <h6 class="font-weight-bold mb-1">Công Ty Cổ Phần Đầu Tư Công Nghệ HACOM</h6>
+                    <p class="mb-0" style="font-size: 13px;">CN: Số 36 Lê Lợi - Phường Gia Viên - Thành phố Hải Phòng</p>
+                    <p class="mb-0" style="font-size: 13px;">📞 19001903 | ✉ dichvukhachhang@hacom.vn | 🌐 hacom.vn</p>
+                </div>
+                <div class="col-5 text-right" style="font-size: 14px;">
+                    <p class="mb-1">Mã Xuất Kho: <strong>@Model.MaPhieuXuat</strong></p>
+                    <p class="mb-1">Mã Yêu Cầu Xuất Kho: DH@(Model.MaDonHang)</p>
+                    <p class="mb-0"><i>Thành phố Hải Phòng ngày @Model.NgayXuat.ToString("dd-MM-yyyy")</i></p>
+                </div>
+            </div>
+
+            <div class="text-center mb-4 mt-4">
+                <h4 class="font-weight-bold">PHIẾU XUẤT KHO KIÊM PHIẾU BẢO HÀNH</h4>
+            </div>
+
+            <table class="table table-bordered border-dark table-sm mb-4" style="font-size: 14px; border-color: black !important;">
+                <thead class="text-center font-weight-bold">
+                    <tr>
+                        <th width="50%" style="border-color: black !important; background-color: #f8f9fa !important;">BÊN XUẤT</th>
+                        <th width="50%" style="border-color: black !important; background-color: #f8f9fa !important;">BÊN NHẬN</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td style="border-color: black !important; padding: 0;">
+                            <table class="table table-sm table-borderless mb-0">
+                                <tr><td width="35%">Phòng ban</td><td>: HACOM Hải Phòng</td></tr>
+                                <tr><td>Địa điểm làm việc</td><td>: Số 36 Lê Lợi - TP Hải Phòng</td></tr>
+                                <tr><td>Bộ phận</td><td>: Kho Vận HACOM Hải Phòng</td></tr>
+                                <tr><td>Chức danh</td><td>: Thủ kho</td></tr>
+                                <tr><td>Họ và tên</td><td>: <strong>@Model.NhanVien?.TenNhanVien?.ToUpper()</strong></td></tr>
+                                <tr><td>Kho</td><td>: @Model.Kho?.TenKho</td></tr>
+                                <tr><td>Hình thức TT</td><td>: @Model.HinhThucThanhToan</td></tr>
+                            </table>
+                        </td>
+                        <td style="border-color: black !important; padding: 0;">
+                            <table class="table table-sm table-borderless mb-0">
+                                <tr><td width="35%">Tên doanh nghiệp</td><td>: @(Model.TenDoanhNghiep ?? "Khách lẻ")</td></tr>
+                                <tr><td>Họ và tên</td><td>: <strong>@Model.HoTenNguoiNhan</strong></td></tr>
+                                <tr><td>Số điện thoại</td><td>: @Model.SoDienThoai</td></tr>
+                                <tr><td>Địa chỉ cụ thể</td><td>: @Model.DiaChiNhan</td></tr>
+                                <tr><td>Giao hàng</td><td>: @(Model.GiaoHang ?? "Nhận tại cửa hàng")</td></tr>
+                                <tr><td>Đơn vị tiếp nhận</td><td>: Khách cá nhân</td></tr>
+                            </table>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            
+            <div class="mb-3" style="font-size: 14px;">
+                <p class="mb-1">Lý do: @Model.LyDoXuat</p>
+                <p class="mb-1">Diễn giải chứng từ gốc: Theo đơn đặt hàng số #@Model.MaDonHang</p>
+                <p class="mb-1">Ghi chú: @Model.GhiChu</p>
+            </div>
+
+            <table class="table table-bordered border-dark table-sm mb-4 text-center align-middle" style="font-size: 14px; border-color: black !important;">
+                <thead class="font-weight-bold" style="border-color: black !important; background-color: #f8f9fa !important;">
+                    <tr>
+                        <th style="border-color: black !important;">STT</th>
+                        <th style="border-color: black !important;">Mã Hàng</th>
+                        <th style="border-color: black !important;">Tên sản phẩm</th>
+                        <th style="border-color: black !important;">ĐVT</th>
+                        <th style="border-color: black !important;">SL</th>
+                        <th style="border-color: black !important;">Thời gian BH</th>
+                        <th style="border-color: black !important;">Ghi chú</th>
+                    </tr>
+                </thead>
+                <tbody>
+    @{ int stt = 1; }
+    @if(Model.ChiTietPhieuXuats != null)
+    {
+        foreach (var item in Model.ChiTietPhieuXuats)
+        {
+            <tr>
+                <td style="border-color: black !important;">@stt</td>
+                <td style="border-color: black !important;">@item.MaSanPham</td>
+                <td class="text-left" style="border-color: black !important;">
+                    <span class="font-weight-bold">@item.SanPham?.TenSanPham</span>
+                    
+                    @if (!string.IsNullOrEmpty(item.SoSerial))
+                    {
+                        <br />
+                        <span style="font-size: 13px; font-style: italic;">S/N: @item.SoSerial</span>
+                    }
+                </td>
+                <td style="border-color: black !important;">@(item.SanPham?.DonViTinh?.TenDonViTinh ?? "Chiếc")</td>
+                <td style="border-color: black !important;">@item.SoLuong</td>
+                <td style="border-color: black !important;">@item.ThoiGianBaoHanh</td>
+                <td style="border-color: black !important;">@item.GhiChu</td>
+            </tr>
+            stt++;
+        }
+    }
+</tbody>
+            </table>
+
+            <div class="row text-center font-weight-bold mt-5 mb-5" style="font-size: 15px;">
+                <div class="col-4">
+                    <p class="mb-5">BÊN XUẤT</p>
+                    <br/><br/><br/>
+                    <p class="mt-4">@Model.NhanVien?.TenNhanVien?.ToUpper()</p>
+                </div>
+                <div class="col-4">
+                    <p class="mb-5">GIAO VẬN</p>
+                    <br/><br/><br/>
+                </div>
+                <div class="col-4">
+                    <p class="mb-5">BÊN NHẬN</p>
+                    <br/><br/><br/>
+                    <p class="mt-4">@Model.HoTenNguoiNhan</p>
+                </div>
+            </div>
+
+            <div style="font-size: 12px; margin-top: 60px;">
+                <p class="mb-1">- Quý Khách vui lòng kiểm tra hàng hóa trước khi nhận hàng. Hàng đã mua vui lòng không đổi trả.</p>
+                <p class="mb-1">- Đối với khách mua hàng trực tiếp tại cửa hàng: Quý Khách vui lòng kiểm tra hàng hóa trước khi rời cửa hàng.</p>
+                <p class="mb-1">- Đối với khách mua hàng online: Quý Khách vui lòng đồng kiểm với nhân viên giao hàng, mọi vấn đề liên quan đến thiếu hàng, sai hàng, hàng lỗi vật lý... vui lòng phản hồi ngay lập tức với chúng tôi. HACOM từ chối giải quyết nếu Quý Khách phản hồi sau khi nhận hàng.</p>
+                <p class="mb-1">- Nếu thu ngân không xuất hóa đơn hoặc phát hiện có dấu hiệu gian lận thì Quý Khách vui lòng gọi vào số <strong>19001903</strong> để phản ánh.</p>
+                <p class="mb-0">- HACOM chỉ xuất hóa đơn VAT trong ngày.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Ẩn các nút bấm, menu, thanh scroll khi ra lệnh in (Ctrl+P) */
+    @@media print {
+        body * { visibility: hidden; }
+        .print-area, .print-area * { visibility: visible; color: black !important; }
+        .print-area { position: absolute; left: 0; top: 0; width: 100%; }
+        .no-print { display: none !important; }
+        .table-bordered th, .table-bordered td { border: 1px solid black !important; }
+    }
+</style>
